@@ -124,7 +124,9 @@ export default function UsersPage() {
         <label style={{ display: "grid", gap: 6, fontSize: 13 }}>نقش مدیریتی<select name="role" style={inputStyle}><option value="">بدون نقش مدیریتی</option><option value="board_member">عضو هیئت</option><option value="finance_manager">مدیر مالی</option><option value="executive_manager">مدیر اجرایی</option><option value="caretaker">سرایدار</option></select></label>
         {field("شماره واحد (اختیاری)", "unitNumber", "text", false)}
       </div>
-      <label style={{ display: "grid", gap: 6, fontSize: 13 }}>ارتباط با واحد<select name="relation" style={inputStyle}><option value="">بدون ارتباط</option><option value="owner">مالک</option><option value="resident">ساکن</option><option value="both">مالک/ساکن</option></select></label>\n      {field("سهم مالکیت (درصد، پیش‌فرض ۱۰۰)", "sharePercent", "number", false, "100")}
+      <label style={{ display: "grid", gap: 6, fontSize: 13 }}>ارتباط با واحد<select name="relation" style={inputStyle}><option value="">بدون ارتباط</option><option value="owner">مالک</option><option value="resident">ساکن</option><option value="both">مالک/ساکن</option></select></label>
+      {field("سهم مالکیت (درصد، پیش‌فرض ۱۰۰)", "sharePercent", "number", false, "100")}
+      {field("سهم مالکیت (درصد، پیش‌فرض ۱۰۰)", "sharePercent", "number", false, "100")}
       {field("رمز اولیه (خالی = شماره موبایل)", "initialPassword", "text", false)}
       <label style={{ display: "grid", gap: 6, fontSize: 13 }}>یادداشت داخلی<textarea name="internalNote" rows={2} style={inputStyle}/></label>
       <p style={{ color: "#aeb9ca", fontSize: 12, margin: 0 }}>رمز اولیه در صورت خالی بودن، شماره موبایل کاربر خواهد بود. برای ثبت کاربر بدون واحد، باید نقش مدیریتی تعیین شود.</p>
@@ -146,10 +148,10 @@ export default function UsersPage() {
           <div style={{ color: "#aeb9ca", fontSize: 12, marginTop: 5 }}>{user.roles.join("، ") || "کاربر عادی"}{user.isActive ? "" : " · غیرفعال"}</div>
           <div style={{ color: "#aeb9ca", fontSize: 12, marginTop: 4 }}>مالکیت: {user.ownerships.length} واحد · سکونت: {user.residencies.length} واحد</div>
         </div>
-        {!user.isActive ? <button title="فعال‌سازی مجدد" onClick={() => void activate(user)} style={{ ...buttonStyle, padding: 9, background: "#356653" }}>فعال‌سازی</button> : !user.roles.includes("chair") && !user.roles.includes("board_chair") && <div style={{ display: "flex", gap: 6 }}>
+        {!user.isActive ? <button title="فعال‌سازی مجدد" onClick={() => void activate(user)} style={{ ...buttonStyle, padding: 9, background: "#356653" }}>فعال‌سازی</button> : <div style={{ display: "flex", gap: 6 }}>
           <button title="ویرایش" onClick={() => { setShowCreate(false); setEditing(user); }} style={{ ...buttonStyle, padding: 9 }}><Pencil size={16}/></button>
-          <button title="بازنشانی رمز" onClick={() => void resetPassword(user)} style={{ ...buttonStyle, padding: 9, background: "#46536b" }}><KeyRound size={16}/></button>
-          <button title="غیرفعال‌سازی" onClick={() => void deactivate(user)} style={{ ...buttonStyle, padding: 9, background: "#74404b" }}><UserX size={16}/></button>
+          {!user.isSelf && <><button title="بازنشانی رمز" onClick={() => void resetPassword(user)} style={{ ...buttonStyle, padding: 9, background: "#46536b" }}><KeyRound size={16}/></button>
+          <button title="غیرفعال‌سازی" onClick={() => void deactivate(user)} style={{ ...buttonStyle, padding: 9, background: "#74404b" }}><UserX size={16}/></button></>}
         </div>}
       </div>
     </article>)}
