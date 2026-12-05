@@ -16,19 +16,37 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ identifier, password }),
-      });
+      const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+  setError("");
+  setLoading(true);
 
-      const data = await res.json();
+  try {
+    const res = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ identifier, password }),
+    });
 
-      if (!res.ok) {
-        setError(data.error || "خطا در ورود");
-        setLoading(false);
-        return;
-      }
+    const data = (await res.json()) as {
+      error?: string;
+      success?: boolean;
+      user?: { id: string; fullName: string; roles: string[] };
+    };
+
+    if (!res.ok) {
+      setError(data.error || "خطا در ورود");
+      setLoading(false);
+      return;
+    }
+
+    router.push("/dashboard");
+    router.refresh();
+  } catch (err) {
+    setError("خطای شبکه. لطفاً دوباره تلاش کنید.");
+    setLoading(false);
+  }
+};
 
       router.push("/dashboard");
       router.refresh();
