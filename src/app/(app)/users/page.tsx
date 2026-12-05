@@ -135,10 +135,10 @@ export default function UsersPage() {
           <div style={{ color: "#aeb9ca", fontSize: 12, marginTop: 5 }}>{user.roles.join("، ") || "کاربر عادی"}{user.isActive ? "" : " · غیرفعال"}</div>
           <div style={{ color: "#aeb9ca", fontSize: 12, marginTop: 4 }}>مالکیت: {user.ownerships.length} واحد · سکونت: {user.residencies.length} واحد</div>
         </div>
-        {user.isActive && <div style={{ display: "flex", gap: 6 }}>
+        {user.isActive && !user.roles.includes("chair") && !user.roles.includes("board_chair") && <div style={{ display: "flex", gap: 6 }}>
           <button title="ویرایش" onClick={() => { setShowCreate(false); setEditing(user); }} style={{ ...buttonStyle, padding: 9 }}><Pencil size={16}/></button>
           <button title="بازنشانی رمز" onClick={() => void resetPassword(user)} style={{ ...buttonStyle, padding: 9, background: "#46536b" }}><KeyRound size={16}/></button>
-          {user.id !== users.find(u => u.roles.includes("chair") || u.roles.includes("board_chair"))?.id && <button title="غیرفعال‌سازی" onClick={() => void deactivate(user)} style={{ ...buttonStyle, padding: 9, background: "#74404b" }}><UserX size={16}/></button>}
+          <button title="غیرفعال‌سازی" onClick={() => void deactivate(user)} style={{ ...buttonStyle, padding: 9, background: "#74404b" }}><UserX size={16}/></button>
         </div>}
       </div>
     </article>)}
