@@ -53,6 +53,7 @@ export default function UsersPage() {
     setBusy(true); setError(""); setMessage("");
     const form = new FormData(event.currentTarget);
     const payload = Object.fromEntries(form.entries());
+    (payload as Record<string, unknown>).roles = form.getAll("roles").map(String);
     try {
       const response = await fetch("/api/users/" + editing.id, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const data = await response.json();
