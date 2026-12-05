@@ -26,3 +26,4 @@ npm run db:migrate:local
 3. D1 database و R2 bucket رو بساز
 4. \`database_id\` رو توی \`wrangler.toml\` بذار
 5. Deploy!
+
