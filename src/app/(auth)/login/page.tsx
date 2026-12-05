@@ -63,16 +63,16 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} noValidate>
             <label className="nika-label" htmlFor="identifier">
-              شماره موبایل
+              نام کاربری
             </label>
             <input
               id="identifier"
               className="nika-input"
               type="text"
-              inputMode="tel"
+              inputMode="text"
               autoComplete="username"
               dir="rtl"
-              placeholder="۰۹۱۲۳۴۵۶۷۸۹"
+              placeholder="نام کاربری"
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
               required
