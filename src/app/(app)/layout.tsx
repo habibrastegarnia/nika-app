@@ -18,13 +18,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     fetch("/api/auth/me")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!data) {
-          router.push("/login");
-          return;
-        }
-        setUser(data.user);
+  .then((res) => (res.ok ? res.json() : null))
+  .then((data: { user?: UserData } | null) => {
+    if (!data || !data.user) {
+      router.push("/login");
+      return;
+    }
+    setUser(data.user);
         setLoading(false);
       })
       .catch(() => router.push("/login"));
