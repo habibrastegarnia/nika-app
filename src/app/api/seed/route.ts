@@ -17,17 +17,9 @@ export async function OPTIONS() {
   });
 }
 
-export async function POST(request: Request) {
+export async function POST() {
   try {
-    const db = (request as any).cf?.env?.DB || process.env.DB;
-    if (!db) {
-      return NextResponse.json(
-        { error: "دیتابیس در دسترس نیست" },
-        { status: 500, headers: CORS_HEADERS }
-      );
-    }
-
-    const d = getDb(db);
+    const d = getDb();
 
     const existing = await d.select().from(users).all();
     if (existing.length > 0) {
