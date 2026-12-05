@@ -6,7 +6,7 @@ import { randomUUID } from "crypto";
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
+    const body = (await request.json()) as { identifier?: string; password?: string };
     const { identifier, password } = body;
 
     if (!identifier || !password) {
