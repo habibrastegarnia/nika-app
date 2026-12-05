@@ -5,6 +5,15 @@ import { sql } from "drizzle-orm";
 export const users = sqliteTable("users", {
   id: text("id").primaryKey(),
   fullName: text("full_name").notNull(),
+  username: text("username").notNull().unique(),
+  firstName: text("first_name"),
+  lastName: text("last_name"),
+  gender: text("gender"),
+  birthDate: text("birth_date"),
+  profileImageUrl: text("profile_image_url"),
+  internalNote: text("internal_note"),
+  mustChangePassword: integer("must_change_password", { mode: "boolean" }).notNull().default(false),
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
   phone: text("phone").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
   isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
@@ -45,6 +54,7 @@ export const userRoles = sqliteTable("user_roles", {
   id: text("id").primaryKey(),
   userId: text("user_id").notNull().references(() => users.id),
   role: text("role").notNull(),
+  // Legacy field retained for compatibility; new management roles are building-wide.
   unitId: text("unit_id").references(() => units.id),
   startDate: text("start_date").notNull(),
   endDate: text("end_date"),
@@ -55,6 +65,7 @@ export const sessions = sqliteTable("sessions", {
   id: text("id").primaryKey(),
   userId: text("user_id").notNull().references(() => users.id),
   expiresAt: text("expires_at").notNull(),
+  revokedAt: text("revoked_at"),
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
 });
 
@@ -174,4 +185,37 @@ export const notifications = sqliteTable("notifications", {
   link: text("link"),
   isRead: integer("is_read", { mode: "boolean" }).notNull().default(false),
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});
+
+
+// ===== ۱۶. تاریخچه ممیزی (فقط افزایشی) =====
+export const auditLogs = sqliteTable("audit_logs", {
+  id: text("id").primaryKey(),
+  actorUserId: text("actor_user_id").references(() => users.id),
+  actorRole: text("actor_role"),
+  action: text("action").notNull(),
+  entityType: text("entity_type").notNull(),
+  entityId: text("entity_id"),
+  beforeJson: text("before_json"),
+  afterJson: text("after_json"),
+  reason: text("reason"),
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});
+
+export const financialObligations = sqliteTable("financial_obligations", {
+  id: text("id").primaryKey(),
+  fund: text("fund").notNull(),
+  sourceType: text("source_type").notNull(),
+  sourceId: text("source_id"),
+  originalDebtorUserId: text("original_debtor_user_id").notNull().references(() => users.id),
+  originUnitId: text("origin_unit_id").notNull().references(() => units.id),
+  currentResponsibleUserId: text("current_responsible_user_id").notNull().references(() => users.id),
+  amount: integer("amount").notNull(),
+  status: text("status").notNull().default("open"),
+  responsibilityChangedBy: text("responsibility_changed_by").references(() => users.id),
+  responsibilityChangedAt: text("responsibility_changed_at"),
+  responsibilityReason: text("responsibility_reason"),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
 });
