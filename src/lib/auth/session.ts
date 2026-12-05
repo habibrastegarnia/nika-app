@@ -41,7 +41,7 @@ export async function getSession(): Promise<UserPayload | null> {
     d.select().from(userRoles).where(and(eq(userRoles.userId, payload.userId), isNull(userRoles.endDate))).all(),
   ]);
   if (!session || !user) return null;
-  return { ...payload, roles: [...roles.map((role) => role.role), ...(user.isSystemAdmin ? ["system_admin"] : [])] };
+  return { ...payload, roles: roles.map((role) => role.role) };
 }
 
 export async function destroySession() {
