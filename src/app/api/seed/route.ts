@@ -1,76 +1,29 @@
-
 import { NextResponse } from "next/server";
 import { hashPassword } from "@/lib/auth/password";
 import { getDb } from "@/lib/db";
-import { users, userRoles, units } from "@/lib/db/schema";
+import { users, units } from "@/lib/db/schema";
 import { randomUUID } from "crypto";
-
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
-};
-
-export async function OPTIONS() {
-  return new Response(null, {
-    status: 204,
-    headers: CORS_HEADERS,
-  });
-}
 
 export async function POST() {
   try {
     const d = getDb();
-
     const existing = await d.select().from(users).all();
-    if (existing.length > 0) {
-      return NextResponse.json(
-        { error: "کاربران قبلاً ساخته شده‌اند" },
-        { status: 400, headers: CORS_HEADERS }
-      );
-    }
-
+    if (existing.length > 0) return NextResponse.json({ error: "راه‌اندازی قبلاً انجام شده است" }, { status: 409 });
     for (let floor = 1; floor <= 8; floor++) {
       for (let num = 1; num <= 4; num++) {
-        await d.insert(units).values({
-          id: randomUUID(),
-          unitNumber: `${floor}0${num}`,
-          floor,
-        }).run();
+        await d.insert(units).values({ id: randomUUID(), unitNumber: String(floor) + "0" + String(num), floor }).run();
       }
     }
-
     const adminId = randomUUID();
-    const passwordHash = await hashPassword("Nika@1405");
-
     await d.insert(users).values({
-      id: adminId,
-      fullName: "مدیر ساختمان",
-      phone: "09123456789",
-      passwordHash,
-      isActive: true,
+      id: adminId, fullName: "مدیر سامانه", username: "admin", phone: "09123456789",
+      passwordHash: await hashPassword("admin"), isActive: true, mustChangePassword: true, isTest: false,
     }).run();
-
-    await d.insert(userRoles).values({
-      id: randomUUID(),
-      userId: adminId,
-      role: "board_chair",
-      startDate: "2025-01-01",
-    }).run();
-
-    return NextResponse.json({
-      success: true,
-      message: "کاربران و واحدها ساخته شدند",
-      admin: {
-        phone: "09123456789",
-        password: "Nika@1405",
-      },
-    }, { headers: CORS_HEADERS });
+    return NextResponse.json({ success: true, message: "راه‌اندازی اولیه انجام شد",
+      admin: { username: "admin", password: "admin" },
+      warning: "پس از ورود، رمز اولیه را تغییر دهید و شماره موبایل مدیر را اصلاح کنید." });
   } catch (error) {
     console.error("Seed error:", error);
-    return NextResponse.json(
-      { error: "خطا در ساخت داده‌های اولیه: " + String(error) },
-      { status: 500, headers: CORS_HEADERS }
-    );
+    return NextResponse.json({ error: "خطا در راه‌اندازی اولیه" }, { status: 500 });
   }
 }
