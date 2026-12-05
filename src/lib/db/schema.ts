@@ -14,6 +14,7 @@ export const users = sqliteTable("users", {
   internalNote: text("internal_note"),
   mustChangePassword: integer("must_change_password", { mode: "boolean" }).notNull().default(false),
   isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
+  isSystemAdmin: integer("is_system_admin", { mode: "boolean" }).notNull().default(false),
   phone: text("phone").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
   isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
