@@ -10,7 +10,7 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "nika-db"
-database_id = "REPLACE_WITH_YOUR_D1_ID"
+database_id = "d2dbb914-09c1-486d-8bf2-6796b853792c"
 migrations_dir = "drizzle/migrations"
 
 [vars]
