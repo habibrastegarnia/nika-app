@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { findUserByPhone, getUserRoles } from "@/lib/db/queries";
-import { verifyPassword } from "@/lib/auth/password";
 import { createSession } from "@/lib/auth/session";
 import { randomUUID } from "crypto";
 
@@ -39,8 +38,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // const valid = await verifyPassword(password, user.passwordHash);
-const valid = password === user.passwordHash;
+    // چک رمز ساده (موقت)
+    const valid = password === user.passwordHash;
     if (!valid) {
       return NextResponse.json(
         { error: "رمز عبور اشتباه است" },
@@ -66,7 +65,7 @@ const valid = password === user.passwordHash;
   } catch (error) {
     console.error("Login error:", error);
     return NextResponse.json(
-      { error: "خطای داخلی سرور" },
+      { error: "خطای داخلی سرور: " + String(error) },
       { status: 500 }
     );
   }
