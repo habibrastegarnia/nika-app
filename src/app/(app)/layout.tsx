@@ -17,18 +17,21 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("/api/auth/me")
-  .then((res) => (res.ok ? res.json() : null))
-  .then((data: { user?: UserData } | null) => {
-    if (!data || !data.user) {
-      router.push("/login");
-      return;
-    }
-    setUser(data.user);
-        setLoading(false);
-      })
-      .catch(() => router.push("/login"));
-  }, [router]);
+  fetch("/api/auth/me")
+    .then((res) => {
+      if (!res.ok) return null;
+      return res.json() as Promise<{ user: UserData }>;
+    })
+    .then((data) => {
+      if (!data?.user) {
+        router.push("/login");
+        return;
+      }
+      setUser(data.user);
+      setLoading(false);
+    })
+    .catch(() => router.push("/login"));
+}, [router]);
 
   const handleLogout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
