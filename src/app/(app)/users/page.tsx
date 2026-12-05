@@ -75,7 +75,7 @@ export default function UsersPage() {
     finally { setBusy(false); }
   }
 
-  async function deactivate(user: UserRow) {
+  async function activate(user: UserRow) {\n    setBusy(true); setError(""); setMessage("");\n    try {\n      const response = await fetch("/api/users/" + user.id, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "activate" }) });\n      const data = await response.json();\n      if (!response.ok) throw new Error(data.error || "فعال‌سازی ناموفق بود");\n      setMessage("حساب کاربر دوباره فعال شد."); await load();\n    } catch (e) { setError(e instanceof Error ? e.message : "خطا"); }\n    finally { setBusy(false); }\n  }\n\n  async function deactivate(user: UserRow) {
     if (!window.confirm("حساب «" + user.fullName + "» غیرفعال شود؟ سوابق او حفظ می‌شود.")) return;
     setBusy(true); setError(""); setMessage("");
     try {
@@ -135,7 +135,7 @@ export default function UsersPage() {
           <div style={{ color: "#aeb9ca", fontSize: 12, marginTop: 5 }}>{user.roles.join("، ") || "کاربر عادی"}{user.isActive ? "" : " · غیرفعال"}</div>
           <div style={{ color: "#aeb9ca", fontSize: 12, marginTop: 4 }}>مالکیت: {user.ownerships.length} واحد · سکونت: {user.residencies.length} واحد</div>
         </div>
-        {user.isActive && !user.roles.includes("chair") && !user.roles.includes("board_chair") && <div style={{ display: "flex", gap: 6 }}>
+        {!user.isActive ? <button title="فعال‌سازی مجدد" onClick={() => void activate(user)} style={{ ...buttonStyle, padding: 9, background: "#356653" }}>فعال‌سازی</button> : !user.roles.includes("chair") && !user.roles.includes("board_chair") && <div style={{ display: "flex", gap: 6 }}>
           <button title="ویرایش" onClick={() => { setShowCreate(false); setEditing(user); }} style={{ ...buttonStyle, padding: 9 }}><Pencil size={16}/></button>
           <button title="بازنشانی رمز" onClick={() => void resetPassword(user)} style={{ ...buttonStyle, padding: 9, background: "#46536b" }}><KeyRound size={16}/></button>
           <button title="غیرفعال‌سازی" onClick={() => void deactivate(user)} style={{ ...buttonStyle, padding: 9, background: "#74404b" }}><UserX size={16}/></button>
