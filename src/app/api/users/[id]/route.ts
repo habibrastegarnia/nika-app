@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { randomUUID } from "crypto";
 import { and, eq, isNull } from "drizzle-orm";
 import { getSession } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
@@ -79,7 +80,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
       }
       for (const role of desired) {
         if (!activeManagerRoles.some((activeRole) => activeRole.role === role)) {
-          await db.insert(userRoles).values({ id: crypto.randomUUID(), userId: id, role, startDate: now, isTest: current.isTest }).run();
+          await db.insert(userRoles).values({ id: randomUUID(), userId: id, role, startDate: now, isTest: current.isTest }).run();
         }
       }
     }
