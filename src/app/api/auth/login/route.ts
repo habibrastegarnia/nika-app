@@ -15,15 +15,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const db = (request as any).cf?.env?.DB || process.env.DB;
-    if (!db) {
-      return NextResponse.json(
-        { error: "دیتابیس در دسترس نیست" },
-        { status: 500 }
-      );
-    }
-
-    const user = await findUserByPhone(db, identifier);
+    const user = await findUserByPhone(identifier);
     if (!user) {
       return NextResponse.json(
         { error: "کاربری با این شماره یافت نشد" },
@@ -38,7 +30,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // چک رمز ساده (موقت)
     const valid = password === user.passwordHash;
     if (!valid) {
       return NextResponse.json(
@@ -47,7 +38,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const roles = await getUserRoles(db, user.id);
+    const roles = await getUserRoles(user.id);
     const roleNames = roles.map((r) => r.role);
 
     const sessionId = randomUUID();
