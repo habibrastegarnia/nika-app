@@ -75,7 +75,18 @@ export default function UsersPage() {
     finally { setBusy(false); }
   }
 
-  async function activate(user: UserRow) {\n    setBusy(true); setError(""); setMessage("");\n    try {\n      const response = await fetch("/api/users/" + user.id, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "activate" }) });\n      const data = await response.json();\n      if (!response.ok) throw new Error(data.error || "فعال‌سازی ناموفق بود");\n      setMessage("حساب کاربر دوباره فعال شد."); await load();\n    } catch (e) { setError(e instanceof Error ? e.message : "خطا"); }\n    finally { setBusy(false); }\n  }\n\n  async function deactivate(user: UserRow) {
+  async function activate(user: UserRow) {
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const response = await fetch("/api/users/" + user.id, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "activate" }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "فعال‌سازی ناموفق بود");
+      setMessage("حساب کاربر دوباره فعال شد."); await load();
+    } catch (e) { setError(e instanceof Error ? e.message : "خطا"); }
+    finally { setBusy(false); }
+  }
+
+  async function deactivate(user: UserRow) {
     if (!window.confirm("حساب «" + user.fullName + "» غیرفعال شود؟ سوابق او حفظ می‌شود.")) return;
     setBusy(true); setError(""); setMessage("");
     try {
