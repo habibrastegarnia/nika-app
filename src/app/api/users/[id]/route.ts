@@ -22,6 +22,11 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
     const db = getDb();
     const current = await db.select().from(users).where(eq(users.id, id)).get();
     if (!current) return NextResponse.json({ error: "کاربر پیدا نشد" }, { status: 404 });
+    if (body.action === "activate") {
+      await db.update(users).set({ isActive: true }).where(eq(users.id, id)).run();
+      await writeAuditLog({ actorUserId: session.userId, actorRole: "chair", action: "user.activated", entityType: "user", entityId: id, before: { isActive: current.isActive }, after: { isActive: true } });
+      return NextResponse.json({ success: true });
+    }
     if (body.action === "deactivate") {
       await db.update(users).set({ isActive: false }).where(eq(users.id, id)).run();
       await db.update(sessions).set({ revokedAt: new Date().toISOString() }).where(and(eq(sessions.userId, id), isNull(sessions.revokedAt))).run();
