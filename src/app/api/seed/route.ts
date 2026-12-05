@@ -4,7 +4,11 @@ import { getDb } from "@/lib/db";
 import { users, units } from "@/lib/db/schema";
 import { randomUUID } from "crypto";
 
-export async function POST() {
+export async function POST(request: Request) {
+  const bootstrapKey = process.env.BOOTSTRAP_KEY;
+  if (!bootstrapKey || request.headers.get("x-bootstrap-key") !== bootstrapKey) {
+    return NextResponse.json({ error: "دسترسی غیرمجاز" }, { status: 401 });
+  }
   try {
     const d = getDb();
     const existing = await d.select().from(users).all();
@@ -17,7 +21,7 @@ export async function POST() {
     const adminId = randomUUID();
     await d.insert(users).values({
       id: adminId, fullName: "مدیر سامانه", username: "admin", phone: "09123456789",
-      passwordHash: await hashPassword("admin"), isActive: true, mustChangePassword: true, isTest: false,
+      passwordHash: await hashPassword("admin"), isActive: true, mustChangePassword: true, isTest: false, isSystemAdmin: true,
     }).run();
     return NextResponse.json({ success: true, message: "راه‌اندازی اولیه انجام شد",
       admin: { username: "admin", password: "admin" },
