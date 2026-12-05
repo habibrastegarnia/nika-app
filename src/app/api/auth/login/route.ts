@@ -21,6 +21,7 @@ export async function POST(request: NextRequest) {
     }
     const roles = await getUserRoles(user.id);
     const roleNames = roles.map((r) => r.role);
+    if (user.isSystemAdmin) roleNames.push("system_admin");
     await createSession(user.id, randomUUID(), roleNames);
     return NextResponse.json({
       success: true,
