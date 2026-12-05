@@ -42,7 +42,7 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   const auth = await authorize();
-  if (auth.error) return auth.error;
+  if ("error" in auth) return auth.error;
   try {
     const body = await request.json() as {
       firstName?: string; lastName?: string; phone?: string; username?: string;
