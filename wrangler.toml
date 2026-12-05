@@ -28,3 +28,9 @@ binding = "DB"
 database_name = "nika-db"
 database_id = "local"
 migrations_dir = "drizzle/migrations"
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+invocation_logs = true
