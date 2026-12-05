@@ -29,15 +29,11 @@ export async function POST() {
       );
     }
 
-    const unitIds: string[] = [];
     for (let floor = 1; floor <= 8; floor++) {
       for (let num = 1; num <= 4; num++) {
-        const unitId = randomUUID();
-        const unitNumber = `${floor}0${num}`;
-        unitIds.push(unitId);
         await d.insert(units).values({
-          id: unitId,
-          unitNumber,
+          id: randomUUID(),
+          unitNumber: `${floor}0${num}`,
           floor,
         }).run();
       }
