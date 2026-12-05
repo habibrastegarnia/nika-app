@@ -11,6 +11,7 @@ ALTER TABLE users ADD COLUMN profile_image_url TEXT;
 ALTER TABLE users ADD COLUMN internal_note TEXT;
 ALTER TABLE users ADD COLUMN must_change_password INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE users ADD COLUMN is_test INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE users ADD COLUMN is_system_admin INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE sessions ADD COLUMN revoked_at TEXT;
 ALTER TABLE units ADD COLUMN is_test INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE unit_ownerships ADD COLUMN is_test INTEGER NOT NULL DEFAULT 0;
@@ -32,6 +33,8 @@ CREATE TABLE audit_logs (
 );
 CREATE INDEX audit_logs_entity_idx ON audit_logs(entity_type, entity_id, created_at);
 CREATE INDEX audit_logs_actor_idx ON audit_logs(actor_user_id, created_at);
+CREATE TRIGGER audit_logs_no_update BEFORE UPDATE ON audit_logs BEGIN SELECT RAISE(ABORT, 'audit_logs are append-only'); END;
+CREATE TRIGGER audit_logs_no_delete BEFORE DELETE ON audit_logs BEGIN SELECT RAISE(ABORT, 'audit_logs are append-only'); END;
 CREATE TABLE financial_obligations (
  id TEXT PRIMARY KEY NOT NULL, fund TEXT NOT NULL CHECK (fund IN ('monthly','owner')),
  source_type TEXT NOT NULL, source_id TEXT,
