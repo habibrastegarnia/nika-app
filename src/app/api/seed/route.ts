@@ -1,75 +1,72 @@
-import { NextResponse } from "next/server";
-import { hashPassword } from "@/lib/auth/password";
-import { getDb } from "@/lib/db";
-import { users, userRoles, units } from "@/lib/db/schema";
+
+import { NextRequest, NextResponse } from "next/server";
+import { findUserByPhone, getUserRoles } from "@/lib/db/queries";
+import { createSession } from "@/lib/auth/session";
+import { verifyPassword } from "@/lib/auth/password";
 import { randomUUID } from "crypto";
 
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
-};
-
-export async function OPTIONS() {
-  return new Response(null, {
-    status: 204,
-    headers: CORS_HEADERS,
-  });
-}
-
-export async function POST() {
+export async function POST(request: NextRequest) {
   try {
-    const d = getDb();
+    const body = (await request.json()) as {
+      identifier?: string;
+      password?: string;
+    };
 
-    const existing = await d.select().from(users).all();
-    if (existing.length > 0) {
+    const { identifier, password } = body;
+
+    if (!identifier || !password) {
       return NextResponse.json(
-        { error: "کاربران قبلاً ساخته شده‌اند" },
-        { status: 400, headers: CORS_HEADERS }
+        { error: "شماره موبایل و رمز عبور الزامی است" },
+        { status: 400 }
       );
     }
 
-    for (let floor = 1; floor <= 8; floor++) {
-      for (let num = 1; num <= 4; num++) {
-        await d.insert(units).values({
-          id: randomUUID(),
-          unitNumber: `${floor}0${num}`,
-          floor,
-        }).run();
-      }
+    const user = await findUserByPhone(identifier);
+
+    if (!user) {
+      return NextResponse.json(
+        { error: "کاربری با این شماره یافت نشد" },
+        { status: 401 }
+      );
     }
 
-    const adminId = randomUUID();
-    const passwordHash = await hashPassword("Nika@1405");
+    if (!user.isActive) {
+      return NextResponse.json(
+        { error: "حساب کاربری غیرفعال است" },
+        { status: 403 }
+      );
+    }
 
-    await d.insert(users).values({
-      id: adminId,
-      fullName: "مدیر ساختمان",
-      phone: "09123456789",
-      passwordHash,
-      isActive: true,
-    }).run();
+    const valid = await verifyPassword(password, user.passwordHash);
 
-    await d.insert(userRoles).values({
-      id: randomUUID(),
-      userId: adminId,
-      role: "board_chair",
-      startDate: "2025-01-01",
-    }).run();
+    if (!valid) {
+      return NextResponse.json(
+        { error: "رمز عبور اشتباه است" },
+        { status: 401 }
+      );
+    }
+
+    const roles = await getUserRoles(user.id);
+    const roleNames = roles.map((r) => r.role);
+
+    const sessionId = randomUUID();
+    await createSession(user.id, sessionId, roleNames);
 
     return NextResponse.json({
       success: true,
-      message: "کاربران و واحدها ساخته شدند",
-      admin: {
-        phone: "09123456789",
-        password: "Nika@1405",
+      user: {
+        id: user.id,
+        fullName: user.fullName,
+        phone: user.phone,
+        roles: roleNames,
       },
-    }, { headers: CORS_HEADERS });
+    });
   } catch (error) {
-    console.error("Seed error:", error);
+    console.error("Login error:", error);
+
     return NextResponse.json(
-      { error: "خطا در ساخت داده‌های اولیه: " + String(error) },
-      { status: 500, headers: CORS_HEADERS }
+      { error: "خطای داخلی سرور: " + String(error) },
+      { status: 500 }
     );
   }
 }
