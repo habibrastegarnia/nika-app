@@ -119,7 +119,7 @@ export default function UsersPage() {
     {showCreate && <form onSubmit={submitCreate} style={{ display: "grid", gap: 12, padding: 16, background: "#202a3b", borderRadius: 16, marginBottom: 18 }}>
       <h2 style={{ margin: 0, fontSize: 17 }}>کاربر جدید</h2>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>{field("نام", "firstName")}{field("نام خانوادگی", "lastName")}</div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>{field("شماره موبایل", "phone", "tel")}{field("نام کاربری", "username", "text", true)}</div>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>{field("شماره موبایل", "phone", "tel")}{field("نام کاربری (پیش‌فرض شماره واحد)", "username", "text", false)}</div>
       <label style={{ display: "grid", gap: 6, fontSize: 13 }}>جنسیت<select name="gender" required style={inputStyle}><option value="">انتخاب کنید</option><option value="male">آقا</option><option value="female">خانم</option></select></label>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
         <label style={{ display: "grid", gap: 6, fontSize: 13 }}>نقش مدیریتی<select name="role" style={inputStyle}><option value="">بدون نقش مدیریتی</option><option value="board_member">عضو هیئت</option><option value="finance_manager">مدیر مالی</option><option value="executive_manager">مدیر اجرایی</option><option value="caretaker">سرایدار</option></select></label>
