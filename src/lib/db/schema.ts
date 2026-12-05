@@ -159,7 +159,7 @@ export const messages = sqliteTable("messages", {
   senderId: text("sender_id").notNull().references(() => users.id),
   recipientId: text("recipient_id").notNull().references(() => users.id),
   content: text("content").notNull(),
-  parentMessageId: text("parent_message_id").references(() => messages.id),
+  parentMessageId: text("parent_message_id"),
   isRead: integer("is_read", { mode: "boolean" }).notNull().default(false),
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
 });
