@@ -63,6 +63,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "نقش انتخاب‌شده معتبر نیست" }, { status: 400 });
     }
     if (role === "caretaker" && body.unitNumber) return NextResponse.json({ error: "سرایدار نباید به واحدی وابسته باشد" }, { status: 400 });
+    if (role === "caretaker") {
+      const existingCaretaker = await db.select().from(userRoles).where(and(eq(userRoles.role, "caretaker"), isNull(userRoles.endDate))).get();
+      if (existingCaretaker) return NextResponse.json({ error: "برای ساختمان یک سرایدار فعال ثبت شده است" }, { status: 409 });
+    }
     if (body.unitNumber && !["owner", "resident", "both"].includes(body.relation || "")) {
       return NextResponse.json({ error: "نوع ارتباط با واحد مشخص نشده است" }, { status: 400 });
     }
