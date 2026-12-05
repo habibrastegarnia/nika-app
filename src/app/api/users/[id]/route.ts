@@ -21,7 +21,9 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
     const db = getDb();
     const current = await db.select().from(users).where(eq(users.id, id)).get();
     if (!current) return NextResponse.json({ error: "کاربر پیدا نشد" }, { status: 404 });
-    if (body.action === "deactivate" && id === session.userId) return NextResponse.json({ error: "امکان غیرفعال‌کردن حساب خودتان وجود ندارد" }, { status: 400 });\n    if (body.action === "reset_password" && id === session.userId) return NextResponse.json({ error: "برای تغییر رمز خودتان از بخش تغییر رمز عبور استفاده کنید" }, { status: 400 });\n    if (body.action === "activate") {
+    if (body.action === "deactivate" && id === session.userId) return NextResponse.json({ error: "امکان غیرفعال‌کردن حساب خودتان وجود ندارد" }, { status: 400 });
+    if (body.action === "reset_password" && id === session.userId) return NextResponse.json({ error: "برای تغییر رمز خودتان از بخش تغییر رمز عبور استفاده کنید" }, { status: 400 });
+    if (body.action === "activate") {
       await db.update(users).set({ isActive: true }).where(eq(users.id, id)).run();
       await writeAuditLog({ actorUserId: session.userId, actorRole: "chair", action: "user.activated", entityType: "user", entityId: id, before: { isActive: current.isActive }, after: { isActive: true } });
       return NextResponse.json({ success: true });
