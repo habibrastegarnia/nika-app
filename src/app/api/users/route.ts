@@ -83,6 +83,13 @@ export async function POST(request: NextRequest) {
         .where(and(eq(unitResidencies.unitId, unit.id), isNull(unitResidencies.endDate))).get();
       if (currentResident) return NextResponse.json({ error: "برای این واحد ساکن فعال ثبت شده است" }, { status: 409 });
     }
+    const sharePercent = Number(body.sharePercent || "100");
+    if (unit && (body.relation === "owner" || body.relation === "both")) {
+      if (!Number.isFinite(sharePercent) || sharePercent <= 0 || sharePercent > 100) return NextResponse.json({ error: "سهم مالکیت باید بین ۱ تا ۱۰۰ درصد باشد" }, { status: 400 });
+      const activeShares = await db.select().from(unitOwnerships).where(and(eq(unitOwnerships.unitId, unit.id), isNull(unitOwnerships.endDate))).all();
+      const currentShare = activeShares.reduce((sum, item) => sum + item.shareRatio, 0);
+      if (currentShare + sharePercent / 100 > 1.000001) return NextResponse.json({ error: "مجموع سهم‌های مالکیت این واحد از ۱۰۰ درصد بیشتر می‌شود" }, { status: 409 });
+    }
     const id = randomUUID();
     const now = new Date().toISOString().slice(0, 10);
     const password = body.initialPassword?.trim() || phone;
@@ -94,7 +101,7 @@ export async function POST(request: NextRequest) {
       createdBy: auth.session.userId,
     }).run();
     if (unit && (body.relation === "owner" || body.relation === "both")) {
-      await db.insert(unitOwnerships).values({ id: randomUUID(), userId: id, unitId: unit.id, shareRatio: 1, startDate: now, isTest: false }).run();
+      await db.insert(unitOwnerships).values({ id: randomUUID(), userId: id, unitId: unit.id, shareRatio: sharePercent / 100, startDate: now, isTest: false }).run();
     }
     if (unit && (body.relation === "resident" || body.relation === "both")) {
       await db.insert(unitResidencies).values({ id: randomUUID(), userId: id, unitId: unit.id, startDate: now, isTest: false }).run();
