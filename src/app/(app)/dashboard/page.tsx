@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Wallet,
   CalendarDays,
@@ -28,6 +29,11 @@ const shortcuts = [
     label: "واحدها",
     icon: Users,
     description: "مشاهده واحدها و اطلاعات مالکیت و سکونت",
+  },
+  {
+    label: "مدیریت کاربران",
+    icon: Users,
+    description: "ایجاد، ویرایش و مدیریت حساب کاربران",
   },
   {
     label: "امور مالی",
@@ -101,6 +107,7 @@ function FinanceSlide({
 }
 
 export default function DashboardPage() {
+  const router = useRouter();
   const [activeSlide, setActiveSlide] = useState(0);
   const [dialog, setDialog] = useState<DialogState>(null);
 
@@ -237,7 +244,9 @@ export default function DashboardPage() {
             type="button"
             className="category"
             onClick={() => {
-              if (label === "پیام کاربران") {
+              if (label === "مدیریت کاربران") {
+                router.push("/users");
+              } else if (label === "پیام کاربران") {
                 setDialog({ kind: "messages" });
               } else {
                 openInfo(label, description);
