@@ -20,9 +20,8 @@ export async function GET() {
       id: user.id,
       fullName: user.fullName,
       phone: user.phone,
-      isSystemAdmin: user.isSystemAdmin,
       mustChangePassword: user.mustChangePassword,
-      roles: [...roles.map((r) => r.role), ...(user.isSystemAdmin ? ["system_admin"] : [])],
+      roles: roles.map((r) => r.role),
     },
   });
 }
