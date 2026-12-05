@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, UserPlus, Pencil, KeyRound, UserX, RefreshCw } from "lucide-react";
 
 type UserRow = {
-  id: string; fullName: string; firstName: string | null; lastName: string | null;
+  id: string; isSelf: boolean; fullName: string; firstName: string | null; lastName: string | null;
   username: string; phone: string; gender: string | null; isActive: boolean;
   internalNote: string | null; roles: string[]; ownerships: string[]; residencies: string[];
 };
@@ -124,7 +124,7 @@ export default function UsersPage() {
         <label style={{ display: "grid", gap: 6, fontSize: 13 }}>نقش مدیریتی<select name="role" style={inputStyle}><option value="">بدون نقش مدیریتی</option><option value="board_member">عضو هیئت</option><option value="finance_manager">مدیر مالی</option><option value="executive_manager">مدیر اجرایی</option><option value="caretaker">سرایدار</option></select></label>
         {field("شماره واحد (اختیاری)", "unitNumber", "text", false)}
       </div>
-      <label style={{ display: "grid", gap: 6, fontSize: 13 }}>ارتباط با واحد<select name="relation" style={inputStyle}><option value="">بدون ارتباط</option><option value="owner">مالک</option><option value="resident">ساکن</option><option value="both">مالک/ساکن</option></select></label>
+      <label style={{ display: "grid", gap: 6, fontSize: 13 }}>ارتباط با واحد<select name="relation" style={inputStyle}><option value="">بدون ارتباط</option><option value="owner">مالک</option><option value="resident">ساکن</option><option value="both">مالک/ساکن</option></select></label>\n      {field("سهم مالکیت (درصد، پیش‌فرض ۱۰۰)", "sharePercent", "number", false, "100")}
       {field("رمز اولیه (خالی = شماره موبایل)", "initialPassword", "text", false)}
       <label style={{ display: "grid", gap: 6, fontSize: 13 }}>یادداشت داخلی<textarea name="internalNote" rows={2} style={inputStyle}/></label>
       <p style={{ color: "#aeb9ca", fontSize: 12, margin: 0 }}>رمز اولیه در صورت خالی بودن، شماره موبایل کاربر خواهد بود. برای ثبت کاربر بدون واحد، باید نقش مدیریتی تعیین شود.</p>
