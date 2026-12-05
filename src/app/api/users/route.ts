@@ -30,7 +30,7 @@ export async function GET() {
   ]);
   return NextResponse.json({
     users: allUsers.map((user) => ({
-      id: user.id, fullName: user.fullName, firstName: user.firstName, lastName: user.lastName,
+      id: user.id, isSelf: user.id === auth.session.userId, fullName: user.fullName, firstName: user.firstName, lastName: user.lastName,
       username: user.username, phone: user.phone, gender: user.gender, isActive: user.isActive,
       isTest: user.isTest, internalNote: user.internalNote,
       roles: roles.filter((r) => r.userId === user.id && !r.endDate).map((r) => r.role),
@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json() as {
       firstName?: string; lastName?: string; phone?: string; username?: string;
       gender?: string; birthDate?: string; internalNote?: string; role?: string;
-      unitNumber?: string; relation?: string; initialPassword?: string;
+      unitNumber?: string; relation?: string; initialPassword?: string; sharePercent?: string;
     };
     const firstName = body.firstName?.trim();
     const lastName = body.lastName?.trim();
