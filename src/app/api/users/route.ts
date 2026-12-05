@@ -20,7 +20,7 @@ async function authorize() {
 
 export async function GET() {
   const auth = await authorize();
-  if (auth.error) return auth.error;
+  if ("error" in auth) return auth.error;
   const db = getDb();
   const [allUsers, roles, ownerships, residencies] = await Promise.all([
     db.select().from(users).all(),
