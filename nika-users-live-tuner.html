@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>نیکا | مدیریت کاربران</title>
+<style>
+@font-face{font-family:IRANYekanWeb; font-display:swap;src:url('https://raw.githubusercontent.com/habibrastegarnia/nika-app/test/chatgpt-write-access/public/fonts/iranyekanwebregular%20%281%29.woff2')}@font-face{font-family:IRANYekanWeb; font-display:swap;src:url('https://raw.githubusercontent.com/habibrastegarnia/nika-app/test/chatgpt-write-access/public/fonts/iranyekanwebbold%20%281%29.woff2');font-weight:700}
+:root{--bg:#1c2130;--phone:#242a39;--panel:#30394b;--panel2:#263247;--muted:#a9b4c8;--white:#f4f6fb;--blue:#8da0ed;--green:#61dba1;--line:#ffffff16}*{box-sizing:border-box}body{margin:0;background:#171c28;color:var(--white);font-family:IRANYekanWeb,Tahoma,sans-serif;display:flex;justify-content:center;min-height:100vh}.app{width:min(100%,480px);min-height:100vh;background:radial-gradient(ellipse at 5% 0%,#6677aa22,transparent 34%),linear-gradient(145deg,#282e3e,#202636);padding:18px 16px 100px;position:relative;box-shadow:0 0 45px #0005}.top{display:flex;align-items:center;gap:12px;margin:2px 3px 22px}.back,.iconbtn{border:1px solid var(--line);background:#30394b;color:#dce5f7;border-radius:13px;width:39px;height:39px;display:grid;place-items:center;cursor:pointer}.topcopy{flex:1}.topcopy h1{font-size:18px;margin:0}.topcopy p{font-size:10px;color:var(--muted);margin:3px 0 0}.primary{border:0;border-radius:13px;background:linear-gradient(135deg,#687fda,#485b9c);color:white;padding:11px 15px;font:700 14px IRANYekanWeb;display:inline-flex;align-items:center;gap:8px;cursor:pointer;box-shadow:0 6px 16px #1114}.toolbar{display:flex;gap:9px;margin-bottom:14px}.search{flex:1;min-width:0;background:#202b40;border:1px solid var(--line);border-radius:13px;padding:10px 12px;color:white;font:14px IRANYekanWeb;outline:none}.filter{background:#30394b;color:#dce5f7;border:1px solid var(--line);border-radius:12px;padding:0 10px;font:13px IRANYekanWeb}.summary{display:flex;gap:8px;margin-bottom:15px}.stat{flex:1;background:#273247;border:1px solid var(--line);border-radius:18px;padding:10px 12px;cursor:pointer;text-align:right;color:inherit;font-family:inherit}.stat:focus-visible{outline:2px solid #8da0ed;outline-offset:2px}.stat.selected{border-color:#80d9b0aa;background:#2c493f}.stat small{display:block;color:var(--muted);font-size:9px}.stat strong{font-size:17px;display:block;margin-top:3px}.section-title{font-size:11px;color:#c5d1e5;margin:18px 2px 9px;display:flex;justify-content:space-between}.user{background:transparent;border:0;border-radius:999px;padding:0;margin-bottom:11px;box-shadow:0 7px 18px #1113;overflow:hidden;cursor:pointer;min-height:76px}.userhead{display:flex;align-items:stretch;gap:0;min-height:76px;direction:rtl}.unit-tile{order:0;width:104px;min-width:104px;min-height:76px;border-radius:0;background:linear-gradient(145deg,#43bd8a,#287d5b);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:7px 5px;border:1px solid #78e2b355;border-left:0}.unit-tile .unit-core{width:100%;height:100%;min-width:0;border-radius:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.unit-tile b{font-size:17px;color:#fff;line-height:1.2}.unit-tile small{font-size:8px;color:#e3ffef;line-height:1.35}.unit-tile .unit-glass{display:none}.user-main{order:1;flex:1;min-width:0;display:flex;align-items:stretch;gap:0;background:linear-gradient(145deg,#2a3549,#222c40);padding:7px 12px 7px 9px;border:1px solid var(--line);border-right:0}.avatar{order:0;width:61px;min-width:61px;align-self:stretch;display:grid;place-items:center;border-radius:0;background:linear-gradient(145deg,#53668f55,#34466588);border:1px solid #ffffff18;color:#eaf0ff;margin-left:10px}.avatar svg{width:29px;height:29px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}.user-info{order:1;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:5px}.user-info strong{font-size:12px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.user-info small{display:block;color:var(--muted);font-size:9px;margin:0;direction:rtl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tools{display:none}.chips{display:none}.unitline{display:none}.user-main{border-radius:999px 0 0 999px}.user .unit-tile{border-radius:0 999px 999px 0}.user:focus-visible{outline:2px solid #8da0ed;outline-offset:3px}.user:hover{filter:brightness(1.06)}.sort-label{font-size:9px;color:var(--muted);white-space:nowrap}.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,480px);height:68px;background:#252b39f2;backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center}.bottom span{font-size:9px;color:#aeb5c5;text-align:center}.bottom b{display:block;font-size:17px;font-weight:400;margin-bottom:2px}.overlay{display:none;position:fixed;inset:0;background:#050912b8;z-index:5;align-items:flex-end;justify-content:center;padding:12px}.overlay.open{display:flex}.modal{width:min(100%,480px);max-height:94vh;overflow:auto;background:linear-gradient(145deg,#303b51,#222d42);border:1px solid #ffffff22;border-radius:23px;padding:17px;box-shadow:0 20px 60px #0009}.modalhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.modalhead h2{font-size:16px;margin:0}.close{border:0;background:#ffffff12;color:white;border-radius:10px;width:31px;height:31px;font-size:18px;cursor:pointer}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.field{margin-bottom:10px}.field.full{grid-column:1/-1}.field label,.legend{display:block;color:#b9c6dc;font-size:10px;margin:0 0 5px}.field input,.field select,.field textarea{width:100%;border:1px solid #ffffff18;background:#202b40;border-radius:11px;padding:10px;color:#eef3fc;font:13px IRANYekanWeb;outline:none;min-height:39px}.field input:focus,.field select:focus,.field textarea:focus{border-color:#8799e4}.field select option{background:#202b40}.hint{font-size:9px;color:#93a3bf;line-height:1.8;margin:-2px 0 10px}.group{border:1px solid var(--line);border-radius:13px;padding:11px;margin:0 0 11px}.checks{display:grid;grid-template-columns:1fr 1fr;gap:9px}.checks label{font-size:10px;color:#d4deef;display:flex;align-items:center;gap:7px}.checks input{accent-color:#8296e8}.modalactions{display:flex;gap:8px;margin-top:12px}.modalactions button{flex:1;justify-content:center}.secondary{border:1px solid var(--line);background:#273449;color:#cbd7eb;border-radius:12px;padding:10px;font:14px IRANYekanWeb;cursor:pointer}.toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%);background:#34425b;border:1px solid var(--line);padding:9px 14px;border-radius:12px;font-size:10px;display:none;z-index:8}.toast.show{display:block}@media(min-width:520px){.app{margin:16px 0;min-height:calc(100vh - 32px);border-radius:28px}.bottom{bottom:16px;border-radius:0 0 28px 28px}.overlay{align-items:center}.modal{max-height:88vh}}@media(max-width:370px){.app{padding-inline:12px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.chips,.unitline{margin-right:0;margin-left:0}.user{padding:11px}}
+
+/* کارت‌های کاربران: فونت خوانا، فضای تنفس و کپسول یکپارچه */
+.app{width:min(100%,760px);padding:24px 24px 110px}
+.topcopy h1{font-size:23px}.topcopy p{font-size:13px}
+.primary{font-size:14px;padding:13px 19px}
+.toolbar{margin-bottom:18px}.search{font-size:14px;padding:13px 16px}
+.summary{gap:12px;margin-bottom:20px}.stat{padding:14px 16px;border-radius:20px}.stat small{font-size:12px}.stat strong{font-size:22px}
+.section-title{font-size:14px;margin:22px 3px 13px}
+.user{width:100%;min-height:112px;margin-bottom:15px;border-radius:999px;box-shadow:0 8px 22px #080d1880;background:#263247;transition:filter .15s,transform .15s}
+.userhead{min-height:112px;align-items:stretch}
+.unit-tile{width:132px;min-width:132px;min-height:112px;padding:10px 8px;border-radius:0 999px 999px 0;background:linear-gradient(145deg,#43bd8a,#287d5b);border:0}
+.unit-tile .unit-core{gap:7px}.unit-tile b{font-size:23px}.unit-tile small{font-size:12px}
+.user-main{flex:1;min-width:0;align-items:center;gap:16px;padding:12px 20px 12px 18px;border:1px solid #ffffff14;border-right:0;border-radius:999px 0 0 999px;background:linear-gradient(110deg,#27364d,#303b50)}
+.avatar{order:0;flex:0 0 76px;width:76px;height:76px;min-width:76px;align-self:center;margin:0 0 0 2px;border-radius:50%;background:linear-gradient(145deg,#53668f66,#344665aa);border:2px solid #aebfe866;box-shadow:0 0 0 4px #ffffff0b;display:grid;place-items:center}
+.avatar svg{width:38px;height:38px;stroke-width:1.65}
+.user-info{order:1;flex:1;min-width:0;gap:6px;align-items:flex-start}
+.user-info strong{font-size:17px;line-height:1.55;white-space:normal}
+.user-info small{font-size:13px;line-height:1.5}
+.role-chip{display:inline-flex;align-items:center;width:max-content;max-width:100%;border-radius:999px;padding:4px 11px;background:linear-gradient(120deg,#d9b96b28,#d9b96b12);border:1px solid #e3c77a55;color:#f0d99c;font-size:12px;line-height:1.5}
+.user-actions{display:flex;align-items:center;gap:7px;flex:0 0 auto;margin-right:auto}
+.action-btn{width:38px;height:38px;border-radius:50%;border:1px solid #ffffff1b;background:#ffffff0b;color:#dce7f8;display:grid;place-items:center;cursor:pointer;transition:background .15s,border-color .15s}
+.action-btn:hover{background:#ffffff1a;border-color:#ffffff55}.action-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.action-btn.danger{color:#f1a2a2}.action-btn.activate{color:#7ee0ad}
+.bottom{width:min(100%,760px)}
+.modal{font-family:IRANYekanWeb}.modalhead h2{font-size:19px}.field label,.legend{font-size:13px}.field input,.field select,.field textarea{font:13px IRANYekanWeb;min-height:44px}.checks label{font-size:13px}.hint{font-size:12px}.secondary{font:13px IRANYekanWeb}
+@media(max-width:620px){.app{padding:18px 13px 100px}.user{min-height:100px}.userhead{min-height:100px}.unit-tile{width:104px;min-width:104px;min-height:100px}.unit-tile b{font-size:20px}.unit-tile small{font-size:10px}.user-main{gap:10px;padding:9px 12px}.avatar{flex-basis:62px;width:62px;height:62px;min-width:62px}.avatar svg{width:32px;height:32px}.user-info strong{font-size:15px}.user-info small{font-size:12px}.role-chip{font-size:10px;padding:3px 8px}.user-actions{gap:4px}.action-btn{width:32px;height:32px}.action-btn svg{width:16px;height:16px}}
+@media(max-width:430px){.user-actions{gap:3px}.action-btn{width:29px;height:29px}.user-main{gap:8px;padding-inline:9px}.unit-tile{width:88px;min-width:88px}.avatar{flex-basis:54px;width:54px;height:54px;min-width:54px}.avatar svg{width:28px;height:28px}.user-info strong{font-size:13px}.user-info small{font-size:11px}}
+
+/* Final capsule layout: taller, glassy unit panel, RTL information order */
+.user{min-height:132px;border-radius:999px}
+.userhead{min-height:132px}
+.unit-tile{width:132px;min-width:132px;min-height:132px;padding:12px 9px;border-radius:0 999px 999px 0;background:linear-gradient(145deg,rgba(86,220,165,.48),rgba(38,133,98,.38));border:1px solid rgba(173,255,218,.34);border-left:0;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.unit-tile .unit-core{gap:15px}
+.unit-tile b{font-size:25px;line-height:1.25}
+.unit-tile small{font-size:13px;line-height:1.5}
+.user-main{gap:14px;padding:12px 18px 12px 16px;align-items:center}
+.avatar{flex:0 0 78px;width:78px;height:78px;min-width:78px;border-radius:50%;align-self:center;border:2px solid #c5d5f080;box-shadow:0 0 0 4px #ffffff0b}
+.avatar svg{width:40px;height:40px}
+.user-info{flex:1 1 130px;min-width:90px;gap:7px}
+.user-info strong{font-size:18px;line-height:1.55}
+.user-info small{font-size:14px;line-height:1.55;color:#d1dbee;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.role-chip{flex:0 1 auto;white-space:nowrap;font-size:13px;padding:6px 12px}
+.user-actions{margin-right:auto;gap:7px}
+.action-btn{width:39px;height:39px;flex:0 0 39px}
+.action-btn svg{width:19px;height:19px}
+@media(max-width:620px){
+ .user{min-height:124px}.userhead{min-height:124px}
+ .unit-tile{min-height:124px;width:104px;min-width:104px;padding:10px 7px}
+ .unit-tile .unit-core{gap:14px}.unit-tile b{font-size:23px}.unit-tile small{font-size:12px}
+ .user-main{gap:10px;padding:10px 11px}
+ .avatar{flex:0 0 62px;width:62px;height:62px;min-width:62px}
+ .avatar svg{width:34px;height:34px}
+ .user-info{flex:1 1 100px;min-width:78px;gap:5px}
+ .user-info strong{font-size:16px;line-height:1.5}
+ .user-info small{font-size:13px}
+ .role-chip{font-size:11px;padding:5px 8px;max-width:90px;white-space:normal;text-align:center}
+ .user-actions{gap:4px}
+ .action-btn{width:33px;height:33px;flex-basis:33px}
+ .action-btn svg{width:16px;height:16px}
+}
+@media(max-width:430px){
+ .user{min-height:118px}.userhead{min-height:118px}
+ .unit-tile{width:88px;min-width:88px;min-height:118px}
+ .unit-tile b{font-size:21px}.unit-tile small{font-size:11px}
+ .user-main{gap:7px;padding:8px 8px}
+ .avatar{flex:0 0 52px;width:52px;height:52px;min-width:52px}
+ .avatar svg{width:29px;height:29px}
+ .user-info{min-width:65px;flex-basis:80px}
+ .user-info strong{font-size:14px}
+ .user-info small{font-size:12px}
+ .role-chip{font-size:10px;padding:4px 6px;max-width:74px}
+ .user-actions{gap:3px}
+ .action-btn{width:29px;height:29px;flex-basis:29px}
+ .action-btn svg{width:15px;height:15px}
+}
+
+
+/* Explicit RTL grid: right-to-left order is unit | avatar | identity | role | actions */
+.user{padding:0!important}
+.userhead{display:grid;grid-template-columns:132px minmax(0,1fr);direction:rtl;align-items:stretch;min-height:132px}
+.userhead>.unit-tile{grid-column:1;grid-row:1;width:132px;min-width:132px;min-height:132px;border-radius:0 999px 999px 0;justify-self:stretch}
+.userhead>.user-main{grid-column:2;grid-row:1;direction:rtl;display:grid;grid-template-columns:78px minmax(90px,1fr) max-content max-content;align-items:center;column-gap:14px;min-width:0;padding:12px 18px 12px 16px;border-radius:999px 0 0 999px;border-right:0}
+.user-main>.avatar{grid-column:1;grid-row:1;order:initial;flex:none;width:78px;height:78px;min-width:78px;margin:0;align-self:center;border-radius:50%;}
+.user-main>.user-info{grid-column:2;grid-row:1;order:initial;min-width:0;width:100%;}
+.user-main>.role-chip{grid-column:3;grid-row:1;order:initial;justify-self:center;max-width:145px;white-space:nowrap;}
+.user-main>.user-actions{grid-column:4;grid-row:1;order:initial;display:flex;align-items:center;justify-self:start;gap:7px;flex:none;margin:0;}
+.user-actions .action-btn{width:39px;height:39px;flex:0 0 39px}
+@media(max-width:620px){
+ .userhead{grid-template-columns:104px minmax(0,1fr);min-height:124px}
+ .userhead>.unit-tile{width:104px;min-width:104px;min-height:124px}
+ .userhead>.user-main{grid-template-columns:62px minmax(0,1fr) minmax(58px,auto) 96px;column-gap:8px;padding:10px 9px}
+ .user-main>.avatar{width:62px;height:62px;min-width:62px}
+ .user-main>.user-info strong{font-size:15px}
+ .user-main>.user-info small{font-size:12px}
+ .user-main>.role-chip{max-width:82px;white-space:normal;text-align:center;font-size:11px;padding:5px 7px;line-height:1.45}
+ .user-main>.user-actions{gap:4px}
+ .user-actions .action-btn{width:29px;height:29px;flex-basis:29px}
+}
+@media(max-width:430px){
+ .userhead{grid-template-columns:88px minmax(0,1fr);min-height:118px}
+ .userhead>.unit-tile{width:88px;min-width:88px;min-height:118px}
+ .userhead>.user-main{grid-template-columns:42px minmax(0,1fr) 50px 84px;column-gap:4px;padding:8px 6px}
+ .user-main>.avatar{width:42px;height:42px;min-width:42px}
+ .user-main>.avatar svg{width:25px;height:25px}
+ .user-main>.user-info{gap:3px}
+ .user-main>.user-info strong{font-size:12px;line-height:1.4}
+ .user-main>.user-info small{font-size:10px;letter-spacing:-.25px}
+ .user-main>.role-chip{max-width:50px;padding:4px 3px;font-size:9px;line-height:1.4;white-space:normal}
+ .user-main>.user-actions{gap:2px}
+ .user-actions .action-btn{width:26px;height:26px;flex-basis:26px}
+ .user-actions .action-btn svg{width:14px;height:14px}
+}
+@media(max-width:370px){
+ .userhead{grid-template-columns:82px minmax(0,1fr)}
+ .userhead>.unit-tile{width:82px;min-width:82px}
+ .userhead>.user-main{grid-template-columns:38px minmax(0,1fr) 44px 76px;column-gap:3px;padding:7px 4px}
+ .user-main>.avatar{width:38px;height:38px;min-width:38px}
+ .user-main>.role-chip{max-width:44px;font-size:8px;padding:3px 2px}
+ .user-actions .action-btn{width:24px;height:24px;flex-basis:24px}
+}
+
+
+/* اصلاح نهایی خوانایی، فاصله از لبه‌ها و تفکیک نقش از وضعیت حساب */
+.userhead{min-height:132px}
+.userhead>.user-main{grid-template-columns:78px minmax(100px,1fr) max-content 117px;column-gap:10px;padding:7px 10px 7px 8px;align-items:center}
+.user-main>.avatar{width:78px;height:78px;min-width:78px}
+.user-main>.user-info{align-self:start;justify-content:flex-start;gap:7px;min-width:0;padding-top:11px}
+.user-main>.user-info strong{font-size:20px;line-height:1.45;white-space:nowrap}
+.user-main>.user-info small{font-size:15px;line-height:1.4}
+.user-badges{grid-column:3;grid-row:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0}
+.user-badges .role-chip{display:inline-flex;align-items:center;justify-content:center;max-width:150px;white-space:nowrap;border-radius:999px;padding:6px 11px;background:linear-gradient(120deg,#d9b96b30,#d9b96b12);border:1px solid #e3c77a66;color:#f4dda5;font-size:13px;line-height:1.4}
+.status-chip{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:4px 10px;background:linear-gradient(120deg,#55c9e52b,#3289b522);border:1px solid #68cbe866;color:#9be7f3;font-size:12px;line-height:1.35;white-space:nowrap}
+.status-chip.inactive{background:linear-gradient(120deg,#e58a8a30,#b94e5b20);border-color:#e58a8a77;color:#ffb4b4}
+.user-main>.user-actions{grid-column:4;grid-row:1;gap:6px}
+.user-actions .action-btn{width:36px;height:36px;flex-basis:36px}
+@media(max-width:620px){
+ .userhead{min-height:124px}
+ .userhead>.user-main{grid-template-columns:62px minmax(92px,1fr) max-content 96px;column-gap:7px;padding:6px 7px 6px 5px}
+ .user-main>.avatar{width:62px;height:62px;min-width:62px}
+ .user-main>.user-info{gap:6px}
+ .user-main>.user-info strong{font-size:17px;line-height:1.4}
+ .user-main>.user-info small{font-size:14px}
+ .user-badges .role-chip{font-size:12px;padding:5px 8px;max-width:110px}
+ .status-chip{font-size:11px;padding:4px 9px}
+ .user-main>.user-actions{gap:4px}
+ .user-actions .action-btn{width:29px;height:29px;flex-basis:29px}
+}
+@media(max-width:430px){
+ .userhead{grid-template-columns:88px minmax(0,1fr);min-height:118px}
+ .userhead>.user-main{grid-template-columns:44px minmax(70px,1fr) 60px 74px;column-gap:3px;padding:4px 4px 4px 3px}
+ .user-main>.avatar{width:44px;height:44px;min-width:44px}
+ .user-main>.avatar svg{width:27px;height:27px}
+ .user-main>.user-info{gap:5px;padding-top:9px}
+ .user-main>.user-info strong{font-size:16px;line-height:1.4}
+ .user-main>.user-info small{font-size:13px;letter-spacing:0}
+ .user-badges .role-chip{max-width:64px;white-space:normal;text-align:center;font-size:10px;line-height:1.4;padding:4px 4px}
+ .status-chip{font-size:10px;padding:3px 6px}
+ .user-main>.user-actions{gap:2px}
+ .user-actions .action-btn{width:25px;height:25px;flex-basis:25px}
+ .user-actions .action-btn svg{width:14px;height:14px}
+}
+@media(max-width:370px){
+ .userhead{grid-template-columns:82px minmax(0,1fr)}
+ .userhead>.user-main{grid-template-columns:38px minmax(66px,1fr) 52px 70px;column-gap:2px;padding:4px 3px}
+ .user-main>.avatar{width:38px;height:38px;min-width:38px}
+ .user-main>.user-info strong{font-size:14px}
+ .user-main>.user-info small{font-size:11px}
+ .user-badges .role-chip{max-width:56px;font-size:9px;padding:3px 3px}
+ .status-chip{font-size:9px;padding:3px 5px}
+ .user-actions .action-btn{width:23px;height:23px;flex-basis:23px}
+}
+
+
+<style id="live-tuner-style">
+/* Live tuning layer — overrides only presentation; original preview behavior remains intact */
+:root{--t-unit:25px;--t-relation:13px;--t-name:20px;--t-phone:15px;--t-role:13px;--t-status:12px;--t-avatar:78px;--t-height:132px;--t-pad-x:10px;--t-pad-y:7px;--t-gap:10px}
+.userhead{min-height:var(--t-height)!important}
+.user{min-height:var(--t-height)!important}
+.userhead>.unit-tile{min-height:var(--t-height)!important}
+.unit-tile b{font-size:var(--t-unit)!important}
+.unit-tile small{font-size:var(--t-relation)!important}
+.userhead>.user-main{padding:var(--t-pad-y) var(--t-pad-x)!important;column-gap:var(--t-gap)!important}
+.user-main>.avatar{width:var(--t-avatar)!important;height:var(--t-avatar)!important;min-width:var(--t-avatar)!important;flex-basis:var(--t-avatar)!important}
+.user-main>.avatar svg{width:calc(var(--t-avatar)*.52)!important;height:calc(var(--t-avatar)*.52)!important}
+.user-main>.user-info strong{font-size:var(--t-name)!important}
+.user-main>.user-info small{font-size:var(--t-phone)!important}
+.user-badges .role-chip{font-size:var(--t-role)!important}
+.status-chip{font-size:var(--t-status)!important}
+@media(max-width:620px){
+ .userhead{min-height:var(--t-height)!important}.user{min-height:var(--t-height)!important}
+ .userhead>.unit-tile{min-height:var(--t-height)!important}
+ .userhead>.user-main{padding:var(--t-pad-y) var(--t-pad-x)!important;column-gap:var(--t-gap)!important}
+ .user-main>.avatar{width:var(--t-avatar)!important;height:var(--t-avatar)!important;min-width:var(--t-avatar)!important;flex-basis:var(--t-avatar)!important}
+ .user-main>.avatar svg{width:calc(var(--t-avatar)*.52)!important;height:calc(var(--t-avatar)*.52)!important}
+ .user-main>.user-info strong{font-size:var(--t-name)!important}
+ .user-main>.user-info small{font-size:var(--t-phone)!important}
+ .user-badges .role-chip{font-size:var(--t-role)!important}
+ .status-chip{font-size:var(--t-status)!important}
+}
+#tunerToggle{position:fixed;z-index:30;left:16px;bottom:84px;border:1px solid #ffffff35;border-radius:14px;background:#5369b7;color:#fff;padding:12px 16px;font:700 13px IRANYekanWeb;box-shadow:0 8px 28px #0006;cursor:pointer}
+#liveTuner{position:fixed;z-index:29;left:12px;top:12px;bottom:12px;width:min(330px,calc(100vw - 24px));overflow:auto;background:#202a3cF5;color:#f4f6fb;border:1px solid #ffffff30;border-radius:18px;padding:15px;box-shadow:0 18px 55px #0009;backdrop-filter:blur(18px);display:none;font-family:IRANYekanWeb,Tahoma,sans-serif}
+#liveTuner.open{display:block}
+#liveTuner .t-head{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-15px;background:#202a3cf5;padding:5px 0 12px;z-index:2}
+#liveTuner h2{font-size:16px;margin:0}#liveTuner .t-close{border:0;background:#ffffff18;color:#fff;border-radius:9px;width:30px;height:30px;font-size:18px}
+#liveTuner .t-item{padding:9px 0;border-bottom:1px solid #ffffff17}
+#liveTuner .t-label{display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:7px}
+#liveTuner output{color:#9fb3ff;font-weight:700;font-variant-numeric:tabular-nums}
+#liveTuner input[type=range]{width:100%;accent-color:#91a5ff;direction:ltr}
+#liveTuner .t-actions{display:flex;gap:8px;position:sticky;bottom:-15px;background:#202a3cf5;padding:12px 0 3px}
+#liveTuner button{cursor:pointer;font-family:inherit}
+#liveTuner .t-actions button{flex:1;border:1px solid #ffffff25;border-radius:10px;padding:10px 7px;background:#34435f;color:#fff;font-size:11px}
+#liveTuner .t-actions .save{background:#5269b7}
+@media(max-width:520px){#liveTuner{top:auto;bottom:8px;left:8px;width:calc(100vw - 16px);max-height:78vh}#tunerToggle{bottom:78px}}
+</style></head>
+<body><main class="app">
+<header class="top"><button class="back" title="بازگشت">➜</button><div class="topcopy"><h1>مدیریت کاربران</h1><p>مدیریت حساب‌ها، واحدها و نقش‌های ساختمان</p></div><button class="iconbtn" onclick="toast('فهرست به‌روز شد')" title="تازه‌سازی">↻</button></header>
+<div class="toolbar"><input id="search" class="search" placeholder="جست‌وجوی نام، موبایل یا واحد…" oninput="filterUsers()"></div>
+<div class="summary"><button class="stat selected" data-unit-filter="all" onclick="filterUnitStatus('all',this)"><small>کل واحدها</small><strong>۳۲</strong></button><button class="stat" data-unit-filter="active" onclick="filterUnitStatus('active',this)"><small>واحدهای فعال</small><strong>۳۰</strong></button><button class="stat" data-unit-filter="inactive" onclick="filterUnitStatus('inactive',this)"><small>واحدهای غیرفعال</small><strong>۲</strong></button></div>
+<button class="primary" onclick="openCreate()">＋ ثبت کاربر جدید</button>
+<div class="section-title"><span>فهرست کاربران</span><span>نمایش نمونه</span></div>
+<section id="users">
+<article class="user" data-search="علی رضایی ۰۹۱۲۳۴۵۶۷۸۹ ۲۰۴ admin" data-status="active" data-unit="۲۰۴" data-unit-state="active" role="button" tabindex="0" aria-label="مشاهده پرونده علی رضایی" onclick="openProfile(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProfile(this)}" data-name="علی رضایی" data-phone="۰۹۱۲۳۴۵۶۷۸۹" data-username="admin" data-role="رئیس هیئت‌مدیره" data-relation="مالک/ساکن"><div class="userhead"><div class="unit-tile"><div class="unit-core"><b>۲۰۴</b><small>مالک/ساکن</small></div></div><div class="user-main"><div class="avatar" aria-label="آواتار پیش‌فرض کاربر"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.7-3.5 3.2-5.3 7-5.3s6.3 1.8 7 5.3"></path></svg></div><div class="user-info"><strong>علی رضایی</strong><small>۰۹۱۲۳۴۵۶۷۸۹</small></div><div class="user-badges"><span class="role-chip">رئیس هیئت‌مدیره</span><span class="status-chip">فعال</span></div><div class="user-actions"><button class="action-btn" type="button" title="ویرایش کاربر" aria-label="ویرایش کاربر" onclick="event.stopPropagation();editUser(this.closest('.user'))"><svg viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z"/></svg></button><button class="action-btn" type="button" title="غیرفعال‌سازی کاربر" aria-label="غیرفعال‌سازی کاربر" onclick="event.stopPropagation();toggleUser(this.closest('.user'))"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><circle cx="12" cy="12" r="9"/></svg></button><button class="action-btn danger" type="button" title="حذف کاربر" aria-label="حذف کاربر" onclick="event.stopPropagation();deleteUser(this.closest('.user'))"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div></div></div></article>
+<article class="user" data-search="مریم احمدی ۰۹۱۲۲۲۲۲۲۲۲ ۱۰۱" data-status="active" data-unit="۱۰۱" data-unit-state="active" role="button" tabindex="0" aria-label="مشاهده پرونده مریم احمدی" onclick="openProfile(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProfile(this)}" data-name="مریم احمدی" data-phone="۰۹۱۲۲۲۲۲۲۲۲" data-username="۱۰۱" data-role="مدیر مالی" data-relation="مالک"><div class="userhead"><div class="unit-tile"><div class="unit-core"><b>۱۰۱</b><small>مالک</small></div></div><div class="user-main"><div class="avatar" aria-label="آواتار پیش‌فرض کاربر"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.7-3.5 3.2-5.3 7-5.3s6.3 1.8 7 5.3"></path></svg></div><div class="user-info"><strong>مریم احمدی</strong><small>۰۹۱۲۲۲۲۲۲۲۲</small></div><div class="user-badges"><span class="role-chip">مدیر مالی</span><span class="status-chip">فعال</span></div><div class="user-actions"><button class="action-btn" type="button" title="ویرایش کاربر" aria-label="ویرایش کاربر" onclick="event.stopPropagation();editUser(this.closest('.user'))"><svg viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z"/></svg></button><button class="action-btn" type="button" title="غیرفعال‌سازی کاربر" aria-label="غیرفعال‌سازی کاربر" onclick="event.stopPropagation();toggleUser(this.closest('.user'))"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><circle cx="12" cy="12" r="9"/></svg></button><button class="action-btn danger" type="button" title="حذف کاربر" aria-label="حذف کاربر" onclick="event.stopPropagation();deleteUser(this.closest('.user'))"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div></div></div></article>
+<article class="user" data-search="رضا کریمی ۰۹۱۲۳۳۳۳۳۳۳ ۳۰۲" data-status="active" data-unit="۳۰۲" data-unit-state="active" role="button" tabindex="0" aria-label="مشاهده پرونده رضا کریمی" onclick="openProfile(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProfile(this)}" data-name="رضا کریمی" data-phone="۰۹۱۲۳۳۳۳۳۳۳" data-username="۳۰۲" data-role="مدیر اجرایی" data-relation="ساکن"><div class="userhead"><div class="unit-tile"><div class="unit-core"><b>۳۰۲</b><small>ساکن</small></div></div><div class="user-main"><div class="avatar" aria-label="آواتار پیش‌فرض کاربر"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.7-3.5 3.2-5.3 7-5.3s6.3 1.8 7 5.3"></path></svg></div><div class="user-info"><strong>رضا کریمی</strong><small>۰۹۱۲۳۳۳۳۳۳۳</small></div><div class="user-badges"><span class="role-chip">مدیر اجرایی</span><span class="status-chip">فعال</span></div><div class="user-actions"><button class="action-btn" type="button" title="ویرایش کاربر" aria-label="ویرایش کاربر" onclick="event.stopPropagation();editUser(this.closest('.user'))"><svg viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z"/></svg></button><button class="action-btn" type="button" title="غیرفعال‌سازی کاربر" aria-label="غیرفعال‌سازی کاربر" onclick="event.stopPropagation();toggleUser(this.closest('.user'))"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><circle cx="12" cy="12" r="9"/></svg></button><button class="action-btn danger" type="button" title="حذف کاربر" aria-label="حذف کاربر" onclick="event.stopPropagation();deleteUser(this.closest('.user'))"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div></div></div></article>
+<article class="user" data-search="حسین محمدی سرایدار ۰۹۱۲۴۴۴۴۴۴۴" data-status="active" data-unit="—" data-unit-state="none" role="button" tabindex="0" aria-label="مشاهده پرونده حسین محمدی" onclick="openProfile(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProfile(this)}" data-name="حسین محمدی" data-phone="۰۹۱۲۴۴۴۴۴۴۴" data-username="caretaker" data-role="سرایدار" data-relation="بدون واحد"><div class="userhead"><div class="unit-tile"><div class="unit-core"><b>—</b><small>بدون واحد</small></div></div><div class="user-main"><div class="avatar" aria-label="آواتار پیش‌فرض کاربر"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.7-3.5 3.2-5.3 7-5.3s6.3 1.8 7 5.3"></path></svg></div><div class="user-info"><strong>حسین محمدی</strong><small>۰۹۱۲۴۴۴۴۴۴۴</small></div><div class="user-badges"><span class="role-chip">سرایدار</span><span class="status-chip">فعال</span></div><div class="user-actions"><button class="action-btn" type="button" title="ویرایش کاربر" aria-label="ویرایش کاربر" onclick="event.stopPropagation();editUser(this.closest('.user'))"><svg viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z"/></svg></button><button class="action-btn" type="button" title="غیرفعال‌سازی کاربر" aria-label="غیرفعال‌سازی کاربر" onclick="event.stopPropagation();toggleUser(this.closest('.user'))"><svg viewBox="0 0 24 24"><path d="M5 12h14"/><circle cx="12" cy="12" r="9"/></svg></button><button class="action-btn danger" type="button" title="حذف کاربر" aria-label="حذف کاربر" onclick="event.stopPropagation();deleteUser(this.closest('.user'))"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div></div></div></article>
+<article class="user" data-search="سارا موسوی ۰۹۱۲۵۵۵۵۵۵۵ ۲۱۰" data-status="inactive" data-unit="۲۱۰" data-unit-state="inactive" role="button" tabindex="0" aria-label="مشاهده پرونده سارا موسوی" onclick="openProfile(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProfile(this)}" data-name="سارا موسوی" data-phone="۰۹۱۲۵۵۵۵۵۵۵" data-username="۲۱۰" data-role="بدون نقش مدیریتی" data-relation="مالک"><div class="userhead"><div class="unit-tile"><div class="unit-core"><b>۲۱۰</b><small>مالک</small></div></div><div class="user-main"><div class="avatar" aria-label="آواتار پیش‌فرض کاربر"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.7-3.5 3.2-5.3 7-5.3s6.3 1.8 7 5.3"></path></svg></div><div class="user-info"><strong>سارا موسوی</strong><small>۰۹۱۲۵۵۵۵۵۵۵</small></div><div class="user-badges"><span class="role-chip">بدون نقش مدیریتی</span><span class="status-chip inactive">غیرفعال</span></div><div class="user-actions"><button class="action-btn" type="button" title="ویرایش کاربر" aria-label="ویرایش کاربر" onclick="event.stopPropagation();editUser(this.closest('.user'))"><svg viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z"/></svg></button><button class="action-btn activate" type="button" title="فعال‌سازی کاربر" aria-label="فعال‌سازی کاربر" onclick="event.stopPropagation();toggleUser(this.closest('.user'))"><svg viewBox="0 0 24 24"><path d="M5 12.5 10 17l9-10"/></svg></button><button class="action-btn danger" type="button" title="حذف کاربر" aria-label="حذف کاربر" onclick="event.stopPropagation();deleteUser(this.closest('.user'))"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div></div></div></article>
+</section>
+<nav class="bottom"><span><b>⌂</b>خانه</span><span><b>♙</b>حساب من</span><span><b>▤</b>مالی</span><span><b>☷</b>پیام‌ها</span></nav></main>
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()"><section class="modal"><div class="modalhead"><h2 id="modalTitle">ثبت کاربر جدید</h2><button class="close" onclick="closeModal()">×</button></div>
+<form id="userForm" onsubmit="saveUser(event)"><div class="formgrid">
+<div class="field"><label>نام *</label><input required placeholder="نام"></div><div class="field"><label>نام خانوادگی *</label><input required placeholder="نام خانوادگی"></div>
+<div class="field"><label>شماره موبایل *</label><input required inputmode="tel" placeholder="09xxxxxxxxx"></div><div class="field"><label>جنسیت *</label><select required><option value="">انتخاب کنید</option><option>آقا</option><option>خانم</option></select></div>
+<div class="field"><label>کد ملی</label><input placeholder="اختیاری"></div><div class="field"><label>تاریخ تولد</label><input placeholder="انتخاب از تقویم شمسی" onfocus="this.type='text'"></div>
+<div class="field"><label>نام کاربری *</label><input required placeholder="مثلاً ۲۰۴"></div><div class="field" id="initialPasswordField"><label>رمز اولیه</label><input placeholder="پیش‌فرض: شماره موبایل"></div><div class="field full" id="editPasswordField" style="display:none"><label>رمز عبور جدید (در صورت نیاز به تغییر)</label><input id="newPassword" type="password" placeholder="رمز جدید را وارد کنید"></div>
+<div class="field full"><label>یادداشت داخلی رئیس</label><textarea rows="2" placeholder="اختیاری؛ فقط برای مدیران مجاز قابل مشاهده"></textarea></div>
+</div>
+<fieldset class="group"><legend class="legend">ارتباط با واحد</legend><div class="formgrid"><div class="field"><label>شماره واحد</label><select id="unit" onchange="unitChanged()"><option value="">بدون واحد</option><option>۱۰۱</option><option>۱۰۲</option><option>۲۰۴</option><option>۳۰۲</option></select></div><div class="field"><label>نوع ارتباط</label><select id="relation" onchange="relationChanged()"><option value="">انتخاب کنید</option><option>مالک</option><option>ساکن</option><option>مالک/ساکن</option></select></div><div class="field full" id="shareWrap" style="display:none"><label>سهم مالکیت (درصد)</label><input type="number" min="1" max="100" value="۱۰۰"><p class="hint">در صورت وجود چند مالک، مجموع سهم‌ها نباید از ۱۰۰٪ بیشتر شود.</p></div></div></fieldset>
+<fieldset class="group"><legend class="legend">نقش‌های مدیریتی ساختمان</legend><div class="checks"><label><input type="checkbox"> عضو هیئت‌مدیره</label><label><input type="checkbox"> مدیر مالی</label><label><input type="checkbox"> مدیر اجرایی</label><label><input type="checkbox" id="caretaker" onchange="caretakerChanged()"> سرایدار</label></div><p class="hint" style="margin:9px 0 0">نقش‌ها مستقل از مالکیت و سکونت هستند. سرایدار نقش انحصاری دارد و به واحد وابسته نیست.</p></fieldset>
+<p class="hint">اگر رمز اولیه وارد نشود، شماره موبایل کاربر به‌عنوان رمز اولیه تعیین می‌شود. حساب کاربر بلافاصله فعال خواهد شد.</p>
+<div class="modalactions"><button class="primary" type="submit">ثبت کاربر</button><button class="secondary" type="button" onclick="closeModal()">انصراف</button></div></form></section></div><div class="overlay" id="profileOverlay" onclick="if(event.target===this)closeProfile()"><section class="modal"><div class="modalhead"><h2>پرونده کاربر</h2><button class="close" onclick="closeProfile()">×</button></div><div class="group" style="display:flex;align-items:center;gap:12px"><div class="avatar" style="width:58px;height:58px;min-width:58px;border-radius:18px;margin:0"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.7-3.5 3.2-5.3 7-5.3s6.3 1.8 7 5.3"></path></svg></div><div><strong id="profileName"></strong><div class="hint" id="profileRelation" style="margin:4px 0 0"></div></div></div><div class="formgrid"><div class="field"><label>شماره موبایل</label><input id="profilePhone" readonly></div><div class="field"><label>نام کاربری</label><input id="profileUsername" readonly></div><div class="field full"><label>نقش‌های مدیریتی</label><input id="profileRoles" readonly></div></div><div class="modalactions"><button class="primary" type="button" onclick="toast('ویرایش از بخش مدیریت کاربران انجام می‌شود')">ویرایش اطلاعات</button><button class="secondary" type="button" onclick="closeProfile()">بستن</button></div></section></div><div class="toast" id="toast"></div>
+<script>
+function openCreate(){document.getElementById('modalTitle').textContent='ثبت کاربر جدید';document.getElementById('userForm').reset();document.getElementById('initialPasswordField').style.display='block';document.getElementById('editPasswordField').style.display='none';document.getElementById('overlay').classList.add('open');unitChanged()}
+function openEdit(name){document.getElementById('userForm').reset();document.getElementById('modalTitle').textContent='ویرایش اطلاعات · '+name;document.getElementById('initialPasswordField').style.display='none';document.getElementById('editPasswordField').style.display='block';document.getElementById('overlay').classList.add('open')}
+function closeModal(){document.getElementById('overlay').classList.remove('open')}
+function relationChanged(){const v=document.getElementById('relation').value;document.getElementById('shareWrap').style.display=(v==='مالک'||v==='مالک/ساکن')?'block':'none'}
+function unitChanged(){if(!document.getElementById('unit').value){document.getElementById('relation').value='';document.getElementById('relation').disabled=true}else document.getElementById('relation').disabled=false;relationChanged()}
+function caretakerChanged(){const c=document.getElementById('caretaker');if(c.checked){document.getElementById('unit').value='';unitChanged();document.querySelectorAll('.checks input').forEach(x=>{if(x!==c)x.checked=false})}}
+function saveUser(e){e.preventDefault();toast('این فایل پیش‌نمایش ظاهری است؛ اطلاعات به سامانه ارسال نمی‌شود.');closeModal()}
+function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove('show'),2600)}
+let unitFilter='all';function filterUsers(){const q=document.getElementById('search').value.toLowerCase();document.querySelectorAll('#users .user').forEach(u=>{const matchesUnit=unitFilter==='all'||u.dataset.unitState===unitFilter;u.style.display=(u.dataset.search.includes(q)&&matchesUnit)?'':'none'})}
+function filterUnitStatus(value,button){unitFilter=value;document.querySelectorAll('.stat').forEach(x=>x.classList.remove('selected'));button.classList.add('selected');filterUsers()}
+function sortUsers(){const box=document.getElementById('users'),cards=[...box.children],digits=s=>s.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));cards.sort((a,b)=>{const x=digits(a.dataset.unit),y=digits(b.dataset.unit);if(x==='—')return 1;if(y==='—')return -1;return Number(x)-Number(y)});cards.forEach(x=>box.appendChild(x))}
+sortUsers();
+
+
+function editUser(card){
+  openEdit(card.dataset.name);
+  const fields=document.querySelectorAll('#userForm .formgrid .field input');
+  if(fields[0])fields[0].value=card.dataset.name.split(' ')[0]||'';
+  if(fields[1])fields[1].value=card.dataset.name.split(' ').slice(1).join(' ');
+  if(fields[2])fields[2].value=card.dataset.phone;
+  toast('فرم ویرایش اطلاعات کاربر باز شد.');
+}
+function toggleUser(card){
+  const inactive=card.dataset.status!=='inactive';
+  card.dataset.status=inactive?'inactive':'active';
+  card.dataset.unitState=inactive?'inactive':'active';
+  const btn=card.querySelector('.user-actions .action-btn:nth-child(2)');
+  if(btn){btn.classList.toggle('activate',inactive);btn.title=inactive?'فعال‌سازی کاربر':'غیرفعال‌سازی کاربر';btn.setAttribute('aria-label',btn.title);btn.innerHTML=inactive?'<svg viewBox="0 0 24 24"><path d="M5 12.5 10 17l9-10"/></svg>':'<svg viewBox="0 0 24 24"><path d="M5 12h14"/><circle cx="12" cy="12" r="9"/></svg>';}
+  const status=card.querySelector('.status-chip');if(status){status.textContent=inactive?'غیرفعال':'فعال';status.classList.toggle('inactive',inactive);}
+  filterUsers();toast(inactive?'کاربر در پیش‌نمایش غیرفعال شد.':'کاربر در پیش‌نمایش فعال شد.');
+}
+function deleteUser(card){if(!confirm('این کاربر از فهرست نمونه حذف شود؟'))return;card.remove();toast('کاربر از فهرست پیش‌نمایش حذف شد.');}
+
+function openProfile(card){document.getElementById('profileName').textContent=card.dataset.name;document.getElementById('profileRelation').textContent=(card.dataset.unit==='—'?'بدون واحد':('واحد '+card.dataset.unit))+' · '+card.dataset.relation;document.getElementById('profilePhone').value=card.dataset.phone;document.getElementById('profileUsername').value=card.dataset.username;document.getElementById('profileRoles').value=card.dataset.role;document.getElementById('profileOverlay').classList.add('open')}
+function closeProfile(){document.getElementById('profileOverlay').classList.remove('open')}
+</script></body></html>
+
+<button id="tunerToggle" type="button" onclick="toggleTuner()">تنظیم زنده کارت‌ها ⚙</button>
+<aside id="liveTuner" aria-label="تنظیمات زنده کارت کاربران">
+ <div class="t-head"><h2>تنظیم زنده کارت کاربران</h2><button class="t-close" type="button" onclick="toggleTuner()">×</button></div>
+ <div id="tunerControls"></div>
+ <div class="t-actions"><button type="button" onclick="resetTuner()">بازنشانی</button><button class="save" type="button" onclick="copyTuner()">کپی مقادیر نهایی</button></div>
+ <p style="font-size:10px;color:#aebbd2;line-height:1.8;margin:10px 0 0">تغییرات فقط در همین پیش‌نمایش اعمال می‌شوند و به سامانه یا اطلاعات کاربران وصل نیستند.</p>
+</aside>
+<script>
+const tunerDefs=[
+ {k:'unit',label:'فونت شماره واحد',min:14,max:34,v:25,s:'px'},
+ {k:'relation',label:'فونت نوع مالکیت / سکونت',min:9,max:20,v:13,s:'px'},
+ {k:'name',label:'فونت نام کاربر',min:12,max:28,v:20,s:'px'},
+ {k:'phone',label:'فونت شماره موبایل',min:10,max:22,v:15,s:'px'},
+ {k:'role',label:'فونت نقش مدیریتی',min:9,max:19,v:13,s:'px'},
+ {k:'status',label:'فونت وضعیت حساب',min:9,max:18,v:12,s:'px'},
+ {k:'avatar',label:'قطر آواتار',min:38,max:110,v:78,s:'px'},
+ {k:'height',label:'ارتفاع کارت',min:100,max:170,v:132,s:'px'},
+ {k:'padX',label:'فاصله افقی محتوا از لبه کارت',min:2,max:28,v:10,s:'px'},
+ {k:'padY',label:'فاصله عمودی محتوا از لبه کارت',min:0,max:20,v:7,s:'px'},
+ {k:'gap',label:'فاصله بین اجزای کارت',min:2,max:24,v:10,s:'px'}
+];
+const tunerValues={};
+function buildTuner(){
+ const host=document.getElementById('tunerControls');
+ host.innerHTML=tunerDefs.map(d=>'<div class="t-item"><label class="t-label" for="t-'+d.k+'"><span>'+d.label+'</span><output id="o-'+d.k+'">'+d.v+d.s+'</output></label><input id="t-'+d.k+'" type="range" min="'+d.min+'" max="'+d.max+'" value="'+d.v+'" step="1" oninput="changeTuner(\''+d.k+'\',this.value)"></div>').join('');
+ tunerDefs.forEach(d=>{tunerValues[d.k]=d.v;});
+ applyTuner();
+}
+function changeTuner(k,v){
+ tunerValues[k]=Number(v);
+ const d=tunerDefs.find(x=>x.k===k);
+ document.getElementById('o-'+k).textContent=v+d.s;
+ const cssName='--t-'+({padX:'pad-x',padY:'pad-y'}[k]||k);
+ document.documentElement.style.setProperty(cssName,v+'px');
+}
+function applyTuner(){tunerDefs.forEach(d=>changeTuner(d.k,tunerValues[d.k]));}
+function toggleTuner(){document.getElementById('liveTuner').classList.toggle('open');}
+function resetTuner(){tunerDefs.forEach(d=>{tunerValues[d.k]=d.v;document.getElementById('t-'+d.k).value=d.v;});applyTuner();}
+function copyTuner(){
+ const lines=tunerDefs.map(d=>d.label+': '+tunerValues[d.k]+d.s).join('\n');
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(lines).then(()=>toast('مقادیر تنظیمات کپی شد.')).catch(()=>toast(lines));}
+ else{window.prompt('مقادیر نهایی را کپی کنید:',lines);}
+}
+buildTuner();
+</script>
