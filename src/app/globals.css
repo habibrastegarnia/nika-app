@@ -1335,3 +1335,6 @@ html[data-theme="light"] .weekly-event p{color:#687991}
  .owner-chart{height:155px}
  .owner-bar-slot small{font-size:8px}
 }
+
+/* Each slide wrapper must occupy one full carousel viewport. */
+.legacy-carousel .slide-open{flex:0 0 100%;min-width:100%;}
