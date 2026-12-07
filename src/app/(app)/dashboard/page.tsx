@@ -217,7 +217,7 @@ export default function DashboardPage() {
     if (!pointerStart) return;
     const dx = event.clientX - pointerStart.x;
     const dy = event.clientY - pointerStart.y;
-    if (Math.abs(dx) > 38 && Math.abs(dx) > Math.abs(dy) * 1.15) moveSlide(dx > 0 ? 1 : -1);
+    if (Math.abs(dx) > 38 && Math.abs(dx) > Math.abs(dy) * 1.15) moveSlide(dx > 0 ? -1 : 1);
     setPointerStart(null);
   };
 
@@ -234,7 +234,7 @@ export default function DashboardPage() {
       </section>
 
       <div className="nika-home-slide-controls">
-        <button type="button" className="nika-home-arrow" aria-label="اسلاید قبلی" onClick={() => moveSlide(-1)}><ChevronLeft size={17} /></button>
+        <button type="button" className="nika-home-arrow" aria-label="اسلاید قبلی" onClick={() => moveSlide(-1)}><ChevronRight size={17} /></button>
         <div className="nika-home-dots">
           {[0, 1, 2, 3].map((index) => (
             <button key={index} type="button" className={`nika-home-dot${activeSlide === index ? " is-active" : ""}`}
@@ -242,7 +242,7 @@ export default function DashboardPage() {
               onClick={() => setActiveSlide(index)} />
           ))}
         </div>
-        <button type="button" className="nika-home-arrow" aria-label="اسلاید بعدی" onClick={() => moveSlide(1)}><ChevronRight size={17} /></button>
+        <button type="button" className="nika-home-arrow" aria-label="اسلاید بعدی" onClick={() => moveSlide(1)}><ChevronLeft size={17} /></button>
       </div>
 
       <section className="nika-home-shortcuts" aria-label="دسترسی سریع">
