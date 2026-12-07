@@ -32,3 +32,22 @@ body{font-family:"IRANYekanWeb",Tahoma,sans-serif}
 .nika-overlay-heading{display:flex;align-items:center;gap:9px;min-width:0}
 .nika-overlay-heading h2{margin:0}
 .nika-overlay-back{width:34px;height:34px;display:grid;place-items:center;flex:none;border:0;border-radius:11px;background:rgba(255,255,255,.08);color:#edf2ff;cursor:pointer}
+
+
+/* Live user-management overlay */
+.nika-user-management { display: grid; gap: 12px; }
+.nika-user-toolbar { display: flex; align-items: center; justify-content: space-between; color: var(--muted, #9298a8); font-size: 13px; }
+.nika-user-refresh { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; color: inherit; padding: 8px; cursor: pointer; font: inherit; }
+.nika-user-refresh:disabled { opacity: .5; }
+.nika-managed-user { display: flex; align-items: center; gap: 11px; padding: 12px 4px; border-bottom: 1px solid var(--line, rgba(128,128,128,.18)); }
+.nika-managed-avatar { width: 42px; height: 42px; flex: 0 0 42px; display: grid; place-items: center; border-radius: 50%; background: var(--surface-2, rgba(128,128,128,.12)); }
+.nika-managed-copy { min-width: 0; flex: 1; display: grid; gap: 3px; }
+.nika-managed-copy strong { font-size: 14px; }
+.nika-managed-copy span { direction: ltr; text-align: right; font-size: 12px; opacity: .8; }
+.nika-managed-copy small { font-size: 11px; opacity: .72; }
+.nika-managed-copy .nika-test-label { color: #b68b42; opacity: 1; }
+.nika-user-status { font-size: 11px; color: #b56b6b; }
+.nika-user-status.active { color: #369b71; }
+.nika-user-state, .nika-user-error { text-align: center; padding: 22px 8px; font-size: 13px; }
+.nika-user-error { color: #c66b6b; }
+.nika-user-footnote { display: flex; align-items: flex-start; gap: 7px; margin-top: 8px; font-size: 11px; line-height: 1.8; opacity: .65; }
