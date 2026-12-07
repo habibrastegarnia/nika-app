@@ -25,6 +25,7 @@ export async function GET() {
     id: users.id,
     fullName: users.fullName,
     phone: users.phone,
+    gender: users.gender,
     isActive: users.isActive,
     isTest: users.isTest,
     createdAt: users.createdAt,
