@@ -4,7 +4,7 @@
 @font-face{font-family:"IRANYekanWeb";src:url("/fonts/iranyekanwebbold%20(1).woff2") format("woff2");font-weight:700;font-display:swap}
 html,body{min-height:100%;overscroll-behavior-y:none}
 body{font-family:"IRANYekanWeb",Tahoma,sans-serif}
-.phone{width:min(100%,520px);min-height:100svh;margin-inline:auto;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+.nika-loading{min-height:100svh;display:grid;place-items:center;color:#a9b4c8;font-size:13px;background:#1c2130}\n.phone{width:min(100%,520px);min-height:100svh;margin-inline:auto;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 .header-user{display:flex;align-items:center;gap:12px;min-width:0}
 .header-tools{display:flex;align-items:center;gap:8px}
 .bottom-nav{width:min(100vw,520px);padding-bottom:calc(8px + env(safe-area-inset-bottom))}
