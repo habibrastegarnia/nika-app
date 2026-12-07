@@ -1,353 +1,270 @@
-
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState, type PointerEvent } from "react";
 import {
-  Wallet,
-  CalendarDays,
-  MessageSquare,
-  ClipboardList,
-  Users,
-  BookOpen,
-  Inbox,
-  Send,
-  PenSquare,
-  ChevronLeft,
-  ChevronRight,
-  Building2,
-  X,
+  BookOpen, Building2, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight,
+  ClipboardList, Inbox, Landmark, MessageSquare, Megaphone, PenLine, Send, Users, Wallet,
 } from "lucide-react";
+import { useOverlay } from "@/components/overlay-provider";
 
-type DialogState =
-  | { kind: "messages" }
-  | { kind: "info"; title: string; description: string }
-  | null;
+type PersianDay = { key: string; label: string; isToday: boolean };
 
-const shortcuts = [
-  {
-    label: "واحدها",
-    icon: Users,
-    description: "مشاهده واحدها و اطلاعات مالکیت و سکونت",
-  },
-  {
-    label: "امور مالی",
-    icon: Wallet,
-    description: "صندوق شارژ ماهیانه و صندوق مالکانه",
-  },
-  {
-    label: "تقویم",
-    icon: CalendarDays,
-    description: "تقویم شمسی و رویدادهای ساختمان",
-  },
-  {
-    label: "پیام کاربران",
-    icon: MessageSquare,
-    description: "مدیریت پیام‌های کاربران",
-  },
-  {
-    label: "درخواست‌ها",
-    icon: ClipboardList,
-    description: "ثبت و پیگیری درخواست‌های ساختمان",
-  },
-  {
-    label: "مقررات",
-    icon: BookOpen,
-    description: "مشاهده مقررات و مصوبات ساختمان",
-  },
-];
+function getPersianCalendar() {
+  const formatter = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+    year: "numeric", month: "long", day: "numeric",
+  });
+  const partsOf = (date: Date) => {
+    const parts = formatter.formatToParts(date);
+    return {
+      year: parts.find((part) => part.type === "year")?.value ?? "",
+      month: parts.find((part) => part.type === "month")?.value ?? "",
+      day: parts.find((part) => part.type === "day")?.value ?? "",
+    };
+  };
+  const now = new Date();
+  const current = partsOf(now);
+  const firstDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  for (let i = 0; i < 32; i += 1) {
+    const previous = new Date(firstDay);
+    previous.setDate(firstDay.getDate() - 1);
+    const previousParts = partsOf(previous);
+    if (previousParts.month !== current.month || previousParts.year !== current.year) break;
+    firstDay.setDate(firstDay.getDate() - 1);
+  }
+  const days: PersianDay[] = [];
+  for (let i = 0; i < 32; i += 1) {
+    const date = new Date(firstDay);
+    date.setDate(firstDay.getDate() + i);
+    const parts = partsOf(date);
+    if (parts.month !== current.month || parts.year !== current.year) break;
+    days.push({
+      key: [parts.year, parts.month, parts.day].join("-"),
+      label: parts.day,
+      isToday: parts.year === current.year && parts.month === current.month && parts.day === current.day,
+    });
+  }
+  const offset = (firstDay.getDay() + 1) % 7;
+  const cells: (PersianDay | null)[] = [...Array.from({ length: offset }, () => null), ...days];
+  while (cells.length % 7 !== 0) cells.push(null);
+  return { monthLabel: current.month + " " + current.year, cells };
+}
 
-function FinanceSlide({
-  title,
-  description,
-}: {
-  title: string;
-  description: string;
-}) {
+function EmptyMessage({ children }: { children: string }) {
   return (
-    <div className="slide financial">
-      <div className="slide-head">
-        <div>
-          <div className="slide-title">{title}</div>
-          <div className="total">گزارش وضعیت صندوق</div>
-        </div>
-        <Wallet size={23} strokeWidth={1.7} />
-      </div>
-
-      <div className="slide-body">
-        <div className="donut-wrap">
-          <svg className="donut" viewBox="0 0 120 120">
-            <circle
-              cx="60"
-              cy="60"
-              r="47"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="10"
-              opacity=".12"
-            />
-          </svg>
-        </div>
-
-        <div className="legend">
-          <div className="page-empty">
-            {description}
-            <br />
-            اطلاعات پس از اتصال گزارش مالی نمایش داده می‌شود.
-          </div>
-        </div>
-      </div>
+    <div className="nika-home-empty">
+      <span className="nika-home-empty-mark"><CheckCircle2 size={19} strokeWidth={1.6} /></span>
+      <p>{children}</p>
     </div>
   );
 }
 
+function MonthlyFundSlide() {
+  return (
+    <article className="nika-home-slide nika-home-fund">
+      <header className="nika-home-slide-head">
+        <div><h2>شارژ ماهیانه</h2><p>گزارش صندوق جاری ساختمان</p></div>
+        <span className="nika-home-slide-icon"><Wallet size={21} /></span>
+      </header>
+      <div className="nika-home-fund-layout">
+        <div className="nika-home-ring-wrap" aria-label="نمودار صندوق شارژ ماهیانه؛ داده‌ای برای نمایش وجود ندارد">
+          <svg viewBox="0 0 160 160" className="nika-home-ring" role="img">
+            <circle cx="80" cy="80" r="57" fill="none" stroke="currentColor" strokeWidth="17" opacity=".16" />
+            <circle cx="80" cy="80" r="57" fill="none" stroke="currentColor" strokeWidth="1" opacity=".24" strokeDasharray="3 5" />
+            <text x="80" y="77" textAnchor="middle" className="nika-home-ring-value">—</text>
+            <text x="80" y="97" textAnchor="middle" className="nika-home-ring-caption">بدون داده</text>
+          </svg>
+        </div>
+        <div className="nika-home-fund-summary">
+          <div className="nika-home-fund-line"><span className="nika-home-key"><i className="nika-home-dot is-blue" />وصول‌شده</span><strong>—</strong></div>
+          <div className="nika-home-fund-line"><span className="nika-home-key"><i className="nika-home-dot is-pale" />هزینه‌کرد</span><strong>—</strong></div>
+          <div className="nika-home-fund-line"><span className="nika-home-key"><i className="nika-home-dot is-green" />مانده صندوق</span><strong>—</strong></div>
+        </div>
+      </div>
+      <p className="nika-home-slide-footnote">مبالغ پس از اتصال گزارش مالی نمایش داده می‌شوند؛ در این بخش عدد نمونه درج نشده است.</p>
+    </article>
+  );
+}
+
+function OwnerFundSlide() {
+  return (
+    <article className="nika-home-slide nika-home-owner">
+      <header className="nika-home-slide-head">
+        <div><h2>صندوق مالکانه</h2><p>روند منابع، هزینه‌ها و مانده صندوق</p></div>
+        <span className="nika-home-slide-icon"><Landmark size={21} /></span>
+      </header>
+      <div className="nika-home-waterfall" aria-label="نمودار آبشاری صندوق مالکانه؛ هنوز داده‌ای ثبت نشده است">
+        <div className="nika-home-waterfall-grid"><span /><span /><span /><span /></div>
+        <div className="nika-home-waterfall-baseline" />
+        <div className="nika-home-waterfall-labels"><span>منابع</span><span>هزینه‌ها</span><span>مانده</span></div>
+        <div className="nika-home-waterfall-empty">با ثبت گردش‌های صندوق، نمودار آبشاری اینجا نمایش داده می‌شود.</div>
+      </div>
+      <p className="nika-home-slide-footnote">هیچ رقم یا گردش مالی ساختگی در نمودار نمایش داده نمی‌شود.</p>
+    </article>
+  );
+}
+
+function CalendarSlide() {
+  const calendar = useMemo(() => getPersianCalendar(), []);
+  return (
+    <article className="nika-home-slide nika-home-calendar">
+      <header className="nika-home-slide-head">
+        <div><h2>تقویم ساختمان</h2><p>رویدادها و تعطیلات ثبت‌شده</p></div>
+        <span className="nika-home-slide-icon"><CalendarDays size={21} /></span>
+      </header>
+      <div className="nika-home-calendar-month">{calendar.monthLabel}</div>
+      <div className="nika-home-calendar-grid" dir="rtl">
+        {["ش", "ی", "د", "س", "چ", "پ", "ج"].map((day) => <span className="nika-home-weekday" key={day}>{day}</span>)}
+        {calendar.cells.map((day, index) =>
+          day ? (
+            <span key={day.key} className={\`nika-home-calendar-day\${day.isToday ? " is-today" : ""}\`} aria-current={day.isToday ? "date" : undefined}>{day.label}</span>
+          ) : <span key={\`empty-\${index}\`} className="nika-home-calendar-blank" />,
+        )}
+      </div>
+      <p className="nika-home-slide-footnote">رویدادها و تعطیلات پس از اتصال تقویم سامانه روی روز مربوط مشخص می‌شوند.</p>
+    </article>
+  );
+}
+
+function BoardSlide({ onOpen }: { onOpen: () => void }) {
+  return (
+    <article className="nika-home-slide nika-home-board">
+      <header className="nika-home-slide-head">
+        <div><h2>تابلوی ساختمان</h2><p>پیام‌ها و اطلاعیه‌های عمومی</p></div>
+        <span className="nika-home-slide-icon"><Building2 size={21} /></span>
+      </header>
+      <button type="button" className="nika-home-board-card" onClick={onOpen}>
+        <span className="nika-home-board-art"><Building2 size={43} strokeWidth={1.25} /></span>
+        <span className="nika-home-board-copy">
+          <strong>تابلوی عمومی نیکا</strong>
+          <span>پیام‌های منتشرشده در این بخش نمایش داده می‌شوند.</span>
+          <small>مشاهده تابلوی ساختمان <ChevronLeft size={14} /></small>
+        </span>
+      </button>
+      <p className="nika-home-slide-footnote">در حال حاضر محتوای ثبت‌شده‌ای برای نمایش در تابلوی ساختمان در دسترس نیست.</p>
+    </article>
+  );
+}
+
+const shortcuts = [
+  { label: "واحدها", icon: Users, description: "مشاهده واحدها و اطلاعات مالکیت و سکونت" },
+  { label: "امور مالی", icon: Wallet, description: "صندوق شارژ ماهیانه و صندوق مالکانه" },
+  { label: "تقویم", icon: CalendarDays, description: "تقویم شمسی و رویدادهای ساختمان" },
+  { label: "پیام کاربران", icon: MessageSquare, description: "صندوق پیام‌های دریافتی، ارسالی و پیام جدید" },
+  { label: "درخواست‌ها", icon: ClipboardList, description: "ثبت و پیگیری درخواست‌های ساختمان" },
+  { label: "مقررات", icon: BookOpen, description: "مشاهده مقررات و مصوبات ساختمان" },
+];
+
 export default function DashboardPage() {
   const [activeSlide, setActiveSlide] = useState(0);
-  const [dialog, setDialog] = useState<DialogState>(null);
+  const [pointerStart, setPointerStart] = useState<{ x: number; y: number } | null>(null);
+  const { openOverlay } = useOverlay();
 
-  const moveSlide = (direction: number) => {
-    setActiveSlide((current) => (current + direction + 3) % 3);
+  const moveSlide = (direction: number) => setActiveSlide((current) => (current + direction + 4) % 4);
+
+  const openMessages = () => {
+    openOverlay("پیام کاربران",
+      <div className="nika-home-message-hub">
+        <button type="button" onClick={() => openOverlay("صندوق دریافتی", <EmptyMessage>پیام دریافتی برای نمایش وجود ندارد.</EmptyMessage>)}>
+          <Inbox /><strong>دریافتی</strong>
+        </button>
+        <button type="button" onClick={() => openOverlay("صندوق ارسالی", <EmptyMessage>پیام ارسالی برای نمایش وجود ندارد.</EmptyMessage>)}>
+          <Send /><strong>ارسالی</strong>
+        </button>
+        <button type="button" onClick={() => openOverlay("پیام جدید",
+          <div className="nika-home-message-targets">
+            <button type="button" onClick={() => openOverlay("پیام عمومی", <p>ارسال پیام عمومی پس از اتصال سرویس پیام‌ها در دسترس خواهد بود.</p>)}>
+              <Megaphone /><span><strong>عمومی</strong><small>انتشار در فضای عمومی ساختمان</small></span>
+            </button>
+            <button type="button" onClick={() => openOverlay("پیام به هیأت‌مدیره", <p>ارسال پیام به هیأت‌مدیره پس از اتصال سرویس پیام‌ها در دسترس خواهد بود.</p>)}>
+              <Users /><span><strong>هیأت‌مدیره</strong><small>ارتباط با اعضای هیأت‌مدیره</small></span>
+            </button>
+            <button type="button" onClick={() => openOverlay("پیام به مدیر اجرایی", <p>ارسال پیام به مدیر اجرایی پس از اتصال سرویس پیام‌ها در دسترس خواهد بود.</p>)}>
+              <PenLine /><span><strong>مدیر اجرایی</strong><small>ارتباط با مدیر اجرایی ساختمان</small></span>
+            </button>
+          </div>,
+        )}>
+          <PenLine /><strong>پیام جدید</strong>
+        </button>
+      </div>,
+    );
   };
 
-  const openInfo = (title: string, description: string) => {
-    setDialog({ kind: "info", title, description });
+  const openFinance = () => openOverlay("امور مالی",
+    <div className="nika-home-overlay-list">
+      <button type="button" onClick={() => openOverlay("شارژ ماهیانه", <EmptyMessage>گزارش صندوق شارژ ماهیانه هنوز به اطلاعات مالی متصل نشده است.</EmptyMessage>)}>
+        <Wallet /><span><strong>شارژ ماهیانه</strong><small>وصولی‌ها، هزینه‌ها و مانده صندوق</small></span>
+      </button>
+      <button type="button" onClick={() => openOverlay("صندوق مالکانه", <EmptyMessage>گزارش صندوق مالکانه هنوز به اطلاعات مالی متصل نشده است.</EmptyMessage>)}>
+        <Landmark /><span><strong>صندوق مالکانه</strong><small>منابع، هزینه‌ها و مانده صندوق</small></span>
+      </button>
+    </div>,
+  );
+
+  const openShortcut = (label: string, description: string) => {
+    if (label === "پیام کاربران") return openMessages();
+    if (label === "امور مالی") return openFinance();
+    if (label === "تقویم") return openOverlay("تقویم ساختمان", <EmptyMessage>رویدادهای ساختمان پس از اتصال تقویم نمایش داده می‌شوند.</EmptyMessage>);
+    if (label === "واحدها") return openOverlay("واحدها", <EmptyMessage>اطلاعات واحدها در بخش مدیریت کاربران و واحدها نگهداری می‌شود.</EmptyMessage>);
+    if (label === "درخواست‌ها") return openOverlay("درخواست‌ها", <EmptyMessage>درخواست‌های ثبت‌شده پس از اتصال بخش درخواست‌ها نمایش داده می‌شوند.</EmptyMessage>);
+    openOverlay(label, <p>{description}</p>);
+  };
+
+  const handlePointerDown = (event: PointerEvent<HTMLElement>) => {
+    if ((event.target as HTMLElement).closest("button")) return;
+    setPointerStart({ x: event.clientX, y: event.clientY });
+  };
+  const handlePointerUp = (event: PointerEvent<HTMLElement>) => {
+    if (!pointerStart) return;
+    const dx = event.clientX - pointerStart.x;
+    const dy = event.clientY - pointerStart.y;
+    if (Math.abs(dx) > 38 && Math.abs(dx) > Math.abs(dy) * 1.15) moveSlide(dx > 0 ? 1 : -1);
+    setPointerStart(null);
   };
 
   return (
-    <>
-      <section
-        id="carousel"
-        className="panel carousel"
-        aria-label="خلاصه وضعیت ساختمان"
-      >
-        <div
-          className="track"
-          style={{
-            transform: `translateX(-${activeSlide * 100}%)`,
-          }}
-        >
-          <FinanceSlide
-            title="شارژ ماهیانه"
-            description="گزارش صندوق شارژ ماهیانه هنوز به اطلاعات مالی متصل نشده است."
-          />
-
-          <FinanceSlide
-            title="صندوق مالکانه"
-            description="گزارش صندوق مالکانه هنوز به اطلاعات مالی متصل نشده است."
-          />
-
-          <div className="slide board">
-            <div className="slide-head">
-              <div>
-                <div className="slide-title">تابلوی ساختمان</div>
-                <div className="total">اطلاعیه‌ها و اخبار مجتمع</div>
-              </div>
-              <Building2 size={23} strokeWidth={1.7} />
-            </div>
-
-            <div className="slide-body">
-              <div className="board-card">
-                <div className="board-photo">
-                  <Building2
-                    size={48}
-                    color="#dce8ff"
-                    strokeWidth={1.2}
-                  />
-                </div>
-
-                <div className="board-content">
-                  <div className="board-meta">
-                    <span>تابلوی عمومی</span>
-                    <span className="source">ساختمان نیکا</span>
-                  </div>
-
-                  <div className="board-title">
-                    پیام‌ها و اطلاعیه‌های ساختمان
-                  </div>
-
-                  <div className="board-text">
-                    اطلاعیه‌های ساختمان پس از ثبت در این قسمت نمایش داده می‌شوند.
-                  </div>
-
-                  <div className="board-bottom">
-                    <span>هنوز اطلاعیه‌ای ثبت نشده است</span>
-                    <button
-                      type="button"
-                      className="board-all"
-                      onClick={() =>
-                        openInfo(
-                          "تابلوی ساختمان",
-                          "بخش اطلاعیه‌های عمومی هنوز به اطلاعات سامانه متصل نشده است."
-                        )
-                      }
-                    >
-                      مشاهده
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="slide-controls">
-          <button
-            type="button"
-            className="slide-arrow"
-            aria-label="اسلاید قبلی"
-            onClick={() => moveSlide(-1)}
-          >
-            <ChevronLeft size={17} />
-          </button>
-
-          <div className="slide-dots">
-            {[0, 1, 2].map((index) => (
-              <button
-                key={index}
-                type="button"
-                className={`slide-dot ${
-                  activeSlide === index ? "active" : ""
-                }`}
-                aria-label={`اسلاید ${index + 1}`}
-                aria-current={
-                  activeSlide === index ? "true" : undefined
-                }
-                onClick={() => setActiveSlide(index)}
-              />
-            ))}
-          </div>
-
-          <button
-            type="button"
-            className="slide-arrow"
-            aria-label="اسلاید بعدی"
-            onClick={() => moveSlide(1)}
-          >
-            <ChevronRight size={17} />
-          </button>
+    <div className="nika-home-dashboard">
+      <section className="nika-home-carousel" aria-label="خلاصه وضعیت ساختمان"
+        onPointerDown={handlePointerDown} onPointerUp={handlePointerUp} onPointerCancel={() => setPointerStart(null)}>
+        <div className="nika-home-track" style={{ transform: \`translateX(-\${activeSlide * 100}%)\` }}>
+          <MonthlyFundSlide />
+          <OwnerFundSlide />
+          <CalendarSlide />
+          <BoardSlide onOpen={() => openOverlay("تابلوی ساختمان", <EmptyMessage>مطلبی برای نمایش در تابلوی ساختمان ثبت نشده است.</EmptyMessage>)} />
         </div>
       </section>
 
-      <section
-        className="categories is-manager"
-        aria-label="دسترسی سریع"
-      >
+      <div className="nika-home-slide-controls">
+        <button type="button" className="nika-home-arrow" aria-label="اسلاید قبلی" onClick={() => moveSlide(-1)}><ChevronLeft size={17} /></button>
+        <div className="nika-home-dots">
+          {[0, 1, 2, 3].map((index) => (
+            <button key={index} type="button" className={\`nika-home-dot\${activeSlide === index ? " is-active" : ""}\`}
+              aria-label={\`اسلاید \${index + 1}\`} aria-current={activeSlide === index ? "true" : undefined}
+              onClick={() => setActiveSlide(index)} />
+          ))}
+        </div>
+        <button type="button" className="nika-home-arrow" aria-label="اسلاید بعدی" onClick={() => moveSlide(1)}><ChevronRight size={17} /></button>
+      </div>
+
+      <section className="nika-home-shortcuts" aria-label="دسترسی سریع">
         {shortcuts.map(({ label, icon: Icon, description }) => (
-          <button
-            key={label}
-            type="button"
-            className="category"
-            onClick={() => {
-              if (label === "پیام کاربران") {
-                setDialog({ kind: "messages" });
-              } else {
-                openInfo(label, description);
-              }
-            }}
-          >
-            <span className="cat-icon">
-              <Icon />
-            </span>
+          <button key={label} type="button" className="nika-home-shortcut" onClick={() => openShortcut(label, description)}>
+            <span className="nika-home-shortcut-icon"><Icon size={24} strokeWidth={1.7} /></span>
             <span>{label}</span>
           </button>
         ))}
       </section>
 
-      <div id="noticeHead" className="notice-head">
-        <h2>پیام کاربران</h2>
-        <button
-          type="button"
-          onClick={() => setDialog({ kind: "messages" })}
-        >
-          مشاهده پیام‌ها
+      <section className="nika-home-messages">
+        <div className="nika-home-section-head">
+          <h2>پیام کاربران</h2>
+          <button type="button" onClick={openMessages}>مشاهده پیام‌ها <ChevronLeft size={14} /></button>
+        </div>
+        <button type="button" className="nika-home-message-preview" onClick={openMessages}>
+          <span className="nika-home-message-icon"><MessageSquare size={22} /></span>
+          <span><strong>صندوق پیام‌های کاربران</strong><small>دریافتی، ارسالی و ارسال پیام جدید</small></span>
+          <ChevronLeft size={17} />
         </button>
-      </div>
-
-      <section
-        id="noticeCard"
-        className="notice"
-        aria-label="پیام‌های عمومی"
-      >
-        <div className="page-empty">
-          هنوز پیام عمومی برای نمایش وجود ندارد.
-        </div>
       </section>
-
-      {dialog && (
-        <div
-          className="modal-backdrop open"
-          onClick={() => setDialog(null)}
-          role="presentation"
-        >
-          <section
-            className="modal"
-            role="dialog"
-            aria-modal="true"
-            aria-label={
-              dialog.kind === "messages"
-                ? "پیام کاربران"
-                : dialog.title
-            }
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="modal-top">
-              <h3>
-                {dialog.kind === "messages"
-                  ? "پیام کاربران"
-                  : dialog.title}
-              </h3>
-
-              <button
-                type="button"
-                className="close"
-                aria-label="بستن"
-                onClick={() => setDialog(null)}
-              >
-                <X size={17} />
-              </button>
-            </div>
-
-            {dialog.kind === "messages" ? (
-              <div className="message-hub-actions">
-                {[
-                  {
-                    label: "دریافتی",
-                    icon: Inbox,
-                    description: "صندوق پیام‌های دریافتی",
-                  },
-                  {
-                    label: "ارسالی",
-                    icon: Send,
-                    description: "صندوق پیام‌های ارسالی",
-                  },
-                  {
-                    label: "پیام جدید",
-                    icon: PenSquare,
-                    description: "ارسال پیام عمومی یا مدیریتی",
-                  },
-                ].map(({ label, icon: Icon, description }) => (
-                  <button
-                    key={label}
-                    type="button"
-                    className="message-hub-action"
-                    onClick={() =>
-                      openInfo(label, description)
-                    }
-                  >
-                    <span className="message-hub-icon">
-                      <Icon />
-                    </span>
-                    <strong>{label}</strong>
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <div className="modal-content">
-                <p>{dialog.description}</p>
-              </div>
-            )}
-          </section>
-        </div>
-      )}
-    </>
+    </div>
   );
 }
