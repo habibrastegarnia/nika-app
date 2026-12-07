@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type PointerEvent } from "react";
+import { useEffect, useMemo, useState, type PointerEvent } from "react";
 import {
   BookOpen, Building2, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight,
   ClipboardList, Inbox, Landmark, MessageSquare, Megaphone, PenLine, Send, Users, Wallet,
@@ -155,11 +155,28 @@ const shortcuts = [
 ];
 
 export default function DashboardPage() {
-  const [activeSlide, setActiveSlide] = useState(0);
+  const [activeSlide, setActiveSlide] = useState(1);
+  const [transitionEnabled, setTransitionEnabled] = useState(true);
   const [pointerStart, setPointerStart] = useState<{ x: number; y: number } | null>(null);
   const { openOverlay } = useOverlay();
 
-  const moveSlide = (direction: number) => setActiveSlide((current) => (current + direction + 4) % 4);
+  const moveSlide = (direction: number) => setActiveSlide((current) => current + direction);
+
+  useEffect(() => {
+    if (transitionEnabled) return;
+    const frame = requestAnimationFrame(() => setTransitionEnabled(true));
+    return () => cancelAnimationFrame(frame);
+  }, [transitionEnabled]);
+
+  const handleTrackTransitionEnd = () => {
+    if (activeSlide === 0) {
+      setTransitionEnabled(false);
+      setActiveSlide(4);
+    } else if (activeSlide === 5) {
+      setTransitionEnabled(false);
+      setActiveSlide(1);
+    }
+  };
 
   const openMessages = () => {
     openOverlay("پیام کاربران",
@@ -225,11 +242,14 @@ export default function DashboardPage() {
     <div className="nika-home-dashboard">
       <section className="nika-home-carousel" aria-label="خلاصه وضعیت ساختمان"
         onPointerDown={handlePointerDown} onPointerUp={handlePointerUp} onPointerCancel={() => setPointerStart(null)}>
-        <div className="nika-home-track" style={{ transform: `translateX(-${activeSlide * 100}%)` }}>
+        <div className="nika-home-track" onTransitionEnd={handleTrackTransitionEnd}
+          style={{ transform: `translateX(-${activeSlide * 100}%)`, transition: transitionEnabled ? undefined : "none" }}>
+          <BoardSlide onOpen={() => openOverlay("تابلوی ساختمان", <EmptyMessage>مطلبی برای نمایش در تابلوی ساختمان ثبت نشده است.</EmptyMessage>)} />
           <MonthlyFundSlide />
           <OwnerFundSlide />
           <CalendarSlide />
           <BoardSlide onOpen={() => openOverlay("تابلوی ساختمان", <EmptyMessage>مطلبی برای نمایش در تابلوی ساختمان ثبت نشده است.</EmptyMessage>)} />
+          <MonthlyFundSlide />
         </div>
       </section>
 
@@ -237,9 +257,9 @@ export default function DashboardPage() {
         <button type="button" className="nika-home-arrow" aria-label="اسلاید قبلی" onClick={() => moveSlide(-1)}><ChevronRight size={17} /></button>
         <div className="nika-home-dots">
           {[0, 1, 2, 3].map((index) => (
-            <button key={index} type="button" className={`nika-home-dot${activeSlide === index ? " is-active" : ""}`}
-              aria-label={`اسلاید ${index + 1}`} aria-current={activeSlide === index ? "true" : undefined}
-              onClick={() => setActiveSlide(index)} />
+            <button key={index} type="button" className={`nika-home-dot${((activeSlide - 1 + 4) % 4) === index ? " is-active" : ""}`}
+              aria-label={`اسلاید ${index + 1}`} aria-current={((activeSlide - 1 + 4) % 4) === index ? "true" : undefined}
+              onClick={() => setActiveSlide(index + 1)} />
           ))}
         </div>
         <button type="button" className="nika-home-arrow" aria-label="اسلاید بعدی" onClick={() => moveSlide(1)}><ChevronLeft size={17} /></button>
