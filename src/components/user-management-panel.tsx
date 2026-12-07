@@ -7,6 +7,7 @@ type ManagedUser = {
   id: string;
   fullName: string;
   phone: string;
+  gender: "male" | "female" | "unspecified";
   isActive: boolean;
   isTest: boolean;
   roles: { role: string; unitId: string | null; unitNumber?: string | null }[];
@@ -63,6 +64,7 @@ export default function UserManagementPanel() {
             <div className="nika-managed-copy">
               <strong>{user.fullName}</strong>
               <span>{user.phone}</span>
+              <small>{user.gender === "male" ? "مرد" : user.gender === "female" ? "زن" : "جنسیت نامشخص"}</small>
               <small>{labels.join(" · ") || "بدون نقش فعال"}</small>
               {user.isTest && <small className="nika-test-label">حساب آزمایشی</small>}
             </div>
