@@ -23,6 +23,7 @@ export async function createUser(data: {
   phone: string;
   passwordHash: string;
   createdBy?: string;
+  isTest?: boolean;
 }) {
   const d = getDb();
   return d.insert(users).values(data).run();
@@ -33,6 +34,8 @@ export async function createUserRole(data: {
   userId: string;
   role: string;
   startDate: string;
+  unitId?: string | null;
+  isTest?: boolean;
 }) {
   const d = getDb();
   return d.insert(userRoles).values(data).run();
