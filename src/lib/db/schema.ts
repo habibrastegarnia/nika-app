@@ -6,6 +6,7 @@ export const users = sqliteTable("users", {
   id: text("id").primaryKey(),
   fullName: text("full_name").notNull(),
   phone: text("phone").notNull().unique(),
+  gender: text("gender").notNull().default("unspecified"),
   passwordHash: text("password_hash").notNull(),
   isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
