@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { findUserByPhone, getUserRoles } from "@/lib/db/queries";
+import { findUserByPhone, getUserRoles, writeAuditEvent } from "@/lib/db/queries";
 import { createSession } from "@/lib/auth/session";
 import { randomUUID } from "crypto";
 
@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
     const roleNames = roles.map((r) => r.role);
 
     const sessionId = randomUUID();
-    await createSession(user.id, sessionId, roleNames);
+    await createSession(user.id, sessionId, roleNames);\n    await writeAuditEvent({ actorId: user.id, action: "auth.login", entityType: "user", entityId: user.id });
 
     return NextResponse.json({
       success: true,
