@@ -42,7 +42,8 @@ export async function POST(request: NextRequest) {
     const roleNames = roles.map((r) => r.role);
 
     const sessionId = randomUUID();
-    await createSession(user.id, sessionId, roleNames);\n    await writeAuditEvent({ actorId: user.id, action: "auth.login", entityType: "user", entityId: user.id });
+    await createSession(user.id, sessionId, roleNames);
+    await writeAuditEvent({ actorId: user.id, action: "auth.login", entityType: "user", entityId: user.id });
 
     return NextResponse.json({
       success: true,
