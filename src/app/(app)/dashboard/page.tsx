@@ -6,6 +6,7 @@ import {
   ClipboardList, Inbox, Landmark, MessageSquare, Megaphone, PenLine, Send, Users, Wallet,
 } from "lucide-react";
 import { useOverlay } from "@/components/overlay-provider";
+import UserManagementPanel from "@/components/user-management-panel";
 
 type PersianDay = { key: string; label: string; isToday: boolean };
 
@@ -221,7 +222,7 @@ export default function DashboardPage() {
     if (label === "پیام کاربران") return openMessages();
     if (label === "امور مالی") return openFinance();
     if (label === "تقویم") return openOverlay("تقویم ساختمان", <EmptyMessage>رویدادهای ساختمان پس از اتصال تقویم نمایش داده می‌شوند.</EmptyMessage>);
-    if (label === "واحدها") return openOverlay("واحدها", <EmptyMessage>اطلاعات واحدها در بخش مدیریت کاربران و واحدها نگهداری می‌شود.</EmptyMessage>);
+    if (label === "واحدها") return openOverlay("مدیریت کاربران", <UserManagementPanel />);
     if (label === "درخواست‌ها") return openOverlay("درخواست‌ها", <EmptyMessage>درخواست‌های ثبت‌شده پس از اتصال بخش درخواست‌ها نمایش داده می‌شوند.</EmptyMessage>);
     openOverlay(label, <p>{description}</p>);
   };
