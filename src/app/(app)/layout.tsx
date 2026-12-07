@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { LogOut, UserRound, Wallet, MessageSquare, Home, X, CalendarDays } from "lucide-react";
+import { LogOut, UserRound, Wallet, MessageSquare, Home } from "lucide-react";
 import { OverlayProvider, useOverlay } from "@/components/overlay-provider";
 
 interface UserData {
