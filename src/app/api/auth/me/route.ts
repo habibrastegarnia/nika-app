@@ -20,7 +20,8 @@ export async function GET() {
       id: user.id,
       fullName: user.fullName,
       phone: user.phone,
-      roles: roles.map((r) => r.role),
+      isTest: user.isTest,
+      roles: roles.map((r) => ({ role: r.role, unitId: r.unitId })),
     },
   });
 }
