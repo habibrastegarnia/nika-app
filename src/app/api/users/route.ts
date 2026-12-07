@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
 import { findUserById, getUserRoles } from "@/lib/db/queries";
 import { getDb } from "@/lib/db";
-import { users } from "@/lib/db/schema";
+import { users, units } from "@/lib/db/schema";
 
 export async function GET() {
   const session = await getSession();
@@ -30,6 +30,8 @@ export async function GET() {
     createdAt: users.createdAt,
   }).from(users).all();
 
+  const allUnits = await db.select({ id: units.id, unitNumber: units.unitNumber }).from(units).all();
+  const unitNumbers = new Map(allUnits.map((unit) => [unit.id, unit.unitNumber]));
   const result = await Promise.all(records.map(async (user) => {
     const userRoles = await getUserRoles(user.id);
     return {
@@ -37,6 +39,7 @@ export async function GET() {
       roles: userRoles.filter((role) => !role.endDate).map((role) => ({
         role: role.role,
         unitId: role.unitId,
+        unitNumber: role.unitId ? unitNumbers.get(role.unitId) ?? null : null,
       })),
     };
   }));
