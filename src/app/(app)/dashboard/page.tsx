@@ -116,8 +116,8 @@ function CalendarSlide() {
         {["ش", "ی", "د", "س", "چ", "پ", "ج"].map((day) => <span className="nika-home-weekday" key={day}>{day}</span>)}
         {calendar.cells.map((day, index) =>
           day ? (
-            <span key={day.key} className={\`nika-home-calendar-day\${day.isToday ? " is-today" : ""}\`} aria-current={day.isToday ? "date" : undefined}>{day.label}</span>
-          ) : <span key={\`empty-\${index}\`} className="nika-home-calendar-blank" />,
+            <span key={day.key} className={`nika-home-calendar-day${day.isToday ? " is-today" : ""}`} aria-current={day.isToday ? "date" : undefined}>{day.label}</span>
+          ) : <span key={`empty-${index}`} className="nika-home-calendar-blank" />,
         )}
       </div>
       <p className="nika-home-slide-footnote">رویدادها و تعطیلات پس از اتصال تقویم سامانه روی روز مربوط مشخص می‌شوند.</p>
@@ -225,7 +225,7 @@ export default function DashboardPage() {
     <div className="nika-home-dashboard">
       <section className="nika-home-carousel" aria-label="خلاصه وضعیت ساختمان"
         onPointerDown={handlePointerDown} onPointerUp={handlePointerUp} onPointerCancel={() => setPointerStart(null)}>
-        <div className="nika-home-track" style={{ transform: \`translateX(-\${activeSlide * 100}%)\` }}>
+        <div className="nika-home-track" style={{ transform: `translateX(-${activeSlide * 100}%)` }}>
           <MonthlyFundSlide />
           <OwnerFundSlide />
           <CalendarSlide />
@@ -237,8 +237,8 @@ export default function DashboardPage() {
         <button type="button" className="nika-home-arrow" aria-label="اسلاید قبلی" onClick={() => moveSlide(-1)}><ChevronLeft size={17} /></button>
         <div className="nika-home-dots">
           {[0, 1, 2, 3].map((index) => (
-            <button key={index} type="button" className={\`nika-home-dot\${activeSlide === index ? " is-active" : ""}\`}
-              aria-label={\`اسلاید \${index + 1}\`} aria-current={activeSlide === index ? "true" : undefined}
+            <button key={index} type="button" className={`nika-home-dot${activeSlide === index ? " is-active" : ""}`}
+              aria-label={`اسلاید ${index + 1}`} aria-current={activeSlide === index ? "true" : undefined}
               onClick={() => setActiveSlide(index)} />
           ))}
         </div>
