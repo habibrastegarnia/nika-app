@@ -27,3 +27,4 @@ npm run db:migrate:local
 4. \`database_id\` رو توی \`wrangler.toml\` بذار
 5. Deploy!
 
+
