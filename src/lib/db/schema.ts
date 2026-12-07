@@ -188,3 +188,18 @@ export const notifications = sqliteTable("notifications", {
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
   isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
 });
+
+
+// ===== ۱۶. رویدادهای حسابرسی =====
+// بدون FK برای actor/entity تا حذف حساب، سابقهٔ ممیزی را از بین نبرد.
+export const auditEvents = sqliteTable("audit_events", {
+  id: text("id").primaryKey(),
+  actorId: text("actor_id"),
+  actorIsTest: integer("actor_is_test", { mode: "boolean" }).notNull().default(false),
+  action: text("action").notNull(),
+  entityType: text("entity_type").notNull(),
+  entityId: text("entity_id"),
+  metadata: text("metadata"),
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});
