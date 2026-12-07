@@ -9,7 +9,8 @@ interface UserData {
   id: string;
   fullName: string;
   phone: string;
-  roles: string[];
+  roles: { role: string; unitId: string | null }[];
+  isTest?: boolean;
 }
 
 function AppFrame({ user, children }: { user: UserData; children: ReactNode }) {
@@ -43,14 +44,14 @@ function AppFrame({ user, children }: { user: UserData; children: ReactNode }) {
   };
 
   const roleLabel = [
-    user.roles.includes("owner") && user.roles.includes("resident") ? "مالک/ساکن" : "",
+    user.roles.some((r) => r.role === "owner") && user.roles.some((r) => r.role === "resident") ? "مالک/ساکن" : "",
     user.roles.includes("owner") && !user.roles.includes("resident") ? "مالک" : "",
     user.roles.includes("resident") && !user.roles.includes("owner") ? "ساکن" : "",
-    user.roles.includes("board_chair") ? "رئیس هیأت‌مدیره" : "",
-    user.roles.includes("board_member") ? "عضو هیأت‌مدیره" : "",
-    user.roles.includes("finance_manager") ? "مدیر مالی" : "",
-    user.roles.includes("executive_manager") ? "مدیر اجرایی" : "",
-    user.roles.includes("caretaker") ? "سرایدار" : "",
+    user.roles.some((r) => r.role === "board_chair") ? "رئیس هیأت‌مدیره" : "",
+    user.roles.some((r) => r.role === "board_member") ? "عضو هیأت‌مدیره" : "",
+    user.roles.some((r) => r.role === "finance_manager") ? "مدیر مالی" : "",
+    user.roles.some((r) => r.role === "executive_manager") ? "مدیر اجرایی" : "",
+    user.roles.some((r) => r.role === "caretaker") ? "سرایدار" : "",
   ].filter(Boolean).join(" · ");
 
   return (
@@ -79,7 +80,7 @@ function AppFrame({ user, children }: { user: UserData; children: ReactNode }) {
           </button>
           <div className="header-copy">
             <h1>{user.fullName}</h1>
-            <p>{roleLabel || "عضو ساختمان نیکا"}</p>
+            <p>{roleLabel || "کاربر سامانه نیکا"}{user.isTest ? " · حساب آزمایشی" : ""}</p>
           </div>
         </div>
         <div className="header-tools">
