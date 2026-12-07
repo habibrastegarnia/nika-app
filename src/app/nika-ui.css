@@ -129,3 +129,57 @@ body{font-family:"IRANYekanWeb",Tahoma,sans-serif}
 @media(max-width:360px){.nika-home-carousel,.nika-home-message-preview{width:calc(100% - 28px);margin-inline:14px}.nika-home-slide{min-height:270px;padding:14px 12px 11px}.nika-home-slide-head h2{font-size:15px}.nika-home-shortcuts{padding-inline:14px;gap:13px 4px}.nika-home-shortcut{font-size:10px}.nika-home-shortcut-icon{width:47px;height:47px}.nika-home-fund-layout{gap:8px}.nika-home-fund-summary{gap:11px}.nika-home-board-copy{padding:10px}.nika-home-board-copy strong{font-size:12px}}
 @media(min-width:700px){.nika-home-carousel{width:calc(100% - 44px);margin-inline:22px}.nika-home-shortcuts{grid-template-columns:repeat(6,minmax(0,1fr));padding-inline:22px}.nika-home-message-preview{width:calc(100% - 44px);margin-inline:22px}}
 @media(prefers-reduced-motion:reduce){.nika-home-track,.nika-home-dot,.nika-home-shortcut-icon{transition:none}}
+
+
+/* Capsule user-management page, adapted from the approved Nika user-page reference */
+.nika-users-capsules{gap:12px}
+.nika-users-search{width:100%;min-height:44px;padding:10px 14px;border:1px solid rgba(255,255,255,.1);border-radius:13px;background:#202b40;color:#f4f6fb;font:13px IRANYekanWeb,Tahoma,sans-serif;outline:none}
+.nika-users-search::placeholder{color:#98a7c0}
+.nika-users-search:focus{border-color:#8799e4}
+.nika-users-capsule{width:100%;min-height:132px;display:grid;grid-template-columns:132px minmax(0,1fr);direction:rtl;overflow:hidden;margin:0 0 3px;border-radius:999px;background:#263247;box-shadow:0 8px 22px #080d1880}
+.nika-users-unit{grid-column:1;grid-row:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:10px 7px;background:linear-gradient(145deg,rgba(86,220,165,.48),rgba(38,133,98,.38));border:1px solid rgba(173,255,218,.34);border-left:0;border-radius:0 999px 999px 0;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);text-align:center}
+.nika-users-unit strong{max-width:100%;font-size:25px;line-height:1.25;color:#fff;overflow-wrap:anywhere}
+.nika-users-unit small{font-size:13px;line-height:1.5;color:#e3ffef}
+.nika-users-main{grid-column:2;grid-row:1;min-width:0;display:grid;grid-template-columns:78px minmax(100px,1fr) max-content;align-items:center;column-gap:10px;padding:9px 13px 9px 10px;border:1px solid #ffffff14;border-right:0;border-radius:999px 0 0 999px;background:linear-gradient(110deg,#27364d,#303b50)}
+.nika-users-avatar{width:78px;height:78px;display:grid;place-items:center;border:2px solid #c5d5f080;border-radius:50%;background:linear-gradient(145deg,#53668f66,#344665aa);box-shadow:0 0 0 4px #ffffff0b;color:#eaf0ff}
+.nika-users-identity{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.nika-users-identity strong{max-width:100%;font-size:18px;line-height:1.5;color:#f4f6fb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nika-users-identity small{max-width:100%;font-size:14px;line-height:1.5;color:#d1dbee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nika-users-identity .nika-users-test{color:#e6c77e;font-size:11px}
+.nika-users-badges{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.nika-users-role,.nika-users-status{display:inline-flex;align-items:center;justify-content:center;max-width:145px;padding:6px 11px;border-radius:999px;white-space:normal;text-align:center;font-size:12px;line-height:1.4}
+.nika-users-role{border:1px solid #e3c77a66;background:linear-gradient(120deg,#d9b96b30,#d9b96b12);color:#f4dda5}
+.nika-users-status{border:1px solid #68cbe866;background:linear-gradient(120deg,#55c9e52b,#3289b522);color:#9be7f3;white-space:nowrap}
+.nika-users-status.inactive{border-color:#e58a8a77;background:linear-gradient(120deg,#e58a8a30,#b94e5b20);color:#ffb4b4}
+@media(max-width:620px){
+ .nika-users-capsule{grid-template-columns:104px minmax(0,1fr);min-height:124px}
+ .nika-users-unit{padding:9px 6px}
+ .nika-users-unit strong{font-size:23px}
+ .nika-users-unit small{font-size:12px}
+ .nika-users-main{grid-template-columns:62px minmax(80px,1fr) minmax(62px,auto);column-gap:7px;padding:7px 8px 7px 6px}
+ .nika-users-avatar{width:62px;height:62px}
+ .nika-users-identity strong{font-size:16px}
+ .nika-users-identity small{font-size:12px}
+ .nika-users-role{max-width:100px;padding:5px 7px;font-size:11px}
+ .nika-users-status{padding:4px 8px;font-size:10px}
+}
+@media(max-width:430px){
+ .nika-users-capsule{grid-template-columns:88px minmax(0,1fr);min-height:118px}
+ .nika-users-unit strong{font-size:21px}
+ .nika-users-unit small{font-size:11px}
+ .nika-users-main{grid-template-columns:44px minmax(65px,1fr) 58px;column-gap:4px;padding:5px 5px 5px 3px}
+ .nika-users-avatar{width:44px;height:44px}
+ .nika-users-avatar svg{width:27px;height:27px}
+ .nika-users-identity{gap:4px}
+ .nika-users-identity strong{font-size:13px}
+ .nika-users-identity small{font-size:10px}
+ .nika-users-identity .nika-users-test{font-size:9px}
+ .nika-users-role{max-width:58px;padding:4px 3px;font-size:9px;line-height:1.35}
+ .nika-users-status{padding:3px 5px;font-size:9px}
+}
+@media(max-width:370px){
+ .nika-users-capsule{grid-template-columns:82px minmax(0,1fr)}
+ .nika-users-main{grid-template-columns:38px minmax(60px,1fr) 52px;column-gap:3px;padding-inline:3px}
+ .nika-users-avatar{width:38px;height:38px}
+ .nika-users-role{max-width:52px;font-size:8px;padding:3px 2px}
+}
