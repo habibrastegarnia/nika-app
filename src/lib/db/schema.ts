@@ -10,6 +10,7 @@ export const users = sqliteTable("users", {
   isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
   createdBy: text("created_by"),
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
 });
 
 // ===== ۲. واحدها =====
@@ -29,6 +30,7 @@ export const unitOwnerships = sqliteTable("unit_ownerships", {
   shareRatio: real("share_ratio").notNull().default(1.0),
   startDate: text("start_date").notNull(),
   endDate: text("end_date"),
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
 });
 
 // ===== ۴. سکونت =====
@@ -38,6 +40,7 @@ export const unitResidencies = sqliteTable("unit_residencies", {
   unitId: text("unit_id").notNull().references(() => units.id),
   startDate: text("start_date").notNull(),
   endDate: text("end_date"),
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
 });
 
 // ===== ۵. نقش‌ها =====
@@ -48,6 +51,7 @@ export const userRoles = sqliteTable("user_roles", {
   unitId: text("unit_id").references(() => units.id),
   startDate: text("start_date").notNull(),
   endDate: text("end_date"),
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
 });
 
 // ===== ۶. نشست‌ها =====
@@ -56,6 +60,7 @@ export const sessions = sqliteTable("sessions", {
   userId: text("user_id").notNull().references(() => users.id),
   expiresAt: text("expires_at").notNull(),
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
 });
 
 // ===== ۷. تنظیمات شارژ =====
@@ -68,6 +73,7 @@ export const chargeSettings = sqliteTable("charge_settings", {
   effectiveFrom: text("effective_from").notNull(),
   approvedBy: text("approved_by").references(() => users.id),
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
 });
 
 // ===== ۸. اقساط شارژ مالکانه =====
@@ -96,6 +102,7 @@ export const payments = sqliteTable("payments", {
   reviewedAt: text("reviewed_at"),
   rejectionReason: text("rejection_reason"),
   fund: text("fund").notNull().default("current"),
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
 });
 
 // ===== ۱۰. واریزی‌های شارژ مالکانه =====
@@ -112,6 +119,7 @@ export const ownerPayments = sqliteTable("owner_payments", {
   reviewedBy: text("reviewed_by").references(() => users.id),
   reviewedAt: text("reviewed_at"),
   rejectionReason: text("rejection_reason"),
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
 });
 
 // ===== ۱۱. هزینه‌ها =====
@@ -131,6 +139,7 @@ export const expenses = sqliteTable("expenses", {
   chairApprovedAt: text("chair_approved_at"),
   rejectionReason: text("rejection_reason"),
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
 });
 
 // ===== ۱۲. تابلوی عمومی =====
@@ -142,6 +151,7 @@ export const posts = sqliteTable("posts", {
   deletedBy: text("deleted_by").references(() => users.id),
   deletionReason: text("deletion_reason"),
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
 });
 
 // ===== ۱۳. کامنت‌ها =====
@@ -151,6 +161,7 @@ export const comments = sqliteTable("comments", {
   authorId: text("author_id").notNull().references(() => users.id),
   content: text("content").notNull(),
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
 });
 
 // ===== ۱۴. پیام‌های مستقیم =====
@@ -162,6 +173,7 @@ export const messages = sqliteTable("messages", {
   parentMessageId: text("parent_message_id"),
   isRead: integer("is_read", { mode: "boolean" }).notNull().default(false),
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
 });
 
 // ===== ۱۵. اعلان‌ها =====
@@ -174,4 +186,5 @@ export const notifications = sqliteTable("notifications", {
   link: text("link"),
   isRead: integer("is_read", { mode: "boolean" }).notNull().default(false),
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
 });
