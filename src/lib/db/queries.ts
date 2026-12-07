@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { getDb } from "./index";
-import { users, userRoles } from "./schema";
+import { users, userRoles, auditEvents } from "./schema";
 
 export async function findUserByPhone(phone: string) {
   const d = getDb();
@@ -44,7 +44,6 @@ export async function createUserRole(data: {
  
 export async function writeAuditEvent(data: {
   actorId: string | null;
-  actorIsTest: boolean;
   action: string;
   entityType: string;
   entityId?: string | null;
@@ -52,14 +51,18 @@ export async function writeAuditEvent(data: {
   targetIsTest?: boolean;
 }) {
   const d = getDb();
-  return d.insert((await import("./schema")).auditEvents).values({
+  const actor = data.actorId
+    ? await d.select({ isTest: users.isTest }).from(users).where(eq(users.id, data.actorId)).get()
+    : undefined;
+
+  return d.insert(auditEvents).values({
     id: crypto.randomUUID(),
     actorId: data.actorId,
-    actorIsTest: data.actorIsTest,
+    actorIsTest: Boolean(actor?.isTest),
     action: data.action,
     entityType: data.entityType,
     entityId: data.entityId ?? null,
     metadata: data.metadata ? JSON.stringify(data.metadata) : null,
-    isTest: Boolean(data.actorIsTest || data.targetIsTest),
+    isTest: Boolean(actor?.isTest || data.targetIsTest),
   }).run();
 }
