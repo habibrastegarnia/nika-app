@@ -3,7 +3,7 @@
 import {
   Wallet, CalendarDays, MessageSquare, ClipboardList, Users, BookOpen,
   Inbox, Send, PenSquare, ChevronLeft, ChevronRight, Building2,
-  Megaphone, FileText, UserRound, Wrench, ShieldCheck,
+  Megaphone, UserRound, Wrench, ShieldCheck,
 } from "lucide-react";
 import { useState } from "react";
 import { useOverlay } from "@/components/overlay-provider";
@@ -58,12 +58,11 @@ function FinanceSlide({ title, subtitle, icon: Icon, onOpen }: {
 export default function DashboardPage() {
   const [activeSlide, setActiveSlide] = useState(0);
   const { openOverlay } = useOverlay();
-  const slides = [
-    { title: "شارژ ماهیانه", subtitle: "وضعیت پرداخت و بدهی واحدها", icon: Wallet, body: "گزارش صندوق شارژ ماهیانه، پرداخت‌های تأییدشده، معوقات و واحدهای بدهکار در این پنجره نمایش داده می‌شود." },
-    { title: "صندوق مالکانه", subtitle: "وضعیت منابع و هزینه‌های مالکانه", icon: Building2, body: "موجودی صندوق مالکانه، اقساط، پرداخت‌ها و هزینه‌های قطعی در این پنجره نمایش داده می‌شود." },
-    { title: "هزینه‌های ساختمان", subtitle: "گزارش دسته‌بندی هزینه‌ها", icon: ClipboardList, body: "گزارش هزینه‌های ثبت‌شده و دسته‌بندی آن‌ها از همین پنجره قابل مشاهده خواهد بود." },
+  const slideDetails = [
+    "گزارش صندوق شارژ ماهیانه، پرداخت‌های تأییدشده، معوقات و واحدهای بدهکار در این پنجره نمایش داده می‌شود.",
+    "موجودی صندوق مالکانه، اقساط، پرداخت‌ها و هزینه‌های قطعی در این پنجره نمایش داده می‌شود.",
+    "گزارش هزینه‌های ثبت‌شده و دسته‌بندی آن‌ها از همین پنجره قابل مشاهده خواهد بود.",
   ];
-  const current = slides[activeSlide];
 
   const openMessages = () => openOverlay(
     "پیام کاربران",
@@ -105,9 +104,9 @@ export default function DashboardPage() {
     <>
       <section id="carousel" className="panel carousel" aria-label="خلاصه وضعیت ساختمان">
         <div className="track" style={{ transform: `translateX(-${activeSlide * 100}%)` }}>
-          <FinanceSlide title="شارژ ماهیانه" subtitle="گزارش صندوق شارژ ماهیانه" icon={Wallet} onOpen={() => openOverlay("شارژ ماهیانه", <PlaceholderPanel description={slides[0].body} />)} />
-          <FinanceSlide title="صندوق مالکانه" subtitle="گزارش صندوق مالکانه" icon={Building2} onOpen={() => openOverlay("صندوق مالکانه", <PlaceholderPanel description={slides[1].body} />)} />
-          <FinanceSlide title="هزینه‌های ساختمان" subtitle="گزارش دسته‌بندی هزینه‌ها" icon={ClipboardList} onOpen={() => openOverlay("هزینه‌های ساختمان", <PlaceholderPanel description={slides[2].body} />)} />
+          <FinanceSlide title="شارژ ماهیانه" subtitle="گزارش صندوق شارژ ماهیانه" icon={Wallet} onOpen={() => openOverlay("شارژ ماهیانه", <PlaceholderPanel description={slideDetails[0]} />)} />
+          <FinanceSlide title="صندوق مالکانه" subtitle="گزارش صندوق مالکانه" icon={Building2} onOpen={() => openOverlay("صندوق مالکانه", <PlaceholderPanel description={slideDetails[1]} />)} />
+          <FinanceSlide title="هزینه‌های ساختمان" subtitle="گزارش دسته‌بندی هزینه‌ها" icon={ClipboardList} onOpen={() => openOverlay("هزینه‌های ساختمان", <PlaceholderPanel description={slideDetails[2]} />)} />
         </div>
         <div className="slide-controls">
           <button type="button" className="slide-arrow" aria-label="اسلاید قبلی" onClick={() => setActiveSlide((v) => (v + 2) % 3)}><ChevronLeft size={17} /></button>
