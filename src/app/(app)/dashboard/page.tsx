@@ -3,9 +3,9 @@
 import {
   Wallet, CalendarDays, MessageSquare, ClipboardList, Users, BookOpen,
   Inbox, Send, PenSquare, ChevronLeft, ChevronRight, Building2,
-  Megaphone, UserRound, Wrench, ShieldCheck, ArrowDownRight,
+  Megaphone, UserRound, Wrench, ShieldCheck,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useRef, useState, type PointerEvent } from "react";
 import { useOverlay } from "@/components/overlay-provider";
 import UserManagementPanel from "@/components/user-management-panel";
 
@@ -167,7 +167,7 @@ export default function DashboardPage() {
   const { openOverlay } = useOverlay();
 
   const goTo = (index: number) => setActiveSlide((index + 4) % 4);
-  const onPointerDown = (event: React.PointerEvent<HTMLElement>) => {
+  const onPointerDown = (event: PointerEvent<HTMLElement>) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
     if ((event.target as HTMLElement).closest("button:not(.slide-open), a, input, select")) return;
     pointerStart.current = { x: event.clientX, y: event.clientY };
