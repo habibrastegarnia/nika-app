@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useOverlay } from "@/components/overlay-provider";
+import UserManagementPanel from "@/components/user-management-panel";
 
 const shortcuts = [
   { label: "واحدها", icon: Users, description: "مشاهده واحدها و اطلاعات مالکیت و سکونت" },
@@ -97,6 +98,7 @@ export default function DashboardPage() {
 
   const openShortcut = (label: string, description: string) => {
     if (label === "پیام کاربران") return openMessages();
+    if (label === "مدیریت کاربران") return openOverlay(label, <UserManagementPanel />);
     openOverlay(label, <PlaceholderPanel description={description} />);
   };
 
