@@ -40,3 +40,26 @@ export async function createUserRole(data: {
   const d = getDb();
   return d.insert(userRoles).values(data).run();
 }
+
+ 
+export async function writeAuditEvent(data: {
+  actorId: string | null;
+  actorIsTest: boolean;
+  action: string;
+  entityType: string;
+  entityId?: string | null;
+  metadata?: Record<string, unknown>;
+  targetIsTest?: boolean;
+}) {
+  const d = getDb();
+  return d.insert((await import("./schema")).auditEvents).values({
+    id: crypto.randomUUID(),
+    actorId: data.actorId,
+    actorIsTest: data.actorIsTest,
+    action: data.action,
+    entityType: data.entityType,
+    entityId: data.entityId ?? null,
+    metadata: data.metadata ? JSON.stringify(data.metadata) : null,
+    isTest: Boolean(data.actorIsTest || data.targetIsTest),
+  }).run();
+}
