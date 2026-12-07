@@ -1,29 +1,82 @@
-/* Nika responsive overlay layer: all navigation stays on the dashboard */
-@font-face{font-family:"IRANYekanWeb";src:url("/fonts/iranyekanweblight%20(1).woff2") format("woff2");font-weight:300;font-display:swap}
-@font-face{font-family:"IRANYekanWeb";src:url("/fonts/iranyekanwebregular%20(1).woff2") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"IRANYekanWeb";src:url("/fonts/iranyekanwebbold%20(1).woff2") format("woff2");font-weight:700;font-display:swap}
-html,body{min-height:100%;overscroll-behavior-y:none}
-body{font-family:"IRANYekanWeb",Tahoma,sans-serif}
-.nika-loading{min-height:100svh;display:grid;place-items:center;color:#a9b4c8;font-size:13px;background:#1c2130}\n.phone{width:min(100%,520px);min-height:100svh;margin-inline:auto;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
-.header-user{display:flex;align-items:center;gap:12px;min-width:0}
-.header-tools{display:flex;align-items:center;gap:8px}
-.bottom-nav{width:min(100vw,520px);padding-bottom:calc(8px + env(safe-area-inset-bottom))}
-.nika-overlay-backdrop{position:fixed;z-index:1000;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:12px;background:rgba(5,9,18,.72);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
-.nika-overlay{width:min(100%,520px);max-height:min(86svh,820px);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.14);border-radius:24px 24px 18px 18px;background:linear-gradient(145deg,#303b51,#222d42);box-shadow:0 24px 70px rgba(0,0,0,.42);animation:nika-overlay-in .2s ease-out}
-.nika-overlay-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 18px 13px;border-bottom:1px solid rgba(255,255,255,.09);flex:none}
-.nika-overlay-head h2{margin:0;font-size:16px;font-weight:700}
-.nika-overlay-close{width:36px;height:36px;display:grid;place-items:center;flex:none;border:0;border-radius:12px;background:rgba(255,255,255,.08);color:#edf2ff;cursor:pointer}
-.nika-overlay-content{padding:16px 18px 22px;overflow:auto;overscroll-behavior:contain;color:#e8edf8;font-size:13px;line-height:2}
-.nika-overlay-content p{margin:0 0 10px}
-.nika-overlay-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
-.nika-overlay-action{min-height:42px;padding:8px 15px;border:1px solid rgba(255,255,255,.14);border-radius:13px;background:#3a4967;color:#fff;font:inherit;cursor:pointer}
-.nika-overlay-action.secondary{background:transparent;color:#d4deef}
-.nika-panel-placeholder{color:#d5deed}
-.nika-panel-placeholder p+p{margin-top:9px;color:#aebbd4;font-size:12px}
-.category,.nav-item,.header-action,.slide-open{cursor:pointer}
-.category:focus-visible,.nav-item:focus-visible,.header-action:focus-visible,.slide-open:focus-visible{outline:2px solid #91a5f1;outline-offset:3px}
-.slide-open{display:block;width:100%;border:0;padding:0;text-align:inherit;color:inherit;background:transparent}
-.notice{width:calc(100% - 36px);display:block;text-align:right;border:1px solid rgba(255,255,255,.09);background:linear-gradient(145deg,rgba(42,53,73,.98),rgba(34,44,63,.98));color:inherit;font:inherit;border-radius:17px}
-@keyframes nika-overlay-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
-@media(min-width:700px){body{background:#151a27}.phone{width:min(100%,760px);box-shadow:0 0 50px #0005}.bottom-nav{width:min(100vw,760px)}.nika-overlay-backdrop{align-items:center;padding:24px}.nika-overlay{border-radius:24px}}
-@media(prefers-reduced-motion:reduce){.nika-overlay{animation:none}}
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+import { X } from "lucide-react";
+
+type OverlayState = { title: string; content: ReactNode } | null;
+type OverlayContextValue = {
+  openOverlay: (title: string, content: ReactNode) => void;
+  closeOverlay: () => void;
+};
+
+const OverlayContext = createContext<OverlayContextValue | null>(null);
+
+export function useOverlay() {
+  const value = useContext(OverlayContext);
+  if (!value) throw new Error("useOverlay must be used inside OverlayProvider");
+  return value;
+}
+
+export function OverlayProvider({ children }: { children: ReactNode }) {
+  const [overlay, setOverlay] = useState<OverlayState>(null);
+  const closeOverlay = useCallback(() => setOverlay(null), []);
+  const openOverlay = useCallback(
+    (title: string, content: ReactNode) => setOverlay({ title, content }),
+    [],
+  );
+
+  useEffect(() => {
+    if (!overlay) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeOverlay();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [overlay, closeOverlay]);
+
+  return (
+    <OverlayContext.Provider value={{ openOverlay, closeOverlay }}>
+      {children}
+      {overlay && (
+        <div className="nika-overlay-backdrop" onMouseDown={closeOverlay}>
+          <section
+            className="nika-overlay"
+            role="dialog"
+            aria-modal="true"
+            aria-label={overlay.title}
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            <header className="nika-overlay-head">
+              <h2>{overlay.title}</h2>
+              <button
+                type="button"
+                className="nika-overlay-close"
+                aria-label="بستن پنجره"
+                onClick={closeOverlay}
+              >
+                <X size={19} />
+              </button>
+            </header>
+            <div className="nika-overlay-content">{overlay.content}</div>
+          </section>
+        </div>
+      )}
+    </OverlayContext.Provider>
+  );
+}
+
+.nika-overlay-heading{display:flex;align-items:center;gap:9px;min-width:0}
+.nika-overlay-heading h2{margin:0}
+.nika-overlay-back{width:34px;height:34px;display:grid;place-items:center;flex:none;border:0;border-radius:11px;background:rgba(255,255,255,.08);color:#edf2ff;cursor:pointer}
