@@ -147,7 +147,7 @@ function BoardSlide({ onOpen }: { onOpen: () => void }) {
 }
 
 const shortcuts = [
-  { label: "کاربران", icon: Users, description: "مدیریت کاربران، واحدها و نقش‌های ساختمان" },
+  { label: "واحدها", icon: Users, description: "مشاهده واحدها و مدیریت کاربران، مالکیت و سکونت" },
   { label: "امور مالی", icon: Wallet, description: "صندوق شارژ ماهیانه و صندوق مالکانه" },
   { label: "تقویم", icon: CalendarDays, description: "تقویم شمسی و رویدادهای ساختمان" },
   { label: "پیام کاربران", icon: MessageSquare, description: "صندوق پیام‌های دریافتی، ارسالی و پیام جدید" },
@@ -222,7 +222,7 @@ export default function DashboardPage() {
     if (label === "پیام کاربران") return openMessages();
     if (label === "امور مالی") return openFinance();
     if (label === "تقویم") return openOverlay("تقویم ساختمان", <EmptyMessage>رویدادهای ساختمان پس از اتصال تقویم نمایش داده می‌شوند.</EmptyMessage>);
-    if (label === "کاربران") return openOverlay("مدیریت کاربران", <UserManagementPanel />);
+    if (label === "واحدها") return openOverlay("مدیریت کاربران", <UserManagementPanel />);
     if (label === "درخواست‌ها") return openOverlay("درخواست‌ها", <EmptyMessage>درخواست‌های ثبت‌شده پس از اتصال بخش درخواست‌ها نمایش داده می‌شوند.</EmptyMessage>);
     openOverlay(label, <p>{description}</p>);
   };
