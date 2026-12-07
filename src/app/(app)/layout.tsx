@@ -45,8 +45,8 @@ function AppFrame({ user, children }: { user: UserData; children: ReactNode }) {
 
   const roleLabel = [
     user.roles.some((r) => r.role === "owner") && user.roles.some((r) => r.role === "resident") ? "مالک/ساکن" : "",
-    user.roles.includes("owner") && !user.roles.includes("resident") ? "مالک" : "",
-    user.roles.includes("resident") && !user.roles.includes("owner") ? "ساکن" : "",
+    user.roles.some((r) => r.role === "owner") && !user.roles.some((r) => r.role === "resident") ? "مالک" : "",
+    user.roles.some((r) => r.role === "resident") && !user.roles.some((r) => r.role === "owner") ? "ساکن" : "",
     user.roles.some((r) => r.role === "board_chair") ? "رئیس هیأت‌مدیره" : "",
     user.roles.some((r) => r.role === "board_member") ? "عضو هیأت‌مدیره" : "",
     user.roles.some((r) => r.role === "finance_manager") ? "مدیر مالی" : "",
