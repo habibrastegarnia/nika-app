@@ -33,7 +33,7 @@ export default function UserManagementPanel() {
     setError("");
     try {
       const response = await fetch("/api/users", { cache: "no-store" });
-      const data = await response.json();
+      const data = (await response.json()) as { error?: string; users?: ManagedUser[] };
       if (!response.ok) throw new Error(data.error || "دریافت فهرست کاربران ناموفق بود");
       setUsers(data.users || []);
     } catch (err) {
