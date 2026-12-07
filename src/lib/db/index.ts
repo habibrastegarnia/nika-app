@@ -4,7 +4,8 @@ import * as schema from "./schema";
 
 export function getDb() {
   const { env } = getCloudflareContext();
-  return drizzle(env.DB, { schema });
+  const dbBinding = (env as unknown as { DB: Parameters<typeof drizzle>[0] }).DB;
+  return drizzle(dbBinding, { schema });
 }
 
 export type Db = ReturnType<typeof getDb>;
