@@ -9,7 +9,7 @@ type ManagedUser = {
   phone: string;
   isActive: boolean;
   isTest: boolean;
-  roles: { role: string; unitId: string | null }[];
+  roles: { role: string; unitId: string | null; unitNumber?: string | null }[];
 };
 
 const roleTitles: Record<string, string> = {
@@ -56,7 +56,7 @@ export default function UserManagementPanel() {
       {!loading && error && <p className="nika-user-error" role="alert">{error}</p>}
       {!loading && !error && users.length === 0 && <p className="nika-user-state">هنوز کاربری ثبت نشده است.</p>}
       {!loading && !error && users.map((user) => {
-        const labels = user.roles.map((item) => roleTitles[item.role] || item.role);
+        const labels = user.roles.map((item) => `${roleTitles[item.role] || item.role}${item.unitNumber ? ` · واحد ${item.unitNumber}` : ""}`);
         return (
           <article className="nika-managed-user" key={user.id}>
             <div className="nika-managed-avatar"><UserRound size={21} /></div>
