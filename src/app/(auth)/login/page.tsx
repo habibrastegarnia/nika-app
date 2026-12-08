@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
   const router = useRouter();
-  const [username, setUsername] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -19,7 +19,7 @@ export default function LoginPage() {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ phone, password }),
       });
 
       const data = (await res.json()) as {
@@ -62,31 +62,32 @@ export default function LoginPage() {
           <h2>ورود به حساب کاربری</h2>
 
           <form onSubmit={handleSubmit} noValidate>
-            <label className="nika-label" htmlFor="username">
-              نام کاربری
+            <label className="nika-label" htmlFor="phone">
+              شماره موبایل
             </label>
             <input
-              id="username"
+              id="phone"
               className="nika-input"
-              type="text"
+              type="tel"
+              inputMode="tel"
               autoComplete="username"
-              dir="rtl"
-              placeholder="نام کاربری"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
+              dir="ltr"
+              placeholder="شماره موبایل"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
               required
             />
 
             <label className="nika-label" htmlFor="password">
-              رمز عبور
+              شماره واحد (رمز عبور)
             </label>
             <input
               id="password"
               className="nika-input"
               type="password"
               autoComplete="current-password"
-              dir="rtl"
-              placeholder="رمز عبور"
+              dir="ltr"
+              placeholder="شماره واحد"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
@@ -112,7 +113,7 @@ export default function LoginPage() {
         </div>
 
         <div className="nika-footnote" style={{ textAlign: "center" }}>
-          ورود · اطلاعات حساب توسط مدیریت ساختمان تعریف می‌شود
+          ورود با شماره موبایل و شماره واحد
         </div>
       </div>
     </section>
