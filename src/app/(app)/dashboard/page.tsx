@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Wallet,
   CalendarDays,
@@ -58,58 +58,198 @@ const shortcuts = [
 
 function FinanceSlide({
   title,
-  description,
+  subtitle,
+  rows,
 }: {
   title: string;
-  description: string;
+  subtitle: string;
+  rows: { label: string; detail: string; color: string }[];
 }) {
   return (
-    <div className="slide financial">
+    <article className="slide financial">
       <div className="slide-head">
         <div>
           <div className="slide-title">{title}</div>
-          <div className="total">گزارش وضعیت صندوق</div>
+          <div className="total">{subtitle}</div>
         </div>
         <Wallet size={23} strokeWidth={1.7} />
       </div>
 
       <div className="slide-body">
         <div className="donut-wrap">
-          <svg className="donut" viewBox="0 0 120 120">
+          <svg
+            className="donut"
+            viewBox="0 0 120 120"
+            role="img"
+            aria-label="نمودار وضعیت صندوق"
+          >
             <circle
               cx="60"
               cy="60"
               r="47"
               fill="none"
               stroke="currentColor"
-              strokeWidth="10"
-              opacity=".12"
+              strokeWidth="13"
+              opacity=".13"
             />
+            <text
+              x="60"
+              y="65"
+              textAnchor="middle"
+              fill="currentColor"
+              fontSize="19"
+              fontWeight="700"
+            >
+              —
+            </text>
           </svg>
         </div>
 
         <div className="legend">
-          <div className="page-empty">
-            {description}
-            <br />
-            اطلاعات پس از اتصال گزارش مالی نمایش داده می‌شود.
+          {rows.map((row) => (
+            <div key={row.label}>
+              <div className="fin-label">
+                <span
+                  className="legend-dot"
+                  style={{ background: row.color, display: "inline-block", marginLeft: 5 }}
+                />
+                {row.label}
+              </div>
+              <div className="fin-percent">—</div>
+              <div className="fin-detail">{row.detail}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function CalendarSlide() {
+  const weekdays = ["ش", "ی", "د", "س", "چ", "پ", "ج"];
+  const days = Array.from({ length: 30 }, (_, index) => index + 1);
+
+  return (
+    <article className="slide calendar">
+      <div className="slide-head">
+        <div>
+          <div className="slide-title">تقویم ماهانه ساختمان</div>
+          <div className="total">تقویم شمسی و رویدادهای ساختمان</div>
+        </div>
+        <CalendarDays size={23} strokeWidth={1.7} />
+      </div>
+
+      <div className="slide-body">
+        <div className="page-calendar" aria-label="تقویم ماهانه">
+          {weekdays.map((day) => (
+            <span key={day} className="dow">
+              {day}
+            </span>
+          ))}
+
+          {days.map((day) => (
+            <span key={day} className="day-cell">
+              {day.toLocaleString("fa-IR")}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="tap-note">
+        رویدادهای ساختمان در تقویم نمایش داده می‌شوند.
+      </div>
+    </article>
+  );
+}
+
+function BoardSlide({
+  onOpen,
+}: {
+  onOpen: () => void;
+}) {
+  return (
+    <article className="slide board">
+      <div className="slide-head">
+        <div>
+          <div className="slide-title">تابلوی ساختمان</div>
+          <div className="total">اطلاعیه‌ها و اخبار مجتمع</div>
+        </div>
+        <Building2 size={23} strokeWidth={1.7} />
+      </div>
+
+      <div className="slide-body">
+        <div className="board-card">
+          <div className="board-photo">
+            <Building2
+              size={48}
+              color="#dce8ff"
+              strokeWidth={1.2}
+            />
+          </div>
+
+          <div className="board-content">
+            <div className="board-meta">
+              <span>تابلوی عمومی</span>
+              <span className="source">ساختمان نیکا</span>
+            </div>
+
+            <div className="board-title">
+              پیام‌ها و اطلاعیه‌های ساختمان
+            </div>
+
+            <div className="board-text">
+              اطلاعیه‌های عمومی ساختمان در این قسمت نمایش داده می‌شوند.
+            </div>
+
+            <div className="board-bottom">
+              <span>مشاهده اطلاعیه‌های ثبت‌شده</span>
+              <button
+                type="button"
+                className="board-all"
+                onClick={onOpen}
+              >
+                مشاهده
+              </button>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </article>
   );
 }
 
 export default function DashboardPage() {
   const [activeSlide, setActiveSlide] = useState(0);
   const [dialog, setDialog] = useState<DialogState>(null);
+  const touchStartX = useRef<number | null>(null);
+
+  const slideCount = 4;
 
   const moveSlide = (direction: number) => {
-    setActiveSlide((current) => (current + direction + 3) % 3);
+    setActiveSlide(
+      (current) => (current + direction + slideCount) % slideCount
+    );
   };
 
   const openInfo = (title: string, description: string) => {
     setDialog({ kind: "info", title, description });
+  };
+
+  const handleTouchStart = (event: React.TouchEvent<HTMLElement>) => {
+    touchStartX.current = event.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (event: React.TouchEvent<HTMLElement>) => {
+    if (touchStartX.current === null) return;
+
+    const endX = event.changedTouches[0]?.clientX ?? touchStartX.current;
+    const distance = endX - touchStartX.current;
+
+    if (Math.abs(distance) > 45) {
+      moveSlide(distance > 0 ? 1 : -1);
+    }
+
+    touchStartX.current = null;
   };
 
   return (
@@ -118,6 +258,8 @@ export default function DashboardPage() {
         id="carousel"
         className="panel carousel"
         aria-label="خلاصه وضعیت ساختمان"
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
       >
         <div
           className="track"
@@ -126,67 +268,59 @@ export default function DashboardPage() {
           }}
         >
           <FinanceSlide
-            title="شارژ ماهیانه"
-            description="گزارش صندوق شارژ ماهیانه هنوز به اطلاعات مالی متصل نشده است."
+            title="صندوق جاری"
+            subtitle="وضعیت شارژ ماهیانه"
+            rows={[
+              {
+                label: "وصول‌شده",
+                detail: "مبالغ تأییدشده",
+                color: "#16845b",
+              },
+              {
+                label: "در انتظار تأیید",
+                detail: "پرداخت‌های بررسی‌نشده",
+                color: "#83b99a",
+              },
+              {
+                label: "مانده پرداخت",
+                detail: "وضعیت پرداخت واحدها",
+                color: "#dce7e1",
+              },
+            ]}
           />
 
           <FinanceSlide
             title="صندوق مالکانه"
-            description="گزارش صندوق مالکانه هنوز به اطلاعات مالی متصل نشده است."
+            subtitle="وضعیت منابع و هزینه‌ها"
+            rows={[
+              {
+                label: "منابع صندوق",
+                detail: "مبالغ تأمین‌شده",
+                color: "#16845b",
+              },
+              {
+                label: "هزینه‌ها",
+                detail: "هزینه‌های قطعی",
+                color: "#e8a65d",
+              },
+              {
+                label: "مانده صندوق",
+                detail: "موجودی فعلی",
+                color: "#83b99a",
+              },
+            ]}
           />
 
-          <div className="slide board">
-            <div className="slide-head">
-              <div>
-                <div className="slide-title">تابلوی ساختمان</div>
-                <div className="total">اطلاعیه‌ها و اخبار مجتمع</div>
-              </div>
-              <Building2 size={23} strokeWidth={1.7} />
-            </div>
+          <CalendarSlide />
 
-            <div className="slide-body">
-              <div className="board-card">
-                <div className="board-photo">
-                  <Building2
-                    size={48}
-                    color="#dce8ff"
-                    strokeWidth={1.2}
-                  />
-                </div>
-
-                <div className="board-content">
-                  <div className="board-meta">
-                    <span>تابلوی عمومی</span>
-                    <span className="source">ساختمان نیکا</span>
-                  </div>
-
-                  <div className="board-title">
-                    پیام‌ها و اطلاعیه‌های ساختمان
-                  </div>
-
-                  <div className="board-text">
-                    اطلاعیه‌های ساختمان پس از ثبت در این قسمت نمایش داده می‌شوند.
-                  </div>
-
-                  <div className="board-bottom">
-                    <span>هنوز اطلاعیه‌ای ثبت نشده است</span>
-                    <button
-                      type="button"
-                      className="board-all"
-                      onClick={() =>
-                        openInfo(
-                          "تابلوی ساختمان",
-                          "بخش اطلاعیه‌های عمومی هنوز به اطلاعات سامانه متصل نشده است."
-                        )
-                      }
-                    >
-                      مشاهده
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <BoardSlide
+            onOpen={() =>
+              openInfo(
+                "تابلوی ساختمان",
+                "اطلاعیه‌های عمومی ساختمان در این بخش نمایش داده می‌شوند."
+              )
+            }
+          />
         </div>
 
         <div className="slide-controls">
@@ -200,7 +334,7 @@ export default function DashboardPage() {
           </button>
 
           <div className="slide-dots">
-            {[0, 1, 2].map((index) => (
+            {Array.from({ length: slideCount }, (_, index) => (
               <button
                 key={index}
                 type="button"
@@ -329,9 +463,7 @@ export default function DashboardPage() {
                     key={label}
                     type="button"
                     className="message-hub-action"
-                    onClick={() =>
-                      openInfo(label, description)
-                    }
+                    onClick={() => openInfo(label, description)}
                   >
                     <span className="message-hub-icon">
                       <Icon />
