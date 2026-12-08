@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { signToken, verifyToken, UserPayload } from "./jwt";
 import { getDb } from "@/lib/db";
 import { sessions } from "@/lib/db/schema";
-import { validateUserUnitAccess } from "@/lib/db/queries";
+import { findUserById, validateUserUnitAccess } from "@/lib/db/queries";
 
 const COOKIE_NAME = "nika_session";
 const COOKIE_MAX_AGE = 7 * 24 * 60 * 60;
@@ -52,6 +52,8 @@ export async function getSession(): Promise<UserPayload | null> {
     .get();
 
   if (!row || new Date(row.expiresAt).getTime() <= Date.now()) return null;
+  const user = await findUserById(payload.userId);
+  if (!user || !user.isActive) return null;
 
   if (row.activeUnitId && !(await validateUserUnitAccess(payload.userId, row.activeUnitId))) {
     return { ...payload, activeUnitId: null };
