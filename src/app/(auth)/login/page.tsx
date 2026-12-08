@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
   const router = useRouter();
-  const [identifier, setIdentifier] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -19,7 +19,7 @@ export default function LoginPage() {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ identifier, password }),
+        body: JSON.stringify({ username, password }),
       });
 
       const data = (await res.json()) as {
@@ -62,18 +62,18 @@ export default function LoginPage() {
           <h2>ورود به حساب کاربری</h2>
 
           <form onSubmit={handleSubmit} noValidate>
-            <label className="nika-label" htmlFor="identifier">
+            <label className="nika-label" htmlFor="username">
               نام کاربری
             </label>
             <input
-              id="identifier"
+              id="username"
               className="nika-input"
               type="text"
               autoComplete="username"
               dir="rtl"
               placeholder="نام کاربری"
-              value={identifier}
-              onChange={(e) => setIdentifier(e.target.value)}
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
               required
             />
 
