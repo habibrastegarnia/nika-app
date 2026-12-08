@@ -28,12 +28,14 @@ export async function createUser(data: {
   id: string;
   fullName: string;
   phone: string;
-  username: string;
   password: string;
   createdBy?: string;
 }) {
   const d = getDb();
-  return d.insert(users).values(data).run();
+  return d.insert(users).values({
+    ...data,
+    username: data.phone,
+  }).run();
 }
 
 export async function createUserRole(data: {
