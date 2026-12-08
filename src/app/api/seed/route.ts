@@ -1,6 +1,4 @@
-
 import { NextResponse } from "next/server";
-import { hashPassword } from "@/lib/auth/password";
 import { getDb } from "@/lib/db";
 import { users, userRoles, units } from "@/lib/db/schema";
 import { randomUUID } from "crypto";
@@ -12,16 +10,12 @@ const CORS_HEADERS = {
 };
 
 export async function OPTIONS() {
-  return new Response(null, {
-    status: 204,
-    headers: CORS_HEADERS,
-  });
+  return new Response(null, { status: 204, headers: CORS_HEADERS });
 }
 
 export async function POST() {
   try {
     const d = getDb();
-
     const existing = await d.select().from(users).all();
     if (existing.length > 0) {
       return NextResponse.json(
@@ -40,14 +34,14 @@ export async function POST() {
       }
     }
 
-    const adminId = randomUUID();
-    const passwordHash = await hashPassword("Nika@1405");
-
+    const adminId = "admin1";
+    const initialPassword = "admin";
     await d.insert(users).values({
       id: adminId,
-      fullName: "مدیر ساختمان",
+      fullName: "مدیر سامانه",
       phone: "09123456789",
-      passwordHash,
+      username: "admin1",
+      password: initialPassword,
       isActive: true,
     }).run();
 
@@ -60,11 +54,8 @@ export async function POST() {
 
     return NextResponse.json({
       success: true,
-      message: "کاربران و واحدها ساخته شدند",
-      admin: {
-        phone: "09123456789",
-        password: "Nika@1405",
-      },
+      message: "ساختار اولیه ایجاد شد",
+      admin: { username: "admin1", password: initialPassword },
     }, { headers: CORS_HEADERS });
   } catch (error) {
     console.error("Seed error:", error);
