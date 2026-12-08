@@ -3,7 +3,6 @@ import { sql } from "drizzle-orm";
 
 // ===== ۱. کاربران =====
 export const users = sqliteTable("users", {
-  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
   id: text("id").primaryKey(),
   fullName: text("full_name").notNull(),
   phone: text("phone").notNull().unique(),
