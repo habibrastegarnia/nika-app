@@ -307,9 +307,7 @@ export default function DashboardPage() {
         <h2>پیام کاربران</h2>
         <button type="button" onClick={() => setDialog({ kind: "messages" })}>مشاهده پیام‌ها</button>
       </div>
-      <section id="noticeCard" className="notice" aria-label="پیام‌های عمومی">
-        <div className="page-empty">هنوز پیام عمومی برای نمایش وجود ندارد.</div>
-      </section>
+      <PublicMessageGallery onOpen={(title, body) => openInfo(title, body)} />
 
       {dialog && (
         <div className="modal-backdrop open" onClick={() => setDialog(null)} role="presentation">
