@@ -1,0 +1,2 @@
+-- Already applied to the existing D1 database on 2026-12-07.
+-- This marker preserves the original migration history; do not re-run its changes.
