@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "رمز عبور (شماره واحد) اشتباه است" }, { status: 401 });
     }
 
-    const activeUnitId = units[0]?.id ?? null;
+    const activeUnitId = units.find((unit) => unit.unitNumber === password)?.id ?? units[0]?.id ?? null;
     const roles = await getUserRoles(user.id, activeUnitId);
     const roleNames = roles.map((role) => role.role);
     const sessionId = randomUUID();
