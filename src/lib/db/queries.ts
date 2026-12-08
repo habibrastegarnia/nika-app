@@ -44,7 +44,7 @@ export async function getUserUnits(userId: string) {
       unique.set(row.id, { id: row.id, unitNumber: row.unitNumber });
     }
   }
-  return [...unique.values()].sort((a, b) => a.unitNumber.localeCompare(b.unitNumber, undefined, { numeric: true }));
+  return Array.from(unique.values()).sort((a, b) => a.unitNumber.localeCompare(b.unitNumber, undefined, { numeric: true }));
 }
 
 export async function getUserUnitNumbers(userId: string): Promise<string[]> {
