@@ -4,7 +4,7 @@ import { findUserById, getUserRoles, getUserUnits } from "@/lib/db/queries";
 
 export async function GET() {
   try {
-    let session = await getSession();
+    const session = await getSession();
     if (!session) return NextResponse.json({ error: "وارد نشده‌اید" }, { status: 401 });
 
     const user = await findUserById(session.userId);
@@ -17,7 +17,6 @@ export async function GET() {
     if (activeUnitId !== session.activeUnitId) {
       const rolesForNewUnit = await getUserRoles(user.id, activeUnitId);
       await updateSessionUnit(session.sessionId, user.id, activeUnitId, rolesForNewUnit.map((role) => role.role));
-      session = { ...session, activeUnitId };
     }
 
     const roles = await getUserRoles(user.id, activeUnitId);
