@@ -34,13 +34,15 @@ export async function POST() {
       }
     }
 
-    const adminId = "admin1";
+    // The only account created automatically at first setup is the
+    // unrestricted system administrator. Ordinary users are created by management.
+    const adminId = "admin";
     const initialPassword = "admin";
     await d.insert(users).values({
       id: adminId,
       fullName: "مدیر سامانه",
-      phone: "09123456789",
-      username: "admin1",
+      phone: "00000000000",
+      username: "admin",
       password: initialPassword,
       isActive: true,
     }).run();
@@ -48,14 +50,14 @@ export async function POST() {
     await d.insert(userRoles).values({
       id: randomUUID(),
       userId: adminId,
-      role: "board_chair",
-      startDate: "2025-01-01",
+      role: "system_admin",
+      startDate: new Date().toISOString().slice(0, 10),
     }).run();
 
     return NextResponse.json({
       success: true,
       message: "ساختار اولیه ایجاد شد",
-      admin: { username: "admin1", password: initialPassword },
+      admin: { username: "admin", password: initialPassword },
     }, { headers: CORS_HEADERS });
   } catch (error) {
     console.error("Seed error:", error);
