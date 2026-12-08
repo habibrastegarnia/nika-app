@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Wallet,
   CalendarDays,
@@ -103,9 +103,10 @@ function FinanceSlide({
 export default function DashboardPage() {
   const [activeSlide, setActiveSlide] = useState(0);
   const [dialog, setDialog] = useState<DialogState>(null);
+  const touchStartX = useRef<number | null>(null);
 
   const moveSlide = (direction: number) => {
-    setActiveSlide((current) => (current + direction + 3) % 3);
+    setActiveSlide((current) => (current + direction + 4) % 4);
   };
 
   const openInfo = (title: string, description: string) => {
@@ -118,6 +119,15 @@ export default function DashboardPage() {
         id="carousel"
         className="panel carousel"
         aria-label="خلاصه وضعیت ساختمان"
+        onTouchStart={(event) => {
+          touchStartX.current = event.touches[0]?.clientX ?? null;
+        }}
+        onTouchEnd={(event) => {
+          if (touchStartX.current === null) return;
+          const delta = event.changedTouches[0].clientX - touchStartX.current;
+          if (Math.abs(delta) > 40) moveSlide(delta > 0 ? 1 : -1);
+          touchStartX.current = null;
+        }}
       >
         <div
           className="track"
@@ -134,6 +144,23 @@ export default function DashboardPage() {
             title="صندوق مالکانه"
             description="گزارش صندوق مالکانه هنوز به اطلاعات مالی متصل نشده است."
           />
+
+          <div className="slide calendar-slide">
+            <div className="slide-head">
+              <div>
+                <div className="slide-title">تقویم</div>
+                <div className="total">رویدادها و مناسبت‌های ساختمان</div>
+              </div>
+              <CalendarDays size={23} strokeWidth={1.7} />
+            </div>
+            <div className="slide-body">
+              <div className="calendar-placeholder">
+                <CalendarDays size={38} strokeWidth={1.4} />
+                <strong>تقویم شمسی ساختمان</strong>
+                <span>رویدادها و تعطیلات پس از اتصال بخش تقویم نمایش داده می‌شوند.</span>
+              </div>
+            </div>
+          </div>
 
           <div className="slide board">
             <div className="slide-head">
@@ -200,7 +227,7 @@ export default function DashboardPage() {
           </button>
 
           <div className="slide-dots">
-            {[0, 1, 2].map((index) => (
+            {[0, 1, 2, 3].map((index) => (
               <button
                 key={index}
                 type="button"
