@@ -1279,3 +1279,49 @@ html[data-theme="light"] .weekly-event p{color:#687991}
 }
 
 .calendar-placeholder{width:100%;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border-radius:14px;background:linear-gradient(135deg,#263a56,#202c43);color:#9fc4f2;text-align:center;padding:12px}.calendar-placeholder strong{font-size:13px;color:#e8effb}.calendar-placeholder span{font-size:10px;color:#b9c7dc;line-height:1.8}
+
+
+/* Dashboard visual restoration: finance, month selector and compact Shamsi calendar */
+.slide-tools{display:flex;align-items:center;gap:6px;flex-direction:column;align-items:flex-end}
+.preview-tag{display:inline-flex;align-items:center;border-radius:20px;padding:3px 8px;background:rgba(230,160,92,.13);color:#e9b77f;font-size:9px;white-space:nowrap}
+.month{min-width:100px;padding:6px 9px;font-size:10px}
+.finance-body{gap:7px!important;align-items:center}
+.finance-donut-button{border:0;background:transparent;padding:0;cursor:pointer;max-width:136px}
+.donut-progress{transition:stroke-dasharray .35s ease,stroke .2s ease}
+.donut-number{fill:#f4f6fb;font-size:15px;font-weight:800;font-family:IRANYekanWeb,Tahoma,sans-serif}
+.donut-caption{fill:#aebbd4;font-size:8px;font-family:IRANYekanWeb,Tahoma,sans-serif}
+.finance-legend{gap:7px!important}
+.finance-total-line{display:flex;flex-direction:column;gap:2px;padding:0 0 6px;border-bottom:1px solid var(--line);font-size:9px;color:#aebbd4}
+.finance-total-line strong{font-size:12px;color:#f4f6fb}
+.finance-row{width:100%;border:0;background:transparent;color:inherit;padding:5px 4px;border-radius:9px;text-align:right;cursor:pointer;transition:background .18s}
+.finance-row.chosen{background:rgba(255,255,255,.055)}
+.paid-dot{background:#61dba1}.unpaid-dot{background:#e6a05c}
+.finance-label{display:flex;flex-direction:column;gap:1px;min-width:0}
+.finance-label b{font-size:10px;font-weight:700}
+.finance-label small{font-size:8px;color:#99a9c4}
+.finance-row .legend-value{font-size:9px}
+.finance-footnote{font-size:8px;color:#91a0ba;line-height:1.6;margin-top:1px}
+.owner-chart-wrap{flex:1;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.owner-chart{height:122px;display:flex;align-items:flex-end;justify-content:space-around;gap:8px;position:relative;padding:13px 5px 18px;border-bottom:1px solid rgba(220,230,250,.16)}
+.owner-bar-group{height:100%;display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;z-index:1}
+.owner-bar-value{font-size:8px;color:#dce5f7;white-space:nowrap}
+.owner-bar{width:min(70%,34px);border-radius:7px 7px 2px 2px;min-height:8px;box-shadow:inset 0 1px 0 #ffffff35}
+.collected-bar{height:58%;background:linear-gradient(180deg,#7cc9ae,#328f78)}
+.remaining-bar{height:39%;background:linear-gradient(180deg,#e9b77f,#b97846)}
+.expected-bar{height:94%;background:linear-gradient(180deg,#8da0e8,#596db5)}
+.owner-bar-group small{font-size:8px;color:#b9c4da;white-space:nowrap}
+.owner-ideal-line{position:absolute;left:2px;right:2px;top:17px;border-top:1px dashed #e6a05c;z-index:2;pointer-events:none}
+.owner-ideal-line span{position:absolute;left:0;top:-13px;font-size:7px;color:#e6b17c}
+.owner-chart-note{font-size:8px;color:#96a6c1;text-align:center;margin-top:7px;line-height:1.6}
+.tap-note{font-size:8px;margin-top:5px}
+.calendar-preview{margin-top:11px;padding:9px 10px 7px;border-radius:14px;background:rgba(22,33,51,.42);border:1px solid rgba(220,230,250,.08)}
+.calendar-weekdays,.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.calendar-weekdays{margin-bottom:5px;color:#94a7c7;font-size:9px}
+.calendar-weekdays span{padding:3px 0}
+.calendar-day{height:24px;border:0;border-radius:8px;background:rgba(255,255,255,.045);color:#dbe4f4;font:10px IRANYekanWeb,Tahoma,sans-serif;cursor:pointer}
+.calendar-day.today{outline:1px solid #61dba1;color:#77e0b2}
+.calendar-day.selected{background:#5268a6;color:#fff;box-shadow:0 3px 9px #1114}
+.calendar-selected{display:flex;align-items:center;gap:7px;margin-top:8px;padding-top:7px;border-top:1px solid var(--line);color:#dce5f7;font-size:9px}
+.calendar-selected svg{color:#8fa5ed}
+.calendar-selected small{margin-right:auto;color:#9eacc4;font-size:8px}
+@media(max-width:360px){.finance-donut-button{width:35%;}.finance-label b{font-size:9px}.finance-row .legend-value{font-size:8px}.owner-chart{height:112px}.calendar-day{height:22px}}
