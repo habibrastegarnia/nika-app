@@ -7,11 +7,6 @@ export async function findUserByPhone(phone: string) {
   return d.select().from(users).where(eq(users.phone, phone)).get();
 }
 
-export async function findUserByUsername(username: string) {
-  const d = getDb();
-  return d.select().from(users).where(eq(users.username, username)).get();
-}
-
 export async function findUserById(id: string) {
   const d = getDb();
   return d.select().from(users).where(eq(users.id, id)).get();
@@ -26,7 +21,6 @@ export async function createUser(data: {
   id: string;
   fullName: string;
   phone: string;
-  username: string;
   password: string;
   createdBy?: string;
 }) {
