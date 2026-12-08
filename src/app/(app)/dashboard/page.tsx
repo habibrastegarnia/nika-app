@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Wallet, CalendarDays, MessageSquare, ClipboardList, Users, BookOpen,
   Inbox, Send, PenSquare, ChevronLeft, ChevronRight, Building2, X,
@@ -152,6 +152,83 @@ function CalendarSlide() {
         </div>
       </div>
     </div>
+  );
+}
+
+
+const publicMessages = [
+  { unit: "واحد ۱۰۱ · ساکن", time: "امروز، ۱۰:۲۵", title: "پیشنهاد برای فضای سبز", body: "اگر موافق باشید برای ورودی ساختمان چند گلدان مقاوم به سرما تهیه کنیم تا فضای ورودی زیباتر شود." },
+  { unit: "واحد ۲۰۸ · مالک", time: "دیروز، ۱۸:۴۰", title: "تشکر از مدیریت", body: "از پیگیری و رسیدگی سریع به مشکل روشنایی پارکینگ سپاسگزارم." },
+  { unit: "واحد ۱۱۵ · ساکن", time: "۲ روز قبل", title: "یادآوری نظافت", body: "لطفاً در صورت امکان برنامه نظافت راه‌پله‌ها اطلاع‌رسانی شود." },
+  { unit: "واحد ۳۰۲ · مالک/ساکن", time: "۳ روز قبل", title: "جلسه ساختمان", body: "پیشنهاد می‌کنم زمان جلسه بعدی در تقویم ساختمان ثبت شود." },
+];
+
+function PublicMessageGallery({ onOpen }: { onOpen: (title: string, body: string) => void }) {
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const touchStartX = useRef<number | null>(null);
+  const move = (step: number) => setActive((current) => (current + step + publicMessages.length) % publicMessages.length);
+
+  useEffect(() => {
+    if (paused) return;
+    const timer = window.setInterval(() => move(1), 8000);
+    return () => window.clearInterval(timer);
+  }, [paused]);
+
+  const interact = (step: number) => {
+    setPaused(true);
+    move(step);
+  };
+
+  return (
+    <section id="noticeCard" className="notice" aria-label="پیام‌های عمومی">
+      <div
+        className="public-message-viewport"
+        tabIndex={0}
+        aria-label="گالری پیام‌های عمومی؛ برای جابه‌جایی از کلیدهای جهت‌دار استفاده کنید"
+        onWheel={(event) => { event.preventDefault(); interact(event.deltaY >= 0 ? 1 : -1); }}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown" || event.key === "ArrowLeft") { event.preventDefault(); interact(1); }
+          if (event.key === "ArrowUp" || event.key === "ArrowRight") { event.preventDefault(); interact(-1); }
+        }}
+        onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }}
+        onTouchEnd={(event) => {
+          if (touchStartX.current === null) return;
+          const delta = event.changedTouches[0]?.clientX - touchStartX.current;
+          if (Math.abs(delta) > 35) interact(delta > 0 ? -1 : 1);
+          touchStartX.current = null;
+        }}
+      >
+        <div className="public-message-track">
+          {publicMessages.map((message, index) => {
+            const position = index === active ? "is-active"
+              : index === (active - 1 + publicMessages.length) % publicMessages.length ? "is-previous"
+              : index === (active + 1) % publicMessages.length ? "is-next" : "is-hidden";
+            return (
+              <div key={message.title} className={`public-message-item ${position}`}>
+                <button
+                  type="button"
+                  className="public-message-open"
+                  aria-label={`نمایش پیام: ${message.title}`}
+                  onClick={() => {
+                    if (index !== active) { setPaused(true); setActive(index); }
+                    else onOpen(message.title, message.body);
+                  }}
+                >
+                  <span className="public-message-meta"><span>{message.unit}</span><span>{message.time}</span></span>
+                  <strong>{message.title}</strong>
+                  <span className="public-message-excerpt">{message.body}</span>
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <div className="notice-foot">
+        <span>پیام {money(active + 1)} از {money(publicMessages.length)} · نمونه نمایشی</span>
+        <button type="button" onClick={() => setPaused((value) => !value)}>{paused ? "ادامه پخش" : "توقف پخش"}</button>
+      </div>
+    </section>
   );
 }
 
