@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { getDb } from "./index";
-import { users, userRoles } from "./schema";
+import { users, userRoles, units, unitOwnerships, unitResidencies } from "./schema";
 
 export async function findUserByPhone(phone: string) {
   const d = getDb();
@@ -15,6 +15,27 @@ export async function findUserById(id: string) {
 export async function getUserRoles(userId: string) {
   const d = getDb();
   return d.select().from(userRoles).where(eq(userRoles.userId, userId)).all();
+}
+
+// Active ownership and residency links determine which unit numbers may be used
+// as this user's login password. A multi-unit user may use any linked unit.
+export async function getUserUnitNumbers(userId: string): Promise<string[]> {
+  const d = getDb();
+  const owned = await d
+    .select({ unitNumber: units.unitNumber })
+    .from(unitOwnerships)
+    .innerJoin(units, eq(unitOwnerships.unitId, units.id))
+    .where(and(eq(unitOwnerships.userId, userId), isNull(unitOwnerships.endDate)))
+    .all();
+
+  const resident = await d
+    .select({ unitNumber: units.unitNumber })
+    .from(unitResidencies)
+    .innerJoin(units, eq(unitResidencies.unitId, units.id))
+    .where(and(eq(unitResidencies.userId, userId), isNull(unitResidencies.endDate)))
+    .all();
+
+  return [...new Set([...owned, ...resident].map((row) => row.unitNumber))];
 }
 
 export async function createUser(data: {
