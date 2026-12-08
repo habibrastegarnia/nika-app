@@ -6,14 +6,20 @@ import { randomUUID } from "crypto";
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Allow-Headers": "Content-Type, X-Bootstrap-Key",
 };
 
 export async function OPTIONS() {
   return new Response(null, { status: 204, headers: CORS_HEADERS });
 }
 
-export async function POST() {
+export async function POST(request: Request) {
+  const expectedKey = process.env.BOOTSTRAP_KEY;
+  const suppliedKey = request.headers.get("x-bootstrap-key");
+  if (!expectedKey || !suppliedKey || suppliedKey !== expectedKey) {
+    return NextResponse.json({ error: "دسترسی غیرمجاز" }, { status: 401, headers: CORS_HEADERS });
+  }
+
   try {
     const d = getDb();
     const existing = await d.select().from(users).all();
