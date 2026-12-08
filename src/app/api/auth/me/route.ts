@@ -10,7 +10,7 @@ export async function GET() {
     const user = await findUserById(session.userId);
     if (!user || !user.isActive) return NextResponse.json({ error: "حساب کاربری معتبر نیست" }, { status: 401 });
 
-    const units = user.id === "admin" ? [] : await getUserUnits(user.id);
+    const units = await getUserUnits(user.id);
     const activeStillAllowed = session.activeUnitId && units.some((unit) => unit.id === session.activeUnitId);
     const activeUnitId = activeStillAllowed ? session.activeUnitId : (units[0]?.id ?? null);
 
