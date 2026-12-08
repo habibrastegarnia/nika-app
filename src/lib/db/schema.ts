@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 
 // ===== ۱. کاربران =====
 export const users = sqliteTable("users", {
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
   id: text("id").primaryKey(),
   fullName: text("full_name").notNull(),
   phone: text("phone").notNull().unique(),
@@ -25,6 +26,7 @@ export const units = sqliteTable("units", {
 
 // ===== ۳. مالکیت (چند-به-چند) =====
 export const unitOwnerships = sqliteTable("unit_ownerships", {
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
   id: text("id").primaryKey(),
   userId: text("user_id").notNull().references(() => users.id),
   unitId: text("unit_id").notNull().references(() => units.id),
@@ -35,6 +37,7 @@ export const unitOwnerships = sqliteTable("unit_ownerships", {
 
 // ===== ۴. سکونت =====
 export const unitResidencies = sqliteTable("unit_residencies", {
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
   id: text("id").primaryKey(),
   userId: text("user_id").notNull().references(() => users.id),
   unitId: text("unit_id").notNull().references(() => units.id),
@@ -44,6 +47,7 @@ export const unitResidencies = sqliteTable("unit_residencies", {
 
 // ===== ۵. نقش‌ها =====
 export const userRoles = sqliteTable("user_roles", {
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
   id: text("id").primaryKey(),
   userId: text("user_id").notNull().references(() => users.id),
   role: text("role").notNull(),
@@ -54,6 +58,7 @@ export const userRoles = sqliteTable("user_roles", {
 
 // ===== ۶. نشست‌ها =====
 export const sessions = sqliteTable("sessions", {
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
   id: text("id").primaryKey(),
   userId: text("user_id").notNull().references(() => users.id),
   expiresAt: text("expires_at").notNull(),
@@ -63,6 +68,7 @@ export const sessions = sqliteTable("sessions", {
 
 // ===== ۷. تنظیمات شارژ =====
 export const chargeSettings = sqliteTable("charge_settings", {
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
   id: text("id").primaryKey(),
   monthlyCharge: integer("monthly_charge").notNull(),
   ownerChargeYearly: integer("owner_charge_yearly").notNull(),
@@ -86,6 +92,7 @@ export const ownerChargeInstallments = sqliteTable("owner_charge_installments", 
 
 // ===== ۹. واریزی‌های شارژ ماهیانه =====
 export const payments = sqliteTable("payments", {
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
   id: text("id").primaryKey(),
   userId: text("user_id").notNull().references(() => users.id),
   unitId: text("unit_id").notNull().references(() => units.id),
@@ -103,6 +110,7 @@ export const payments = sqliteTable("payments", {
 
 // ===== ۱۰. واریزی‌های شارژ مالکانه =====
 export const ownerPayments = sqliteTable("owner_payments", {
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
   id: text("id").primaryKey(),
   userId: text("user_id").notNull().references(() => users.id),
   unitId: text("unit_id").notNull().references(() => units.id),
@@ -119,6 +127,7 @@ export const ownerPayments = sqliteTable("owner_payments", {
 
 // ===== ۱۱. هزینه‌ها =====
 export const expenses = sqliteTable("expenses", {
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
   id: text("id").primaryKey(),
   createdBy: text("created_by").notNull().references(() => users.id),
   fund: text("fund").notNull(),
@@ -138,6 +147,7 @@ export const expenses = sqliteTable("expenses", {
 
 // ===== ۱۲. تابلوی عمومی =====
 export const posts = sqliteTable("posts", {
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
   id: text("id").primaryKey(),
   authorId: text("author_id").notNull().references(() => users.id),
   content: text("content").notNull(),
@@ -149,6 +159,7 @@ export const posts = sqliteTable("posts", {
 
 // ===== ۱۳. کامنت‌ها =====
 export const comments = sqliteTable("comments", {
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
   id: text("id").primaryKey(),
   postId: text("post_id").notNull().references(() => posts.id),
   authorId: text("author_id").notNull().references(() => users.id),
@@ -158,6 +169,7 @@ export const comments = sqliteTable("comments", {
 
 // ===== ۱۴. پیام‌های مستقیم =====
 export const messages = sqliteTable("messages", {
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
   id: text("id").primaryKey(),
   senderId: text("sender_id").notNull().references(() => users.id),
   recipientId: text("recipient_id").notNull().references(() => users.id),
@@ -169,6 +181,7 @@ export const messages = sqliteTable("messages", {
 
 // ===== ۱۵. اعلان‌ها =====
 export const notifications = sqliteTable("notifications", {
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
   id: text("id").primaryKey(),
   userId: text("user_id").notNull().references(() => users.id),
   type: text("type").notNull(),
@@ -176,5 +189,19 @@ export const notifications = sqliteTable("notifications", {
   body: text("body"),
   link: text("link"),
   isRead: integer("is_read", { mode: "boolean" }).notNull().default(false),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});
+
+
+// ===== ۱۶. رویدادهای حسابرسی (فقط‌افزودنی) =====
+export const auditEvents = sqliteTable("audit_events", {
+  id: text("id").primaryKey(),
+  actorId: text("actor_id"),
+  actorIsTest: integer("actor_is_test", { mode: "boolean" }).notNull().default(false),
+  action: text("action").notNull(),
+  entityType: text("entity_type").notNull(),
+  entityId: text("entity_id"),
+  metadata: text("metadata"),
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
 });
