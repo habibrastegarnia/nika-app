@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { findUserByPhone, findUserById, getUserRoles, getUserUnitNumbers } from "@/lib/db/queries";
+import { findUserByPhone, findUserById, getUserRoles, getUserUnits } from "@/lib/db/queries";
 import { createSession } from "@/lib/auth/session";
 import { randomUUID } from "crypto";
 
@@ -10,52 +10,28 @@ export async function POST(request: NextRequest) {
     const password = body.password;
 
     if (!phone || !password) {
-      return NextResponse.json(
-        { error: "شماره موبایل و شماره واحد الزامی است" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "شماره موبایل و شماره واحد الزامی است" }, { status: 400 });
     }
 
-    // The bootstrap system administrator keeps its separately agreed admin/admin login.
     const isBootstrapAdmin = phone === "admin";
-    const user = isBootstrapAdmin
-      ? await findUserById("admin")
-      : await findUserByPhone(phone);
+    const user = isBootstrapAdmin ? await findUserById("admin") : await findUserByPhone(phone);
+    if (!user) return NextResponse.json({ error: "کاربری با این شماره موبایل یافت نشد" }, { status: 404 });
+    if (!user.isActive) return NextResponse.json({ error: "حساب کاربری غیرفعال است" }, { status: 403 });
 
-    if (!user) {
-      return NextResponse.json(
-        { error: "کاربری با این شماره موبایل یافت نشد" },
-        { status: 404 }
-      );
-    }
-
-    if (!user.isActive) {
-      return NextResponse.json(
-        { error: "حساب کاربری غیرفعال است" },
-        { status: 403 }
-      );
-    }
-
-    const unitNumbers = isBootstrapAdmin ? [] : await getUserUnitNumbers(user.id);
-    // For unit-linked accounts, accept the number of ANY currently linked
-    // ownership/residency unit. Unitless system/staff accounts keep their
-    // explicitly stored password.
-    const passwordIsValid = unitNumbers.length > 0
-      ? unitNumbers.includes(password)
+    const units = isBootstrapAdmin ? [] : await getUserUnits(user.id);
+    const passwordIsValid = units.length > 0
+      ? units.some((unit) => unit.unitNumber === password)
       : password === user.password;
 
     if (!passwordIsValid) {
-      return NextResponse.json(
-        { error: "رمز عبور (شماره واحد) اشتباه است" },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "رمز عبور (شماره واحد) اشتباه است" }, { status: 401 });
     }
 
-    const roles = await getUserRoles(user.id);
-    const roleNames = roles.map((r) => r.role);
-
+    const activeUnitId = units[0]?.id ?? null;
+    const roles = await getUserRoles(user.id, activeUnitId);
+    const roleNames = roles.map((role) => role.role);
     const sessionId = randomUUID();
-    await createSession(user.id, sessionId, roleNames);
+    await createSession(user.id, sessionId, roleNames, activeUnitId);
 
     return NextResponse.json({
       success: true,
@@ -64,14 +40,12 @@ export async function POST(request: NextRequest) {
         fullName: user.fullName,
         phone: user.phone,
         roles: roleNames,
-        units: unitNumbers,
+        units,
+        activeUnitId,
       },
     });
   } catch (error) {
     console.error("Login error:", error);
-    return NextResponse.json(
-      { error: "خطای داخلی سرور" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "خطای داخلی سرور" }, { status: 500 });
   }
 }
