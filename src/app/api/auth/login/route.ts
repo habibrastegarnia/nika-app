@@ -1,24 +1,25 @@
 import { NextRequest, NextResponse } from "next/server";
-import { findUserByPhone, getUserRoles } from "@/lib/db/queries";
+import { findUserByIdentifier, getUserRoles } from "@/lib/db/queries";
 import { createSession } from "@/lib/auth/session";
 import { randomUUID } from "crypto";
 
 export async function POST(request: NextRequest) {
   try {
     const body = (await request.json()) as { identifier?: string; password?: string };
-    const { identifier, password } = body;
+    const identifier = body.identifier?.trim();
+    const password = body.password;
 
     if (!identifier || !password) {
       return NextResponse.json(
-        { error: "شماره موبایل و رمز عبور الزامی است" },
+        { error: "نام کاربری و رمز عبور الزامی است" },
         { status: 400 }
       );
     }
 
-    const user = await findUserByPhone(identifier);
+    const user = await findUserByIdentifier(identifier);
     if (!user) {
       return NextResponse.json(
-        { error: "کاربری با این شماره یافت نشد" },
+        { error: "نام کاربری یا رمز عبور اشتباه است" },
         { status: 401 }
       );
     }
@@ -30,10 +31,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const valid = password === user.passwordHash;
-    if (!valid) {
+    // Temporary fallback keeps existing accounts working until their password is migrated.
+    const storedPassword = user.password ?? user.passwordHash;
+    if (password !== storedPassword) {
       return NextResponse.json(
-        { error: "رمز عبور اشتباه است" },
+        { error: "نام کاربری یا رمز عبور اشتباه است" },
         { status: 401 }
       );
     }
