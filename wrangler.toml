@@ -1,3 +1,4 @@
+
 name = "nika-homepage"
 main = ".open-next/worker.js"
 compatibility_date = "2024-09-23"
@@ -11,7 +12,7 @@ binding = "ASSETS"
 binding = "DB"
 database_name = "nika-db"
 database_id = "d2dbb914-09c1-486d-8bf2-6796b853792c"
-migrations_dir = "drizzle/migrations"
+migrations_dir = "drizzle/migrations/production"
 
 [vars]
 ENVIRONMENT = "production"
@@ -27,7 +28,8 @@ vars = { ENVIRONMENT = "development" }
 binding = "DB"
 database_name = "nika-db"
 database_id = "local"
-migrations_dir = "drizzle/migrations"
+migrations_dir = "drizzle/migrations/production"
+
 [observability]
 enabled = true
 
