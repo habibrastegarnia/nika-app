@@ -1,9 +1,8 @@
 
 -- NIKA: clean initial database schema
--- Source of truth: the schema.ts definition supplied in the conversation.
+-- Source of truth: src/lib/db/schema.ts
 -- Intended for an EMPTY D1/SQLite database only.
--- Do NOT run against the existing production database: this is a bootstrap schema,
--- not an in-place upgrade or a replacement for a reviewed data-preserving migration.
+-- Do NOT run against the existing production database.
 
 PRAGMA foreign_keys = ON;
 
@@ -179,7 +178,7 @@ CREATE TABLE messages (
   sender_id TEXT NOT NULL REFERENCES users(id),
   recipient_id TEXT NOT NULL REFERENCES users(id),
   content TEXT NOT NULL,
-  parent_message_id TEXT REFERENCES messages(id),
+  parent_message_id TEXT,
   is_read INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -210,7 +209,7 @@ CREATE TABLE audit_events (
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- Supporting indexes for common lookups and foreign-key joins.
+-- Supporting indexes
 CREATE INDEX idx_unit_ownerships_user_id ON unit_ownerships(user_id);
 CREATE INDEX idx_unit_ownerships_unit_id ON unit_ownerships(unit_id);
 CREATE INDEX idx_unit_residencies_user_id ON unit_residencies(user_id);
@@ -231,7 +230,6 @@ CREATE INDEX idx_posts_author_id ON posts(author_id);
 CREATE INDEX idx_comments_post_id ON comments(post_id);
 CREATE INDEX idx_messages_sender_id ON messages(sender_id);
 CREATE INDEX idx_messages_recipient_id ON messages(recipient_id);
-CREATE INDEX idx_messages_parent_message_id ON messages(parent_message_id);
 CREATE INDEX idx_notifications_user_id ON notifications(user_id);
 CREATE INDEX idx_audit_events_created_at ON audit_events(created_at);
 CREATE INDEX idx_audit_events_actor_id ON audit_events(actor_id);
