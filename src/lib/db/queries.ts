@@ -1,10 +1,17 @@
-import { eq } from "drizzle-orm";
+import { eq, or } from "drizzle-orm";
 import { getDb } from "./index";
 import { users, userRoles } from "./schema";
 
 export async function findUserByPhone(phone: string) {
   const d = getDb();
   return d.select().from(users).where(eq(users.phone, phone)).get();
+}
+
+export async function findUserByIdentifier(identifier: string) {
+  const d = getDb();
+  return d.select().from(users).where(
+    or(eq(users.username, identifier), eq(users.phone, identifier))
+  ).get();
 }
 
 export async function findUserById(id: string) {
