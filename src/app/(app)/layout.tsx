@@ -108,7 +108,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <h1>{user.fullName}</h1>
             <p>
               {user.roles.includes("owner") ? "مالک" : ""}
-              {user.roles.includes("owner") && user.roles.includes("resident") ? " / " : ""}
+              {user.roles.includes("owner") && user.roles.includes("resident") ? "/" : ""}
               {user.roles.includes("resident") ? "ساکن" : ""}
             </p>
           </div>
