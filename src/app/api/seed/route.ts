@@ -34,15 +34,13 @@ export async function POST() {
       }
     }
 
-    // The only account created automatically at first setup is the
-    // unrestricted system administrator. Ordinary users are created by management.
+    // The bootstrap system administrator is the only automatically created account.
     const adminId = "admin";
     const initialPassword = "admin";
     await d.insert(users).values({
       id: adminId,
       fullName: "مدیر سامانه",
       phone: "00000000000",
-      username: "admin",
       password: initialPassword,
       isActive: true,
     }).run();
