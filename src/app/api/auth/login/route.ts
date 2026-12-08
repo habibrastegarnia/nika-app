@@ -1,22 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
-import { findUserByIdentifier, getUserRoles } from "@/lib/db/queries";
+import { findUserByUsername, getUserRoles } from "@/lib/db/queries";
 import { createSession } from "@/lib/auth/session";
 import { randomUUID } from "crypto";
 
 export async function POST(request: NextRequest) {
   try {
-    const body = (await request.json()) as { identifier?: string; password?: string };
-    const identifier = body.identifier?.trim();
+    const body = (await request.json()) as { username?: string; password?: string };
+    const username = body.username?.trim();
     const password = body.password;
 
-    if (!identifier || !password) {
+    if (!username || !password) {
       return NextResponse.json(
         { error: "نام کاربری و رمز عبور الزامی است" },
         { status: 400 }
       );
     }
 
-    const user = await findUserByIdentifier(identifier);
+    const user = await findUserByUsername(username);
     if (!user) {
       return NextResponse.json(
         { error: "نام کاربری یا رمز عبور اشتباه است" },
@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("Login error:", error);
     return NextResponse.json(
-      { error: "خطای داخلی سرور: " + String(error) },
+      { error: "خطای داخلی سرور" },
       { status: 500 }
     );
   }
