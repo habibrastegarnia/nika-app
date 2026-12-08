@@ -31,9 +31,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Temporary fallback keeps existing accounts working until their password is migrated.
-    const storedPassword = user.password ?? user.passwordHash;
-    if (password !== storedPassword) {
+    if (password !== user.password) {
       return NextResponse.json(
         { error: "نام کاربری یا رمز عبور اشتباه است" },
         { status: 401 }
