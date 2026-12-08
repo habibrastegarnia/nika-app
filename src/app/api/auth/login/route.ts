@@ -18,10 +18,13 @@ export async function POST(request: NextRequest) {
     if (!user) return NextResponse.json({ error: "کاربری با این شماره موبایل یافت نشد" }, { status: 404 });
     if (!user.isActive) return NextResponse.json({ error: "حساب کاربری غیرفعال است" }, { status: 403 });
 
-    const units = isBootstrapAdmin ? [] : await getUserUnits(user.id);
-    const passwordIsValid = units.length > 0
-      ? units.some((unit) => unit.unitNumber === password)
-      : password === user.password;
+    const units = await getUserUnits(user.id);
+    // The bootstrap admin keeps its admin/admin credential until changed; if it is later linked to units, those units are also available for context switching.
+    const passwordIsValid = isBootstrapAdmin && password === user.password
+      ? true
+      : units.length > 0
+        ? units.some((unit) => unit.unitNumber === password)
+        : password === user.password;
 
     if (!passwordIsValid) {
       return NextResponse.json({ error: "رمز عبور (شماره واحد) اشتباه است" }, { status: 401 });
