@@ -6,10 +6,15 @@ export const users = sqliteTable("users", {
   id: text("id").primaryKey(),
   fullName: text("full_name").notNull(),
   phone: text("phone").notNull().unique(),
+  username: text("username"),
+  password: text("password"),
+  // Transitional compatibility: remove after all accounts have migrated.
   passwordHash: text("password_hash").notNull(),
   isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
   createdBy: text("created_by"),
+  isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
+  gender: text("gender").notNull().default("unspecified"),
 });
 
 // ===== ۲. واحدها =====
