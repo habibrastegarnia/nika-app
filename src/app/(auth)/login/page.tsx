@@ -36,7 +36,7 @@ export default function LoginPage() {
 
       router.push("/dashboard");
       router.refresh();
-    } catch (err) {
+    } catch {
       setError("خطای شبکه. لطفاً دوباره تلاش کنید.");
       setLoading(false);
     }
@@ -63,16 +63,15 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} noValidate>
             <label className="nika-label" htmlFor="identifier">
-              شماره موبایل
+              نام کاربری
             </label>
             <input
               id="identifier"
               className="nika-input"
               type="text"
-              inputMode="tel"
               autoComplete="username"
               dir="rtl"
-              placeholder="۰۹۱۲۳۴۵۶۷۸۹"
+              placeholder="نام کاربری"
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
               required
@@ -113,7 +112,7 @@ export default function LoginPage() {
         </div>
 
         <div className="nika-footnote" style={{ textAlign: "center" }}>
-          ورود امن · اطلاعات حساب توسط مدیریت ساختمان تعریف می‌شود
+          ورود · اطلاعات حساب توسط مدیریت ساختمان تعریف می‌شود
         </div>
       </div>
     </section>
