@@ -171,7 +171,7 @@ function PublicMessageGallery({ onOpen }: { onOpen: (title: string, body: string
 
   useEffect(() => {
     if (paused) return;
-    const timer = window.setInterval(() => move(1), 8000);
+    const timer = window.setInterval(() => setActive((current) => (current + 1) % publicMessages.length), 8000);
     return () => window.clearInterval(timer);
   }, [paused]);
 
@@ -194,7 +194,9 @@ function PublicMessageGallery({ onOpen }: { onOpen: (title: string, body: string
         onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }}
         onTouchEnd={(event) => {
           if (touchStartX.current === null) return;
-          const delta = event.changedTouches[0]?.clientX - touchStartX.current;
+          const endX = event.changedTouches[0]?.clientX;
+          if (endX === undefined) return;
+          const delta = endX - touchStartX.current;
           if (Math.abs(delta) > 35) interact(delta > 0 ? -1 : 1);
           touchStartX.current = null;
         }}
@@ -211,7 +213,8 @@ function PublicMessageGallery({ onOpen }: { onOpen: (title: string, body: string
                   className="public-message-open"
                   aria-label={`نمایش پیام: ${message.title}`}
                   onClick={() => {
-                    if (index !== active) { setPaused(true); setActive(index); }
+                    setPaused(true);
+                    if (index !== active) setActive(index);
                     else onOpen(message.title, message.body);
                   }}
                 >
