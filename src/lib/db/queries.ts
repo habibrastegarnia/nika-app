@@ -28,7 +28,8 @@ export async function createUser(data: {
   id: string;
   fullName: string;
   phone: string;
-  passwordHash: string;
+  username: string;
+  password: string;
   createdBy?: string;
 }) {
   const d = getDb();
