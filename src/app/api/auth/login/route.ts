@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { findUserByPhone, findUserById, getUserRoles } from "@/lib/db/queries";
+import { findUserByPhone, findUserById, getUserRoles, getUserUnitNumbers } from "@/lib/db/queries";
 import { createSession } from "@/lib/auth/session";
 import { randomUUID } from "crypto";
 
@@ -17,7 +17,8 @@ export async function POST(request: NextRequest) {
     }
 
     // The bootstrap system administrator keeps its separately agreed admin/admin login.
-    const user = phone === "admin"
+    const isBootstrapAdmin = phone === "admin";
+    const user = isBootstrapAdmin
       ? await findUserById("admin")
       : await findUserByPhone(phone);
 
@@ -35,7 +36,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (password !== user.password) {
+    const unitNumbers = isBootstrapAdmin ? [] : await getUserUnitNumbers(user.id);
+    // For unit-linked accounts, accept the number of ANY currently linked
+    // ownership/residency unit. Unitless system/staff accounts keep their
+    // explicitly stored password.
+    const passwordIsValid = unitNumbers.length > 0
+      ? unitNumbers.includes(password)
+      : password === user.password;
+
+    if (!passwordIsValid) {
       return NextResponse.json(
         { error: "رمز عبور (شماره واحد) اشتباه است" },
         { status: 401 }
@@ -55,6 +64,7 @@ export async function POST(request: NextRequest) {
         fullName: user.fullName,
         phone: user.phone,
         roles: roleNames,
+        units: unitNumbers,
       },
     });
   } catch (error) {
