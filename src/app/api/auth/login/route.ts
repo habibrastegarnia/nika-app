@@ -1,26 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
-import { findUserByUsername, getUserRoles } from "@/lib/db/queries";
+import { findUserByPhone, findUserById, getUserRoles } from "@/lib/db/queries";
 import { createSession } from "@/lib/auth/session";
 import { randomUUID } from "crypto";
 
 export async function POST(request: NextRequest) {
   try {
-    const body = (await request.json()) as { username?: string; password?: string };
-    const username = body.username?.trim();
+    const body = (await request.json()) as { phone?: string; password?: string };
+    const phone = body.phone?.trim();
     const password = body.password;
 
-    if (!username || !password) {
+    if (!phone || !password) {
       return NextResponse.json(
-        { error: "نام کاربری و رمز عبور الزامی است" },
+        { error: "شماره موبایل و شماره واحد الزامی است" },
         { status: 400 }
       );
     }
 
-    const user = await findUserByUsername(username);
+    // The bootstrap system administrator keeps its separately agreed admin/admin login.
+    const user = phone === "admin"
+      ? await findUserById("admin")
+      : await findUserByPhone(phone);
+
     if (!user) {
       return NextResponse.json(
-        { error: "نام کاربری یا رمز عبور اشتباه است" },
-        { status: 401 }
+        { error: "کاربری با این شماره موبایل یافت نشد" },
+        { status: 404 }
       );
     }
 
@@ -33,7 +37,7 @@ export async function POST(request: NextRequest) {
 
     if (password !== user.password) {
       return NextResponse.json(
-        { error: "نام کاربری یا رمز عبور اشتباه است" },
+        { error: "رمز عبور (شماره واحد) اشتباه است" },
         { status: 401 }
       );
     }
