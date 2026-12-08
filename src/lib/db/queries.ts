@@ -1,4 +1,4 @@
-import { eq, or } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { getDb } from "./index";
 import { users, userRoles } from "./schema";
 
@@ -7,11 +7,9 @@ export async function findUserByPhone(phone: string) {
   return d.select().from(users).where(eq(users.phone, phone)).get();
 }
 
-export async function findUserByIdentifier(identifier: string) {
+export async function findUserByUsername(username: string) {
   const d = getDb();
-  return d.select().from(users).where(
-    or(eq(users.username, identifier), eq(users.phone, identifier))
-  ).get();
+  return d.select().from(users).where(eq(users.username, username)).get();
 }
 
 export async function findUserById(id: string) {
@@ -28,14 +26,12 @@ export async function createUser(data: {
   id: string;
   fullName: string;
   phone: string;
+  username: string;
   password: string;
   createdBy?: string;
 }) {
   const d = getDb();
-  return d.insert(users).values({
-    ...data,
-    username: data.phone,
-  }).run();
+  return d.insert(users).values(data).run();
 }
 
 export async function createUserRole(data: {
