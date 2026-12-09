@@ -1,212 +1,39 @@
 "use client";
-
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
-import { Search, Plus, Pencil, UserRound, ShieldCheck, UserCheck, UserX, X, RefreshCw } from "lucide-react";
-
-type UnitOption = { id: string; unitNumber: string };
-type Relation = { unitId: string; unitNumber: string; labels: string[]; shareRatio?: number };
-type UserItem = {
-  id: string; fullName: string; phone: string; gender: string; isActive: boolean;
-  isTest: boolean; relations: Relation[]; roles: string[];
-};
-type UserForm = {
-  fullName: string; phone: string; gender: string; unitId: string; relation: string;
-  roles: string[]; password: string; sharePercent: string;
-};
-
-const emptyForm: UserForm = {
-  fullName: "", phone: "", gender: "", unitId: "", relation: "", roles: [],
-  password: "", sharePercent: "100",
-};
-const roleLabels: Record<string, string> = {
-  system_admin: "مدیر سامانه", chairman: "رئیس هیئت‌مدیره", board_chairman: "رئیس هیئت‌مدیره",
-  board_member: "عضو هیئت‌مدیره", financial_manager: "مدیر مالی",
-  executive_manager: "مدیر اجرایی", caretaker: "سرایدار", owner: "مالک", resident: "ساکن",
-  "مدیر سامانه": "مدیر سامانه", "رئیس هیئت‌مدیره": "رئیس هیئت‌مدیره",
-  "عضو هیئت‌مدیره": "عضو هیئت‌مدیره", "مدیر مالی": "مدیر مالی", "مدیر اجرایی": "مدیر اجرایی",
-};
-const managerialRoles = ["chairman", "board_member", "financial_manager", "executive_manager"];
-
-export default function UsersPage() {
-  const [users, setUsers] = useState<UserItem[]>([]);
-  const [units, setUnits] = useState<UnitOption[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<"all" | "active" | "inactive">("all");
-  const [modal, setModal] = useState<"create" | "edit" | null>(null);
-  const [selected, setSelected] = useState<UserItem | null>(null);
-  const [form, setForm] = useState<UserForm>(emptyForm);
-  const [saving, setSaving] = useState(false);
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const response = await fetch("/api/users", { cache: "no-store" });
-      const data = await response.json() as { users?: UserItem[]; units?: UnitOption[]; error?: string };
-      if (!response.ok) throw new Error(data.error || "دریافت اطلاعات ناموفق بود");
-      setUsers(data.users ?? []);
-      setUnits(data.units ?? []);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "خطا در دریافت اطلاعات");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => { void load(); }, [load]);
-
-  const filtered = useMemo(() => users.filter((user) => {
-    const search = query.trim().toLocaleLowerCase();
-    const text = [user.fullName, user.phone, ...user.relations.map((r) => r.unitNumber), ...user.roles.map((r) => roleLabels[r] ?? r)].join(" ").toLocaleLowerCase();
-    return (!search || text.includes(search)) &&
-      (filter === "all" || (filter === "active" ? user.isActive : !user.isActive));
-  }), [users, query, filter]);
-
-  const openCreate = () => {
-    setSelected(null);
-    setForm(emptyForm);
-    setModal("create");
-  };
-
-  const openEdit = (user: UserItem) => {
-    setSelected(user);
-    setForm({ ...emptyForm, fullName: user.fullName, phone: user.phone, gender: user.gender });
-    setModal("edit");
-  };
-
-  const toggleRole = (role: string) => {
-    setForm((current) => ({
-      ...current,
-      roles: current.roles.includes(role) ? current.roles.filter((item) => item !== role) : [...current.roles, role],
-    }));
-  };
-
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setSaving(true);
-    setError("");
-    try {
-      const creating = modal === "create";
-      const response = await fetch(creating ? "/api/users" : `/api/users/${selected?.id}`, {
-        method: creating ? "POST" : "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(creating ? {
-          fullName: form.fullName, phone: form.phone, gender: form.gender,
-          unitId: form.unitId || null, relation: form.relation, roles: form.roles,
-          password: form.password, sharePercent: Number(form.sharePercent),
-        } : { fullName: form.fullName, phone: form.phone, gender: form.gender }),
-      });
-      const data = await response.json() as { error?: string };
-      if (!response.ok) throw new Error(data.error || "ذخیره اطلاعات ناموفق بود");
-      setModal(null);
-      await load();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "ذخیره اطلاعات ناموفق بود");
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const toggleActive = async (user: UserItem) => {
-    const response = await fetch(`/api/users/${user.id}`, {
-      method: "PATCH", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ isActive: !user.isActive }),
-    });
-    const data = await response.json() as { error?: string };
-    if (!response.ok) {
-      setError(data.error || "تغییر وضعیت کاربر ناموفق بود");
-      return;
-    }
-    await load();
-  };
-
-  const activeCount = users.filter((user) => user.isActive).length;
-  const inactiveCount = users.length - activeCount;
-
-  return (
-    <section className="users-page" dir="rtl">
-      <header className="users-top">
-        <div className="users-heading">
-          <div className="users-heading-icon"><UserRound size={22} /></div>
-          <div><h1>مدیریت کاربران</h1><p>اطلاعات کاربران، ارتباط با واحدها و نقش‌های مدیریتی</p></div>
-        </div>
-        <button className="users-primary" type="button" onClick={openCreate}><Plus size={18} /> ثبت کاربر</button>
-      </header>
-
-      <div className="users-stats">
-        <button type="button" className={filter === "all" ? "users-stat selected" : "users-stat"} onClick={() => setFilter("all")}><small>همه کاربران</small><strong>{users.length.toLocaleString("fa-IR")}</strong></button>
-        <button type="button" className={filter === "active" ? "users-stat selected" : "users-stat"} onClick={() => setFilter("active")}><small>کاربران فعال</small><strong>{activeCount.toLocaleString("fa-IR")}</strong></button>
-        <button type="button" className={filter === "inactive" ? "users-stat selected" : "users-stat"} onClick={() => setFilter("inactive")}><small>کاربران غیرفعال</small><strong>{inactiveCount.toLocaleString("fa-IR")}</strong></button>
-      </div>
-
-      <div className="users-toolbar">
-        <div className="users-search"><Search size={18} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="جست‌وجوی نام، موبایل یا شماره واحد..." /></div>
-        <button type="button" className="users-refresh" onClick={() => void load()} title="بروزرسانی"><RefreshCw size={17} /></button>
-      </div>
-
-      {error && !modal && <div className="users-error">{error}</div>}
-      {loading ? <div className="users-empty">در حال دریافت فهرست کاربران...</div> :
-        filtered.length === 0 ? <div className="users-empty">کاربری با این مشخصات پیدا نشد.</div> :
-        <div className="users-list">
-          {filtered.map((user) => {
-            const firstRelation = user.relations[0];
-            const relationLabel = user.relations.length
-              ? user.relations.map((r) => r.labels.join("/")).join("، ")
-              : (user.roles.includes("caretaker") ? "سرایدار" : "بدون واحد");
-            const managerRole = user.roles.find((role) => managerialRoles.includes(role) || role === "system_admin" || roleLabels[role] === role);
-            const roleLabel = managerRole ? (roleLabels[managerRole] ?? managerRole) : user.roles.includes("caretaker") ? "سرایدار" : "بدون نقش مدیریتی";
-            return (
-              <article className="user-card" key={user.id}>
-                <div className="user-unit"><strong>{firstRelation?.unitNumber ?? "—"}</strong><small>{relationLabel}</small></div>
-                <div className="user-avatar"><UserRound size={32} /></div>
-                <div className="user-identity"><strong>{user.fullName}</strong><small dir="ltr">{user.phone}</small>{user.isTest && <em>حساب آزمایشی</em>}</div>
-                <div className="user-badges"><span className="user-role">{roleLabel}</span><span className={user.isActive ? "user-status" : "user-status inactive"}>{user.isActive ? "فعال" : "غیرفعال"}</span></div>
-                <div className="user-actions">
-                  <button type="button" title="ویرایش اطلاعات" aria-label="ویرایش اطلاعات" onClick={() => openEdit(user)}><Pencil size={17} /></button>
-                  <button type="button" title={user.isActive ? "غیرفعال‌سازی" : "فعال‌سازی"} aria-label={user.isActive ? "غیرفعال‌سازی" : "فعال‌سازی"} className={user.isActive ? "" : "activate"} onClick={() => void toggleActive(user)}>{user.isActive ? <UserX size={17} /> : <UserCheck size={17} />}</button>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      }
-
-      {modal && (
-        <div className="users-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) setModal(null); }}>
-          <section className="users-modal" role="dialog" aria-modal="true">
-            <div className="users-modal-head"><h2>{modal === "create" ? "ثبت کاربر جدید" : `ویرایش اطلاعات · ${selected?.fullName ?? ""}`}</h2><button type="button" onClick={() => setModal(null)} aria-label="بستن"><X size={19} /></button></div>
-            <form onSubmit={submit}>
-              <div className="users-form-grid">
-                <label>نام و نام خانوادگی *<input required minLength={3} value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} /></label>
-                <label>شماره موبایل *<input required inputMode="tel" pattern="09[0-9۰-۹]{9}" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></label>
-                <label>جنسیت<select value={form.gender} onChange={(e) => setForm({ ...form, gender: e.target.value })}><option value="">تعیین نشده</option><option value="male">آقا</option><option value="female">خانم</option></select></label>
-                {modal === "create" && <>
-                  <label>واحد<select disabled={form.roles.includes("caretaker")} value={form.unitId} onChange={(e) => setForm({ ...form, unitId: e.target.value, relation: e.target.value ? form.relation : "" })}><option value="">بدون واحد</option>{units.map((unit) => <option key={unit.id} value={unit.id}>واحد {unit.unitNumber}</option>)}</select></label>
-                  <label>نوع ارتباط با واحد<select disabled={!form.unitId} value={form.relation} onChange={(e) => setForm({ ...form, relation: e.target.value })}><option value="">انتخاب کنید</option><option value="مالک">مالک</option><option value="ساکن">ساکن</option><option value="مالک/ساکن">مالک/ساکن</option></select></label>
-                  {form.relation.includes("مالک") && <label>سهم مالکیت (درصد)<input type="number" min="1" max="100" value={form.sharePercent} onChange={(e) => setForm({ ...form, sharePercent: e.target.value })} /></label>}
-                  {!form.unitId && <label>رمز ورود سرایدار *<input required={form.roles.includes("caretaker")} type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="حداقل ۳ نویسه" /></label>}
-                </>}
-              </div>
-              {modal === "create" && <>
-                <fieldset className="users-role-group"><legend>نقش‌های مدیریتی</legend>
-                  <div className="users-role-options">
-                    <label><input type="checkbox" checked={form.roles.includes("chairman")} onChange={() => toggleRole("chairman")} /> رئیس هیئت‌مدیره</label>
-                    <label><input type="checkbox" checked={form.roles.includes("board_member")} onChange={() => toggleRole("board_member")} /> عضو هیئت‌مدیره</label>
-                    <label><input type="checkbox" checked={form.roles.includes("financial_manager")} onChange={() => toggleRole("financial_manager")} /> مدیر مالی</label>
-                    <label><input type="checkbox" checked={form.roles.includes("executive_manager")} onChange={() => toggleRole("executive_manager")} /> مدیر اجرایی</label>
-                    <label><input type="checkbox" checked={form.roles.includes("caretaker")} onChange={() => setForm((current) => ({ ...current, roles: current.roles.includes("caretaker") ? current.roles.filter((r) => r !== "caretaker") : ["caretaker"], unitId: current.roles.includes("caretaker") ? current.unitId : "", relation: "" }))} /> سرایدار (بدون واحد)</label>
-                  </div>
-                </fieldset>
-                <p className="users-hint">ورود کاربران دارای واحد با شماره موبایل و شماره واحد انجام می‌شود؛ برای سرایدارِ بدون واحد، رمز جداگانه تعیین می‌شود.</p>
-              </>}
-              {error && <div className="users-error">{error}</div>}
-              <div className="users-modal-actions"><button className="users-primary" disabled={saving} type="submit">{saving ? "در حال ذخیره..." : modal === "create" ? "ثبت کاربر" : "ذخیره تغییرات"}</button><button type="button" className="users-cancel" onClick={() => setModal(null)}>انصراف</button></div>
-            </form>
-          </section>
-        </div>
-      )}
-    </section>
-  );
+import {FormEvent,useCallback,useEffect,useMemo,useState} from "react";
+import {Search,Plus,Pencil,UserRound,UserX,X,RefreshCw,Eye,MoreVertical,Trash2} from "lucide-react";
+type Unit={id:string;unitNumber:string};type Rel={unitId:string;unitNumber:string;labels:string[];shareRatio?:number};
+type U={id:string;fullName:string;phone:string;gender:string;isActive:boolean;isTest:boolean;createdAt?:string;relations:Rel[];roles:string[];financial?:{approved:number;pending:number;rejected:number;debtMonths:number}};
+type F={fullName:string;phone:string;gender:string;units:string[];roles:string[];password:string;isActive:boolean;sharePercent:string};
+const blank:F={fullName:"",phone:"",gender:"",units:[],roles:[],password:"",isActive:true,sharePercent:"100"};
+const opts=[["owner","مالک"],["resident","ساکن"],["chairman","رئیس هیئت‌مدیره"],["board_member","عضو هیئت‌مدیره"],["financial_manager","مدیر مالی"],["executive_manager","مدیر اجرایی"],["caretaker","سرایدار"]];
+const labels=Object.fromEntries(opts) as Record<string,string>;const fa=(v:string|number)=>String(v).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[+d]);
+export default function UsersPage(){
+const [users,S]=useState<U[]>([]),[units,SU]=useState<Unit[]>([]),[loading,L]=useState(true),[saving,SV]=useState(false),[error,E]=useState(""),[canManage,CM]=useState(false);
+const [query,Q]=useState(""),[status,ST]=useState("all"),[role,RF]=useState("all"),[unit,UF]=useState("all");
+const [modal,M]=useState<"create"|"edit"|"view"|"delete"|null>(null),[selected,SS]=useState<U|null>(null),[form,Fm]=useState<F>(blank);
+const load=useCallback(async()=>{L(true);E("");try{const r=await fetch("/api/users",{cache:"no-store"});const d=await r.json() as {users?:U[];units?:Unit[];canManage?:boolean;error?:string};if(!r.ok)throw Error(d.error||"دریافت اطلاعات ناموفق بود");S(d.users||[]);SU(d.units||[]);CM(!!d.canManage);}catch(e){E(e instanceof Error?e.message:"خطا");}finally{L(false);}},[]);
+useEffect(()=>{void load();},[load]);
+const shown=useMemo(()=>users.filter(u=>{const t=[u.fullName,u.phone,...u.relations.map(x=>x.unitNumber),...u.roles.map(x=>labels[x]||x)].join(" ").toLowerCase();return(!query||t.includes(query.toLowerCase()))&&(status==="all"||(status==="active"?u.isActive:!u.isActive))&&(role==="all"||u.roles.includes(role))&&(unit==="all"||u.relations.some(x=>x.unitId===unit));}),[users,query,status,role,unit]);
+const edit=(u:U)=>{SS(u);Fm({fullName:u.fullName,phone:u.phone,gender:u.gender,units:u.relations.map(x=>x.unitId),roles:u.roles,password:"",isActive:u.isActive,sharePercent:String(Math.round((u.relations.find(x=>x.shareRatio)?.shareRatio||1)*100))});E("");M("edit");};
+const detail=async(u:U)=>{SS(u);M("view");try{const r=await fetch("/api/users/"+u.id,{cache:"no-store"});const d=await r.json() as {user?:U;error?:string};if(r.ok&&d.user)SS(d.user);else E(d.error||"دریافت جزئیات ناموفق بود");}catch{E("دریافت جزئیات ناموفق بود");}};
+const toggle=(k:"units"|"roles",v:string)=>Fm(s=>({...s,[k]:s[k].includes(v)?s[k].filter(x=>x!==v):[...s[k],v]}));
+const submit=async(e:FormEvent)=>{e.preventDefault();SV(true);E("");try{const r=await fetch(modal==="create"?"/api/users":"/api/users/"+selected?.id,{method:modal==="create"?"POST":"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({...form,unitIds:form.units,sharePercent:Number(form.sharePercent)})});const d=await r.json() as {error?:string};if(!r.ok)throw Error(d.error||"ذخیره انجام نشد");M(null);await load();}catch(e){E(e instanceof Error?e.message:"خطا");}finally{SV(false);}};
+const active=users.filter(u=>u.isActive).length;
+const changeActive=async(u:U)=>{SV(true);try{const r=await fetch("/api/users/"+u.id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({isActive:!u.isActive})});const d=await r.json() as {error?:string};if(!r.ok)throw Error(d.error||"تغییر وضعیت ناموفق بود");M(null);await load();}catch(e){E(e instanceof Error?e.message:"خطا");}finally{SV(false);}};
+const softDelete=async()=>{if(!selected)return;SV(true);try{const r=await fetch("/api/users/"+selected.id,{method:"DELETE"});const d=await r.json() as {error?:string};if(!r.ok)throw Error(d.error||"حذف ناموفق بود");M(null);await load();}catch(e){E(e instanceof Error?e.message:"خطا");}finally{SV(false);}};
+return <section className="users-page" dir="rtl">
+<header className="users-top"><div className="users-heading"><div className="users-heading-icon"><UserRound size={22}/></div><div><h1>مدیریت کاربران</h1><p>ثبت، مشاهده و مدیریت دسترسی کاربران</p></div></div>{canManage&&<button className="users-primary" onClick={()=>{SS(null);Fm(blank);E("");M("create");}}><Plus size={17}/> افزودن کاربر</button>}</header>
+<div className="users-stats"><button className={"users-stat "+(status==="all"?"selected":"")} onClick={()=>ST("all")}><small>همه کاربران</small><strong>{fa(users.length)}</strong></button><button className={"users-stat "+(status==="active"?"selected":"")} onClick={()=>ST("active")}><small>فعال</small><strong>{fa(active)}</strong></button><button className={"users-stat "+(status==="inactive"?"selected":"")} onClick={()=>ST("inactive")}><small>غیرفعال</small><strong>{fa(users.length-active)}</strong></button></div>
+<div className="users-toolbar"><div className="users-search"><Search size={17}/><input value={query} onChange={e=>Q(e.target.value)} placeholder="جست‌وجوی نام، موبایل یا واحد..."/></div><button className="users-refresh" onClick={()=>void load()}><RefreshCw size={16}/></button></div>
+<div className="users-filters"><select value={role} onChange={e=>RF(e.target.value)}><option value="all">همه نقش‌ها</option>{opts.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select><select value={unit} onChange={e=>UF(e.target.value)}><option value="all">همه واحدها</option>{units.map(u=><option key={u.id} value={u.id}>واحد {fa(u.unitNumber)}</option>)}</select></div>
+{error&&!modal&&<div className="users-error">{error}</div>}{loading?<div className="users-empty">در حال دریافت کاربران...</div>:shown.length===0?<div className="users-empty">کاربری پیدا نشد.</div>:<div className="users-list">{shown.map(u=><article className="user-card" key={u.id}><div className="user-unit"><strong>{u.relations.length?fa(u.relations.map(x=>x.unitNumber).join("، ")):"—"}</strong><small>{u.relations.map(x=>x.labels.join("/")).join("، ")||"بدون واحد"}</small></div><div className="user-avatar"><UserRound/></div><div className="user-identity"><strong>{u.fullName}</strong><small dir="ltr">{fa(u.phone)}</small><em>{u.roles.map(x=>labels[x]||x).join("، ")||"بدون نقش"}{u.isTest?" · آزمایشی":""}</em></div><div className="user-badges"><span className="user-role">{u.roles[0]?labels[u.roles[0]]||u.roles[0]:"—"}</span><span className={"user-status "+(!u.isActive?"inactive":"")}>{u.isActive?"فعال":"غیرفعال"}</span></div><div className="user-actions"><button title="مشاهده" onClick={()=>void detail(u)}><Eye size={15}/></button>{canManage&&<><button title="ویرایش" onClick={()=>edit(u)}><Pencil size={15}/></button><button title="عملیات" onClick={()=>{SS(u);M("delete");}}><MoreVertical size={15}/></button></>}</div></article>)}</div>}
+{modal&&<div className="users-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)M(null);}}><section className="users-modal" role="dialog" aria-modal="true"><div className="users-modal-head"><h2>{modal==="create"?"افزودن کاربر":modal==="edit"?"ویرایش کاربر":modal==="view"?"اطلاعات کاربر":"عملیات کاربر"}</h2><button onClick={()=>M(null)}><X size={18}/></button></div>
+{(modal==="create"||modal==="edit")?<form onSubmit={submit}><div className="users-form-grid"><label>نام و نام خانوادگی *<input required minLength={3} value={form.fullName} onChange={e=>Fm({...form,fullName:e.target.value})}/></label><label>شماره موبایل *<input required pattern="09[0-9۰-۹]{9}" inputMode="tel" value={form.phone} onChange={e=>Fm({...form,phone:e.target.value})}/></label><label>جنسیت<select value={form.gender} onChange={e=>Fm({...form,gender:e.target.value})}><option value="">تعیین نشده</option><option value="male">آقا</option><option value="female">خانم</option></select></label><label>رمز دلخواه برای حساب بدون واحد<input type="password" minLength={3} value={form.password} onChange={e=>Fm({...form,password:e.target.value})} placeholder={form.units.length?"ورود با شماره واحد":"برای حساب بدون واحد الزامی"}/></label><label>سهم مالکیت (%)<input type="number" min="1" max="100" value={form.sharePercent} onChange={e=>Fm({...form,sharePercent:e.target.value})}/></label></div>
+<fieldset className="users-role-group"><legend>واحدها</legend><div className="users-unit-options">{units.map(u=><label key={u.id}><input type="checkbox" checked={form.units.includes(u.id)} onChange={()=>toggle("units",u.id)}/> واحد {fa(u.unitNumber)}</label>)}</div></fieldset>
+<fieldset className="users-role-group"><legend>نقش‌ها</legend><div className="users-role-options">{opts.map(([v,l])=><label key={v}><input type="checkbox" checked={form.roles.includes(v)} onChange={()=>toggle("roles",v)}/>{l}</label>)}</div></fieldset>
+<label className="users-active-toggle"><input type="checkbox" checked={form.isActive} onChange={e=>Fm({...form,isActive:e.target.checked})}/> حساب فعال باشد</label><p className="users-hint">برای نقش مالک یا ساکن، حداقل یک واحد لازم است. ورود با شماره موبایل و شماره واحد انجام می‌شود؛ حساب بدون واحد به رمز دلخواه نیاز دارد.</p>{error&&<div className="users-error">{error}</div>}<div className="users-modal-actions"><button className="users-primary" disabled={saving}>{saving?"در حال ذخیره...":"ذخیره اطلاعات"}</button><button type="button" className="users-cancel" onClick={()=>M(null)}>انصراف</button></div></form>
+:modal==="view"&&selected?<div className="users-detail"><div className="users-detail-name"><div className="user-avatar"><UserRound/></div><div><strong>{selected.fullName}</strong><small>{fa(selected.phone)}</small></div></div><p><b>واحدها:</b> {selected.relations.map(x=>"واحد "+fa(x.unitNumber)+" ("+x.labels.join("/")+")").join("، ")||"بدون واحد"}</p><p><b>نقش‌ها:</b> {selected.roles.map(x=>labels[x]||x).join("، ")||"—"}</p><p><b>وضعیت:</b> {selected.isActive?"فعال":"غیرفعال"}</p><p><b>تاریخ ایجاد:</b> {selected.createdAt||"—"}</p><div className="users-financial"><strong>سوابق مالی</strong><span>پرداخت تأییدشده: {fa(selected.financial?.approved||0)}</span><span>در انتظار: {fa(selected.financial?.pending||0)}</span><span>ردشده: {fa(selected.financial?.rejected||0)}</span><span>ماه بدهی: {fa(selected.financial?.debtMonths||0)}</span></div>{canManage&&<div className="users-modal-actions"><button className="users-primary" onClick={()=>edit(selected)}>ویرایش</button><button className="users-cancel" onClick={()=>void changeActive(selected)}>{selected.isActive?"غیرفعال کردن":"فعال‌سازی"}</button></div>}</div>
+:<div className="users-detail"><p>عملیات برای «{selected?.fullName}»</p><button className="users-cancel" onClick={()=>selected&&void changeActive(selected)}><UserX size={16}/> {selected?.isActive?"غیرفعال‌سازی":"فعال‌سازی"}</button><button className="users-danger" disabled={saving} onClick={()=>void softDelete()}><Trash2 size={16}/> حذف نرم (حفظ سوابق مالی)</button></div>}
+</section></div>}
+</section>;
 }
