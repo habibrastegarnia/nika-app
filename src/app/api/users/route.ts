@@ -11,7 +11,7 @@ const active=(start:string,end:string|null)=>start<=today()&&(!end||end>=today()
 const digits=(v:string)=>v.replace(/[۰-۹٠-٩]/g,d=>{const f="۰۱۲۳۴۵۶۷۸۹",a="٠١٢٣٤٥٦٧٨٩";const n=f.indexOf(d);return String(n>=0?n:a.indexOf(d));});
 const roleSet=new Set(["owner","resident","chairman","board_member","financial_manager","executive_manager","caretaker"]);
 const writeRoles=new Set(["chairman","board_chairman","users.manage","مدیر سامانه","system_admin"]);
-const readRoles=new Set([...writeRoles,"executive_manager","financial_manager"]);
+const readRoles=new Set(["chairman","board_chairman","users.manage","مدیر سامانه","system_admin","executive_manager","financial_manager"]);
 async function access(write=false){
  const ctx=await getSessionWithUser();if(!ctx)return null;
  const roles=await getUserRoles(ctx.session.userId,ctx.session.activeUnitId);
@@ -29,7 +29,7 @@ async function relationsFor(userId:string,isTest:boolean,db:ReturnType<typeof ge
  const map=new Map<string,{unitId:string;unitNumber:string;labels:string[];shareRatio?:number}>();
  for(const x of own.filter(x=>active(x.startDate,x.endDate))){const u=allUnits.find(y=>y.id===x.unitId);if(!u)continue;const r=map.get(u.id)||{unitId:u.id,unitNumber:u.unitNumber,labels:[]};r.labels.push("مالک");r.shareRatio=x.shareRatio;map.set(u.id,r);}
  for(const x of res.filter(x=>active(x.startDate,x.endDate))){const u=allUnits.find(y=>y.id===x.unitId);if(!u)continue;const r=map.get(u.id)||{unitId:u.id,unitNumber:u.unitNumber,labels:[]};r.labels.push("ساکن");map.set(u.id,r);}
- return [...map.values()].sort((a,b)=>a.unitNumber.localeCompare(b.unitNumber,"fa",{numeric:true}));
+ return Array.from(map.values()).sort((a,b)=>a.unitNumber.localeCompare(b.unitNumber,"fa",{numeric:true}));
 }
 export async function GET(){
  try{
@@ -40,7 +40,7 @@ export async function GET(){
    db.select().from(units).all(),
    db.select().from(userRoles).where(eq(userRoles.isTest,test)).all()
   ]);
-  const result=await Promise.all(allUsers.map(async u=>({id:u.id,fullName:u.fullName,phone:u.phone,gender:u.gender,isActive:u.isActive,isTest:u.isTest,createdAt:u.createdAt,relations:await relationsFor(u.id,test,db),roles:[...new Set(allRoles.filter(r=>r.userId===u.id&&active(r.startDate,r.endDate)).map(r=>r.role))]})));
+  const result=await Promise.all(allUsers.map(async u=>({id:u.id,fullName:u.fullName,phone:u.phone,gender:u.gender,isActive:u.isActive,isTest:u.isTest,createdAt:u.createdAt,relations:await relationsFor(u.id,test,db),roles:Array.from(new Set(allRoles.filter(r=>r.userId===u.id&&active(r.startDate,r.endDate)).map(r=>r.role)))})));
   return NextResponse.json({users:result,units:allUnits.sort((a,b)=>a.unitNumber.localeCompare(b.unitNumber,"fa",{numeric:true})).map(({id,unitNumber})=>({id,unitNumber})),canManage:ctx.canWrite});
  }catch(e){console.error("Users GET",e);return NextResponse.json({error:"دریافت فهرست کاربران ناموفق بود"},{status:500});}
 }
