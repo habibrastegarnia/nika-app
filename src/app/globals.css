@@ -1364,3 +1364,15 @@ html[data-theme="light"] .weekly-event p{color:#687991}
  .users-stats{gap:6px}.users-stat{padding:9px 8px}.users-stat small{font-size:9px}.users-stat strong{font-size:17px}
  .users-form-grid{grid-template-columns:1fr}
 }
+
+/* Users page: use the reference preview's wider desktop canvas.
+   The shared app shell is phone-sized for the dashboard; let the users
+   management page expand so its capsule actions remain fully visible. */
+@media (min-width: 500px) {
+  .phone:has(.users-page) {
+    width: min(100vw, 760px);
+  }
+  body:has(.users-page) .bottom-nav {
+    width: min(100vw, 760px);
+  }
+}
