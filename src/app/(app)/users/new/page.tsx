@@ -38,7 +38,11 @@ export default function NewUserPage() {
   }, []);
 
   const toggleRole = (role: string) => {
-    setSelectedRoles((prev) => prev.includes(role) ? prev.filter((r) => r !== role) : [...prev, role]);
+    setSelectedRoles((prev) => {
+      const next = prev.includes(role) ? prev.filter((r) => r !== role) : [...prev, role];
+      if (!next.includes("owner") && !next.includes("resident")) setSelectedUnits([]);
+      return next;
+    });
   };
   const toggleUnit = (unitId: string) => {
     setSelectedUnits((prev) => prev.includes(unitId) ? prev.filter((u) => u !== unitId) : [...prev, unitId]);
@@ -117,13 +121,13 @@ export default function NewUserPage() {
             </div>
           </div>
 
-          <div>
-            <label style={{ ...labelStyle, marginBottom: 8 }}>واحدها {needsUnit ? "(برای مالک/ساکن الزامی)" : "(اختیاری)"}</label>
+          {needsUnit && <div>
+            <label style={{ ...labelStyle, marginBottom: 8 }}>انتخاب واحدها (برای مالک/ساکن الزامی)</label>
             {unitsLoading ? <p style={{ fontSize: 12, color: "#a9b4c8" }}>در حال بارگذاری واحدها...</p> :
               units.length ? <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6 }}>
                 {units.map((unit) => <button key={unit.id} type="button" onClick={() => toggleUnit(unit.id)} style={{ padding: "8px 4px", background: selectedUnits.includes(unit.id) ? "#2c493f" : "#202b40", border: selectedUnits.includes(unit.id) ? "1px solid #80d9b0aa" : "1px solid #ffffff18", borderRadius: 10, color: selectedUnits.includes(unit.id) ? "#61dba1" : "#eef3fc", fontSize: 12, cursor: "pointer" }}>{unit.unitNumber}</button>)}
               </div> : <p style={{ fontSize: 12, color: "#e7a0a8" }}>فهرست واحدها دریافت نشد.</p>}
-          </div>
+          </div>}
           {error && <p role="alert" style={{ color: "#ee9bae", fontSize: 12, margin: 0 }}>{error}</p>}
           <button type="submit" disabled={loading || unitsLoading || !units.length} style={{ width: "100%", background: "linear-gradient(135deg, #687fda, #485b9c)", border: 0, borderRadius: 13, color: "white", padding: 13, fontSize: 14, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, cursor: loading ? "not-allowed" : "pointer", opacity: loading ? 0.6 : 1, marginTop: 8 }}>
             <Save size={18} /> {loading ? "در حال ثبت..." : "ثبت کاربر"}
