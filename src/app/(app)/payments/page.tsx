@@ -1,6 +1,9 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import DatePicker from "react-multi-date-picker";
+import persian from "react-date-object/calendars/persian";
+import persian_fa from "react-date-object/locales/persian_fa";
 import { ArrowRight, CalendarDays, CheckCircle2, Clock3, ImagePlus, XCircle } from "lucide-react";
 
 type Unit = { id: string; unitNumber: string; resident: boolean; owner: boolean };
@@ -41,7 +44,7 @@ export default function PaymentsPage(){
  <form className="payments-form" onSubmit={submit}>
  {tab==="monthly"?<><label className="payments-field"><span>ماه شارژ</span><select required value={month} onChange={e=>setMonth(e.target.value)}>{data.months.map(m=><option key={m} value={m}>{fa(m.slice(0,4))+" · "+monthLabel(m)}</option>)}</select></label><div className="payments-amount-note">مبلغ مصوب این ماه: <strong>{money(monthlyAmount)} تومان</strong></div></>:<><label className="payments-field"><span>قسط پرداختی</span><select required value={installmentId} onChange={e=>{setInstallmentId(e.target.value);const i=installments.find(x=>x.id===e.target.value);if(i)setAmount(String(i.amount));}}><option value="">انتخاب قسط پرداخت‌نشده</option>{installments.filter(i=>!unitId||data.installments.some(x=>x.id===i.id&&x.paidStatus==="unpaid")).map(i=><option key={i.id} value={i.id}>سال {fa(i.year)} · قسط {fa(i.installmentNumber)} · {money(i.amount)} تومان</option>)}</select></label>{chosen&&<div className="payments-amount-note">مبلغ مصوب قسط: <strong>{money(chosen.amount)} تومان</strong></div>}</>}
  <label className="payments-field"><span>مبلغ واریزی (تومان)</span><input inputMode="numeric" required value={amount} onChange={e=>setAmount(digits(e.target.value).replace(/[^0-9]/g,""))} placeholder="مبلغ را وارد کنید"/></label>
- <label className="payments-field"><span>تاریخ واریز (شمسی)</span><div className="payments-date"><CalendarDays size={18}/><input required value={paymentDate} onChange={e=>setPaymentDate(digits(e.target.value))} placeholder="۱۴۰۵-۰۹-۱۵" inputMode="numeric"/></div></label>
+ <label className="payments-field"><span>تاریخ واریز (شمسی)</span><div className="payments-date"><CalendarDays size={18}/><DatePicker calendar={persian} locale={persian_fa} value={paymentDate} maxDate={data.today} format="YYYY-MM-DD" inputClass="payments-date-input" calendarPosition="bottom-right" onChange={date=>setPaymentDate(date?date.format("YYYY-MM-DD"):"")}/></div></label>
  <label className="payments-field"><span>کد رهگیری <small>اختیاری</small></span><input value={trackingCode} onChange={e=>setTrackingCode(e.target.value)} placeholder="کد رهگیری بانک"/></label>
  <label className="payments-field"><span>تصویر رسید <small>اختیاری · JPG/PNG تا ۵۰۰ کیلوبایت</small></span><label className="payments-upload"><ImagePlus size={19}/><span>{receiptName||"انتخاب تصویر رسید"}</span><input type="file" accept="image/jpeg,image/png" onChange={e=>upload(e.target.files?.[0])}/></label></label>
  {error&&<p className="payments-error">{error}</p>}{success&&<p className="payments-success">{success}</p>}
