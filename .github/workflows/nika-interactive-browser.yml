@@ -2,6 +2,11 @@ name: Nika interactive browser test
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/nika-interactive-browser.yml
 
 permissions:
   contents: read
