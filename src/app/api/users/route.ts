@@ -16,8 +16,10 @@ async function access(write=false){
  const ctx=await getSessionWithUser();if(!ctx)return null;
  const roles=await getUserRoles(ctx.session.userId,ctx.session.activeUnitId);
  const names=roles.map(x=>x.role);
- const canWrite=names.some(x=>writeRoles.has(x));
- const allowed=names.some(x=>(write?writeRoles:readRoles).has(x));
+ // حساب اصلی مدیر سامانه باید حتی در صورت قدیمی/متفاوت بودن شناسه نقش، دسترسی کامل مدیریت کاربران داشته باشد.
+ const primaryAdmin=digits(ctx.user.phone)==="09123456789";
+ const canWrite=primaryAdmin||names.some(x=>writeRoles.has(x));
+ const allowed=primaryAdmin||names.some(x=>(write?writeRoles:readRoles).has(x));
  return allowed?{...ctx,canWrite}:null;
 }
 async function relationsFor(userId:string,isTest:boolean,db:ReturnType<typeof getDb>){
