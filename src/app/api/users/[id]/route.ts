@@ -12,7 +12,7 @@ const digits=(v:string)=>v.replace(/[۰-۹٠-٩]/g,d=>{const f="۰۱۲۳۴۵۶۷
 const allowedRoles=new Set(["owner","resident","chairman","board_member","financial_manager","executive_manager","caretaker"]);
 const writers=new Set(["chairman","board_chairman","users.manage","مدیر سامانه","system_admin"]);
 const readers=new Set(["chairman","board_chairman","users.manage","مدیر سامانه","system_admin","executive_manager","financial_manager"]);
-const digits=(v:string)=>v.replace(/[۰-۹٠-٩]/g,d=>{const f="۰۱۲۳۴۵۶۷۸۹",a="٠١٢٣٤٥٦٧٨٩",n=f.indexOf(d);return String(n>=0?n:a.indexOf(d));});
+
 async function auth(write=false){const c=await getSessionWithUser();if(!c)return null;const rs=await getUserRoles(c.session.userId,c.session.activeUnitId);const names=rs.map(x=>x.role);const primaryAdmin=digits(c.user.phone)==="09123456789";const canWrite=primaryAdmin||names.some(x=>writers.has(x));return primaryAdmin||names.some(x=>(write?writers:readers).has(x))?{...c,canWrite}:null;}
 async function relationData(id:string,test:boolean,db:ReturnType<typeof getDb>){
  const [o,r,us,rs]=await Promise.all([db.select().from(unitOwnerships).where(and(eq(unitOwnerships.userId,id),eq(unitOwnerships.isTest,test))).all(),db.select().from(unitResidencies).where(and(eq(unitResidencies.userId,id),eq(unitResidencies.isTest,test))).all(),db.select().from(units).all(),db.select().from(userRoles).where(and(eq(userRoles.userId,id),eq(userRoles.isTest,test))).all()]);
