@@ -6,7 +6,7 @@ type U={id:string;fullName:string;phone:string;gender:string;isActive:boolean;is
 type F={fullName:string;phone:string;gender:string;units:string[];roles:string[];password:string;isActive:boolean;sharePercent:string};
 const blank:F={fullName:"",phone:"",gender:"",units:[],roles:[],password:"",isActive:true,sharePercent:"100"};
 const opts=[["owner","مالک"],["resident","ساکن"],["chairman","رئیس هیئت‌مدیره"],["board_member","عضو هیئت‌مدیره"],["financial_manager","مدیر مالی"],["executive_manager","مدیر اجرایی"],["caretaker","سرایدار"]];
-const labels=Object.fromEntries(opts) as Record<string,string>;const fa=(v:string|number)=>String(v).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[+d]);
+const labels=Object.fromEntries(opts) as Record<string,string>;const fa=(v:string|number)=>String(v).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[+d]);const dateFa=(v?:string)=>v?new Intl.DateTimeFormat("fa-IR-u-ca-persian",{year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(v)):"—";
 export default function UsersPage(){
 const [users,S]=useState<U[]>([]),[units,SU]=useState<Unit[]>([]),[loading,L]=useState(true),[saving,SV]=useState(false),[error,E]=useState(""),[canManage,CM]=useState(false);
 const [query,Q]=useState(""),[status,ST]=useState("all"),[role,RF]=useState("all"),[unit,UF]=useState("all");
