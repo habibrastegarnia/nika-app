@@ -100,8 +100,8 @@ export default function DashboardPage() {
 
   useEffect(() => {
     fetch("/api/auth/me")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { user?: UserData } | null) => {
+      .then(async (res) => (res.ok ? (await res.json()) as { user?: UserData } : null))
+      .then((data) => {
         if (!data?.user) {
           router.push("/login");
           return;
