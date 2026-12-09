@@ -34,9 +34,9 @@ export async function POST(request: NextRequest) {
     const roles = await getUserRoles(user.id, activeUnitId);
     const roleNames = roles.map((role) => role.role);
     const sessionId = randomUUID();
-    await createSession(user.id, sessionId, roleNames, activeUnitId);
+    const sessionToken = await createSession(user.id, sessionId, roleNames, activeUnitId);
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       success: true,
       user: {
         id: user.id,
@@ -47,6 +47,15 @@ export async function POST(request: NextRequest) {
         activeUnitId,
       },
     });
+    // Set the cookie on the actual API response to make persistence explicit across browsers.
+    response.cookies.set("nika_session", sessionToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: 7 * 24 * 60 * 60,
+      path: "/",
+    });
+    return response;
   } catch (error) {
     console.error("Login error:", error);
     return NextResponse.json({ error: "خطای داخلی سرور" }, { status: 500 });
