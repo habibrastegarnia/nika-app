@@ -347,7 +347,7 @@ export default function UsersPage() {
                   {/* دکمه‌ها */}
                   <div style={{ display: "flex", gap: 4 }}>
                     <button
-                      onClick={() => alert("ویرایش کاربر هنوز پیاده‌سازی نشده است")}
+                      onClick={() => router.push(`/users/${user.id}/edit`)}
                       style={{
                         width: 32,
                         height: 32,
