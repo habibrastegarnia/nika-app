@@ -1,0 +1,167 @@
+name: Nika interactive browser test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nika-interactive-browser
+  cancel-in-progress: false
+
+jobs:
+  browser:
+    name: Chromium end-to-end interaction
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NIKA_BASE_URL: https://nika-homepage.habib-rastegarnia.workers.dev
+      NIKA_TEST_PHONE: ${{ secrets.NIKA_TEST_PHONE }}
+      NIKA_TEST_PASSWORD: ${{ secrets.NIKA_TEST_PASSWORD }}
+      CI: "true"
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install browser automation
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Run interactive browser checks
+        run: |
+          node --input-type=module <<'NODE'
+          import { chromium } from 'playwright';
+          import fs from 'node:fs/promises';
+
+          const base = process.env.NIKA_BASE_URL.replace(/\/$/, '');
+          const phone = process.env.NIKA_TEST_PHONE;
+          const password = process.env.NIKA_TEST_PASSWORD;
+          if (!phone || !password) {
+            throw new Error('GitHub Secrets NIKA_TEST_PHONE and NIKA_TEST_PASSWORD must be configured.');
+          }
+
+          await fs.mkdir('artifacts/screenshots', { recursive: true });
+          const browser = await chromium.launch({ headless: true });
+          const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+          const page = await context.newPage();
+          const failures = [];
+          const consoleErrors = [];
+          page.on('pageerror', error => consoleErrors.push(error.message));
+          page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
+
+          async function shot(name) {
+            await page.screenshot({ path: `artifacts/screenshots/${name}.png`, fullPage: true });
+          }
+          async function visit(path, name) {
+            await page.goto(base + path, { waitUntil: 'domcontentloaded', timeout: 60000 });
+            await page.waitForTimeout(1200);
+            await shot(name);
+            return page.url();
+          }
+          async function check(name, fn) {
+            try { await fn(); console.log('PASS: ' + name); }
+            catch (error) { failures.push(name + ': ' + error.message); console.error('FAIL: ' + name + ': ' + error.message); }
+          }
+
+          try {
+            await visit('/login', '00-login');
+            await page.locator('#phone').fill(phone);
+            await page.locator('#password').fill(password);
+            await page.getByRole('button', { name: /ورود به نیکا/ }).click();
+            await page.waitForURL(/\/dashboard(?:\?|$)/, { timeout: 30000 });
+            await page.waitForTimeout(1800);
+            await shot('01-dashboard');
+
+            const pages = [
+              ['/account', '02-account'],
+              ['/finance', '03-finance'],
+              ['/messages', '04-messages'],
+              ['/regulations', '05-regulations'],
+              ['/requests', '06-requests'],
+              ['/calendar', '07-calendar'],
+              ['/users', '08-users']
+            ];
+            for (const [path, name] of pages) {
+              await check('open ' + path, async () => {
+                await visit(path, name);
+                if (/\/login/.test(page.url())) throw new Error('Session was redirected to login');
+              });
+            }
+
+            await check('users page loads data', async () => {
+              await page.goto(base + '/users', { waitUntil: 'domcontentloaded' });
+              await page.getByRole('button', { name: /ثبت کاربر/ }).waitFor({ state: 'visible', timeout: 20000 });
+              await page.waitForTimeout(1000);
+              await shot('09-users-loaded');
+            });
+
+            await check('create form opens and accepts field input', async () => {
+              await page.getByRole('button', { name: /ثبت کاربر/ }).click();
+              const dialog = page.getByRole('dialog');
+              await dialog.waitFor({ state: 'visible' });
+              await dialog.locator('input').first().fill('کاربر آزمایش رابط کاربری');
+              await dialog.locator('input').nth(1).fill('09999999999');
+              const unitSelect = dialog.locator('select').first();
+              if (!(await unitSelect.isDisabled())) {
+                const options = await unitSelect.locator('option').evaluateAll(nodes => nodes.map(n => ({ value: n.value, text: n.textContent?.trim() })));
+                const candidate = options.find(o => o.value);
+                if (candidate) await unitSelect.selectOption(candidate.value);
+              }
+              await shot('10-create-form-filled');
+              await dialog.getByRole('button', { name: /بستن/ }).click().catch(async () => {
+                await dialog.locator('button').first().click();
+              });
+            });
+
+            await check('users search and filters respond', async () => {
+              const search = page.locator('.users-search input');
+              await search.fill('nika-browser-check-no-match');
+              await page.waitForTimeout(300);
+              await page.getByRole('button', { name: /همه کاربران/ }).click();
+              await page.waitForTimeout(300);
+              await page.locator('.users-refresh').click();
+              await page.waitForTimeout(800);
+              await shot('11-users-controls');
+            });
+
+            await check('dashboard carousel controls are interactive when present', async () => {
+              await page.goto(base + '/dashboard', { waitUntil: 'domcontentloaded' });
+              const controls = page.locator('button[aria-label*="بعد"], button[aria-label*="قب"], .slide-controls button, .slide-dot');
+              const count = await controls.count();
+              if (count > 0) {
+                await controls.first().click();
+                await page.waitForTimeout(350);
+              } else {
+                console.log('INFO: no accessible carousel controls found on dashboard');
+              }
+              await shot('12-dashboard-interaction');
+            });
+
+            await fs.writeFile('artifacts/browser-report.txt',
+              'URL: ' + base + '\n' +
+              'Console/page errors:\n' + (consoleErrors.join('\n') || 'none') + '\n\n' +
+              'Failures:\n' + (failures.join('\n') || 'none') + '\n');
+            if (failures.length) process.exitCode = 1;
+          } finally {
+            await context.close();
+            await browser.close();
+          }
+          NODE
+
+      - name: Upload screenshots and browser report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nika-interactive-browser-results
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 7
