@@ -1,10 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
-  const router = useRouter();
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -34,8 +32,9 @@ export default function LoginPage() {
         return;
       }
 
-      router.push("/dashboard");
-      router.refresh();
+      // Force a fresh document request so the browser sends the newly set session cookie.
+      window.location.replace("/dashboard");
+      return;
     } catch {
       setError("خطای شبکه. لطفاً دوباره تلاش کنید.");
       setLoading(false);
