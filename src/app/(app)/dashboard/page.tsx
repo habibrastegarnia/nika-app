@@ -230,8 +230,8 @@ export default function DashboardPage() {
   useEffect(() => {
     fetch("/api/auth/me", { cache: "no-store" })
       .then((response) => response.ok ? response.json() : null)
-      .then((data: { user?: { roles?: string[] } } | null) => {
-        const roles = data?.user?.roles ?? [];
+      .then((data: unknown) => {
+        const roles = (data as { user?: { roles?: string[] } } | null)?.user?.roles ?? [];
         setCanManageUsers(roles.some((role) => [
           "system_admin", "chairman", "board_chairman", "board_member",
           "financial_manager", "executive_manager",
