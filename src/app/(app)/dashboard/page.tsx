@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Wallet,
   CalendarDays,
@@ -28,6 +28,11 @@ const shortcuts = [
     label: "واحدها",
     icon: Users,
     description: "مشاهده واحدها و اطلاعات مالکیت و سکونت",
+  },
+  {
+    label: "کاربران",
+    icon: Users,
+    description: "مدیریت اطلاعات و دسترسی کاربران ساختمان",
   },
   {
     label: "امور مالی",
@@ -221,6 +226,21 @@ function BoardSlide({
 export default function DashboardPage() {
   const [activeSlide, setActiveSlide] = useState(0);
   const [dialog, setDialog] = useState<DialogState>(null);
+  const [canManageUsers, setCanManageUsers] = useState(false);
+  useEffect(() => {
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : null)
+      .then((data: { user?: { roles?: string[] } } | null) => {
+        const roles = data?.user?.roles ?? [];
+        setCanManageUsers(roles.some((role) => [
+          "system_admin", "chairman", "board_chairman", "board_member",
+          "financial_manager", "executive_manager",
+          "مدیر سامانه", "رئیس هیئت‌مدیره", "رئیس هیات‌مدیره",
+          "عضو هیئت‌مدیره", "عضو هیات‌مدیره", "مدیر مالی", "مدیر اجرایی",
+        ].includes(role)));
+      })
+      .catch(() => setCanManageUsers(false));
+  }, []);
   const touchStartX = useRef<number | null>(null);
 
   const slideCount = 4;
@@ -365,12 +385,16 @@ export default function DashboardPage() {
         className="categories is-manager"
         aria-label="دسترسی سریع"
       >
-        {shortcuts.map(({ label, icon: Icon, description }) => (
+        {shortcuts.filter(({ label }) => label !== "کاربران" || canManageUsers).map(({ label, icon: Icon, description }) => (
           <button
             key={label}
             type="button"
             className="category"
             onClick={() => {
+              if (label === "کاربران") {
+                window.location.assign("/users");
+                return;
+              }
               if (label === "پیام کاربران") {
                 setDialog({ kind: "messages" });
               } else {
