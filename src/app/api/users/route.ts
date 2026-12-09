@@ -40,7 +40,10 @@ export async function GET(){
    db.select().from(units).all(),
    db.select().from(userRoles).where(eq(userRoles.isTest,test)).all()
   ]);
-  const result=await Promise.all(allUsers.map(async u=>({id:u.id,fullName:u.fullName,phone:u.phone,gender:u.gender,isActive:u.isActive,isTest:u.isTest,createdAt:u.createdAt,relations:await relationsFor(u.id,test,db),roles:Array.from(new Set(allRoles.filter(r=>r.userId===u.id&&active(r.startDate,r.endDate)).map(r=>r.role)))})));
+  const result=await Promise.all(allUsers.map(async u=>{
+   const relations=await relationsFor(u.id,test,db);
+   return {id:u.id,fullName:u.fullName,phone:u.phone,gender:u.gender,isActive:u.isActive,isTest:u.isTest,createdAt:u.createdAt,relations,units:relations.map(r=>({id:r.unitId,unitNumber:r.unitNumber})),roles:Array.from(new Set(allRoles.filter(r=>r.userId===u.id&&active(r.startDate,r.endDate)).map(r=>r.role)))};
+  }));
   return NextResponse.json({users:result,units:allUnits.sort((a,b)=>a.unitNumber.localeCompare(b.unitNumber,"fa",{numeric:true})).map(({id,unitNumber})=>({id,unitNumber})),canManage:ctx.canWrite});
  }catch(e){console.error("Users GET",e);return NextResponse.json({error:"دریافت فهرست کاربران ناموفق بود"},{status:500});}
 }
