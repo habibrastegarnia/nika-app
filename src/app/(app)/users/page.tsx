@@ -34,8 +34,6 @@ export default function UsersPage() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const [loading, setLoading] = useState(true);
-  const [showModal, setShowModal] = useState(false);
-  const [editingUser, setEditingUser] = useState<UserItem | null>(null);
 
   const fetchUsers = () => {
     setLoading(true);
@@ -192,10 +190,7 @@ export default function UsersPage() {
 
       {/* دکمه افزودن */}
       <button
-        onClick={() => {
-          setEditingUser(null);
-          setShowModal(true);
-        }}
+        onClick={() => router.push("/users/new")}
         style={{
           width: "100%",
           background: "linear-gradient(135deg, #687fda, #485b9c)",
@@ -352,10 +347,7 @@ export default function UsersPage() {
                   {/* دکمه‌ها */}
                   <div style={{ display: "flex", gap: 4 }}>
                     <button
-                      onClick={() => {
-                        setEditingUser(user);
-                        setShowModal(true);
-                      }}
+                      onClick={() => router.push("/users/" + user.id + "/edit")}
                       style={{
                         width: 32,
                         height: 32,
@@ -410,67 +402,6 @@ export default function UsersPage() {
               </div>
             );
           })}
-        </div>
-      )}
-
-      {/* مدال ثبت/ویرایش */}
-      {showModal && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "#050912b8",
-            zIndex: 50,
-            display: "flex",
-            alignItems: "flex-end",
-            justifyContent: "center",
-            padding: 12,
-          }}
-          onClick={(e) => e.target === e.currentTarget && setShowModal(false)}
-        >
-          <div
-            style={{
-              width: "100%",
-              maxWidth: 480,
-              maxHeight: "90vh",
-              overflow: "auto",
-              background: "linear-gradient(145deg, #303b51, #222d42)",
-              border: "1px solid #ffffff22",
-              borderRadius: 23,
-              padding: 18,
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginBottom: 16,
-              }}
-            >
-              <h2 style={{ fontSize: 17, margin: 0 }}>
-                {editingUser ? "ویرایش کاربر" : "ثبت کاربر جدید"}
-              </h2>
-              <button
-                onClick={() => setShowModal(false)}
-                style={{
-                  background: "#ffffff12",
-                  border: 0,
-                  color: "white",
-                  borderRadius: 10,
-                  width: 32,
-                  height: 32,
-                  cursor: "pointer",
-                  fontSize: 18,
-                }}
-              >
-                ×
-              </button>
-            </div>
-            <p style={{ color: "#a9b4c8", fontSize: 12, textAlign: "center" }}>
-              فرم کامل در فاز بعدی پیاده‌سازی می‌شود.
-            </p>
-          </div>
         </div>
       )}
 
