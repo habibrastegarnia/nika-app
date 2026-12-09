@@ -110,16 +110,21 @@ jobs:
               await dialog.waitFor({ state: 'visible' });
               await dialog.locator('input').first().fill('کاربر آزمایش رابط کاربری');
               await dialog.locator('input').nth(1).fill('09999999999');
-              const unitSelect = dialog.locator('select').first();
-              if (!(await unitSelect.isDisabled())) {
-                const options = await unitSelect.locator('option').evaluateAll(nodes => nodes.map(n => ({ value: n.value, text: n.textContent?.trim() })));
+              const unitSelect = dialog.locator('label').filter({ hasText: 'واحد' }).locator('select');
+              if (await unitSelect.count()) {
+                const caretaker = dialog.getByLabel('سرایدار');
+                if (await caretaker.count()) {
+                  await caretaker.check();
+                  if (!(await unitSelect.isDisabled())) throw new Error('Unit selector should disable for caretaker');
+                  await caretaker.uncheck();
+                  if (await unitSelect.isDisabled()) throw new Error('Unit selector stayed disabled after unchecking caretaker');
+                }
+                const options = await unitSelect.locator('option').evaluateAll(nodes => nodes.map(n => ({ value: n.value })));
                 const candidate = options.find(o => o.value);
                 if (candidate) await unitSelect.selectOption(candidate.value);
               }
               await shot('10-create-form-filled');
-              await dialog.getByRole('button', { name: /بستن/ }).click().catch(async () => {
-                await dialog.locator('button').first().click();
-              });
+              await dialog.locator('.users-modal-head button').click();
             });
 
             await check('users search and filters respond', async () => {
