@@ -28,7 +28,7 @@ export async function GET(_req:Request,ctx:{params:Promise<{id:string}>}){
 export async function PUT(req:Request,ctx:{params:Promise<{id:string}>}){
  try{const a=await auth(true);if(!a?.canWrite)return NextResponse.json({error:"فقط رئیس هیئت‌مدیره یا دارنده مجوز users.manage اجازه ویرایش دارد"},{status:403});const {id}=await ctx.params,db=getDb();const target=await db.select().from(users).where(and(eq(users.id,id),eq(users.isTest,a.user.isTest))).get();if(!target)return NextResponse.json({error:"کاربر پیدا نشد"},{status:404});
  const b=await req.json() as {fullName?:string;phone?:string;gender?:string;unitIds?:string[];roles?:string[];password?:string;isActive?:boolean;sharePercent?:number};
- const fullName=b.fullName?.trim()||"",phone=digits(b.phone?.trim()||""),roles=[...new Set((b.roles||[]).filter(x=>allowedRoles.has(x)))],unitIds=[...new Set(b.unitIds||[])];
+ const fullName=b.fullName?.trim()||"",phone=digits(b.phone?.trim()||""),roles=Array.from(new Set((b.roles||[]).filter(x=>allowedRoles.has(x)))),unitIds=Array.from(new Set(b.unitIds||[]));
  if(fullName.length<3||!/^09\d{9}$/.test(phone))return NextResponse.json({error:"نام و شماره موبایل معتبر وارد کنید"},{status:400});
  if(!roles.length)return NextResponse.json({error:"حداقل یک نقش انتخاب کنید"},{status:400});
  if((roles.includes("owner")||roles.includes("resident"))&&!unitIds.length)return NextResponse.json({error:"برای مالک یا ساکن حداقل یک واحد لازم است"},{status:400});
