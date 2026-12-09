@@ -43,7 +43,10 @@ export default function UsersPage() {
       .then((res) => res.json())
       .then((data) => {
         const payload = data as { users?: UserItem[] };
-        setUsers(payload.users || []);
+        setUsers((payload.users || []).map((user) => ({
+          ...user,
+          units: Array.isArray(user.units) ? user.units : [],
+        })));
         setLoading(false);
       })
       .catch(() => setLoading(false));
@@ -57,7 +60,7 @@ export default function UsersPage() {
     const matchesSearch =
       u.fullName.includes(search) ||
       u.phone.includes(search) ||
-      u.units.some((unit) => unit.unitNumber.includes(search));
+      (u.units || []).some((unit) => unit.unitNumber.includes(search));
     const matchesFilter =
       filter === "all" || (filter === "active" ? u.isActive : !u.isActive);
     return matchesSearch && matchesFilter;
@@ -250,8 +253,9 @@ export default function UsersPage() {
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {filteredUsers.map((user) => {
-            const primaryUnit = user.units[0]?.unitNumber || "—";
-            const relation = user.units.length > 0 ? "مالک/ساکن" : "بدون واحد";
+            const userUnits = user.units || [];
+            const primaryUnit = userUnits[0]?.unitNumber || "—";
+            const relation = userUnits.length > 0 ? "مالک/ساکن" : "بدون واحد";
             return (
               <div
                 key={user.id}
