@@ -3,8 +3,9 @@ import { and,eq } from "drizzle-orm";
 import { getSessionWithUser } from "@/lib/auth/session";
 import { getUserRoles } from "@/lib/db/queries";
 import { getDb } from "@/lib/db";
-import { users,units,userRoles,unitOwnerships,unitResidencies,payments,ownerPayments } from "@/lib/db/schema";
+import { users,units,userRoles,unitOwnerships,unitResidencies,payments,ownerPayments,chargeSettings } from "@/lib/db/schema";
 const today=()=>new Date().toISOString().slice(0,10);
+const todayJ=()=>{const p=new Intl.DateTimeFormat("en-US-u-ca-persian",{timeZone:"Asia/Tehran",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const g=(t:string)=>p.find(x=>x.type===t)?.value||"00";return g("year")+"-"+g("month")+"-"+g("day");};
 const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return d.toISOString().slice(0,10);};
 const active=(s:string,e:string|null)=>s<=today()&&(!e||e>=today());
 const digits=(v:string)=>v.replace(/[۰-۹٠-٩]/g,d=>{const f="۰۱۲۳۴۵۶۷۸۹",a="٠١٢٣٤٥٦٧٨٩",n=f.indexOf(d);return String(n>=0?n:a.indexOf(d));});
@@ -21,8 +22,10 @@ async function relationData(id:string,test:boolean,db:ReturnType<typeof getDb>){
 }
 export async function GET(_req:Request,ctx:{params:Promise<{id:string}>}){
  try{const a=await auth(false);if(!a)return NextResponse.json({error:"دسترسی مجاز نیست"},{status:403});const {id}=await ctx.params,db=getDb();const u=await db.select().from(users).where(and(eq(users.id,id),eq(users.isTest,a.user.isTest))).get();if(!u)return NextResponse.json({error:"کاربر پیدا نشد"},{status:404});
- const [{relations,roles},p,op]=await Promise.all([relationData(id,u.isTest,db),db.select().from(payments).where(and(eq(payments.userId,id),eq(payments.isTest,u.isTest))).all(),db.select().from(ownerPayments).where(and(eq(ownerPayments.userId,id),eq(ownerPayments.isTest,u.isTest))).all()]);
- const all=[...p,...op];return NextResponse.json({user:{id:u.id,fullName:u.fullName,phone:u.phone,gender:u.gender,isActive:u.isActive,isTest:u.isTest,createdAt:u.createdAt,relations,roles,financial:{approved:all.filter(x=>x.status==="approved").length,pending:all.filter(x=>x.status==="pending").length,rejected:all.filter(x=>x.status==="rejected").length,debtMonths:null}}});
+ const [{relations,roles},p,op,settings]=await Promise.all([relationData(id,u.isTest,db),db.select().from(payments).where(and(eq(payments.userId,id),eq(payments.isTest,u.isTest))).all(),db.select().from(ownerPayments).where(and(eq(ownerPayments.userId,id),eq(ownerPayments.isTest,u.isTest))).all(),db.select().from(chargeSettings).where(eq(chargeSettings.isTest,u.isTest)).all()]);
+ const all=[...p,...op],resUnits=relations.filter(x=>x.labels.includes("ساکن")).map(x=>x.unitId),start=settings.map(x=>x.effectiveFrom.slice(0,7)).sort()[0],end=todayJ().slice(0,7);let debtMonths=0;
+ if(start&&start<=end){const periods:string[]=[];let y=Number(start.slice(0,4)),m=Number(start.slice(5,7)),ey=Number(end.slice(0,4)),em=Number(end.slice(5,7));while(y<ey||(y===ey&&m<=em)){periods.push(y+"-"+String(m).padStart(2,"0"));if(++m===13){m=1;y++;}if(periods.length>240)break;}for(const unitId of resUnits){const covered=new Set(p.filter(x=>x.unitId===unitId&&(x.status==="approved"||x.status==="pending")).map(x=>x.forMonth));debtMonths+=periods.filter(x=>!covered.has(x)).length;}}
+ return NextResponse.json({user:{id:u.id,fullName:u.fullName,phone:u.phone,gender:u.gender,isActive:u.isActive,isTest:u.isTest,createdAt:u.createdAt,relations,roles,financial:{approved:all.filter(x=>x.status==="approved").length,pending:all.filter(x=>x.status==="pending").length,rejected:all.filter(x=>x.status==="rejected").length,debtMonths}}});
  }catch(e){console.error("User detail GET",e);return NextResponse.json({error:"دریافت اطلاعات کاربر ناموفق بود"},{status:500});}
 }
 export async function PUT(req:Request,ctx:{params:Promise<{id:string}>}){
