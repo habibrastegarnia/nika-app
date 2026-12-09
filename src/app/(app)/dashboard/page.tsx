@@ -375,6 +375,10 @@ export default function DashboardPage() {
                 window.location.assign("/users");
                 return;
               }
+              if (label === "امور مالی") {
+                window.location.assign("/payments");
+                return;
+              }
               if (label === "پیام کاربران") {
                 setDialog({ kind: "messages" });
               } else {
