@@ -15,9 +15,9 @@ const readRoles=new Set(["chairman","board_chairman","users.manage","مدیر س
 async function access(write=false){
  const ctx=await getSessionWithUser();if(!ctx)return null;
  const roles=await getUserRoles(ctx.session.userId,ctx.session.activeUnitId);
- const names=new Set(roles.map(x=>x.role));
- const canWrite=[...names].some(x=>writeRoles.has(x));
- const allowed=[...names].some(x=>(write?writeRoles:readRoles).has(x));
+ const names=roles.map(x=>x.role);
+ const canWrite=names.some(x=>writeRoles.has(x));
+ const allowed=names.some(x=>(write?writeRoles:readRoles).has(x));
  return allowed?{...ctx,canWrite}:null;
 }
 async function relationsFor(userId:string,isTest:boolean,db:ReturnType<typeof getDb>){
@@ -48,7 +48,7 @@ export async function POST(request:Request){
  try{
   const ctx=await access(true);if(!ctx?.canWrite)return NextResponse.json({error:"فقط رئیس هیئت‌مدیره یا دارنده مجوز users.manage می‌تواند کاربر ثبت کند"},{status:403});
   const b=await request.json() as {fullName?:string;phone?:string;gender?:string;unitIds?:string[];roles?:string[];password?:string;isActive?:boolean;sharePercent?:number};
-  const fullName=b.fullName?.trim()||"",phone=digits(b.phone?.trim()||""),roles=[...new Set((b.roles||[]).filter(x=>roleSet.has(x)))],unitIds=[...new Set(b.unitIds||[])];
+  const fullName=b.fullName?.trim()||"",phone=digits(b.phone?.trim()||""),roles=Array.from(new Set((b.roles||[]).filter(x=>roleSet.has(x)))),unitIds=Array.from(new Set(b.unitIds||[]));
   if(fullName.length<3||!/^09\d{9}$/.test(phone))return NextResponse.json({error:"نام کامل و شماره موبایل معتبر وارد کنید"},{status:400});
   if(!roles.length)return NextResponse.json({error:"حداقل یک نقش انتخاب کنید"},{status:400});
   if((roles.includes("owner")||roles.includes("resident"))&&!unitIds.length)return NextResponse.json({error:"برای مالک یا ساکن حداقل یک واحد انتخاب کنید"},{status:400});
