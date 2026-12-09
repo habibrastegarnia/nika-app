@@ -1475,3 +1475,24 @@ html[data-theme="light"] .weekly-event p{color:#687991}
 .payments-debt-months{display:block;color:#e9a2a2;font-size:10px;line-height:1.8}
 
 .payments-date .rmdp-container{flex:1;min-width:0}.payments-date .payments-date-input{width:100%;min-height:41px;border:0;background:transparent;color:#f3f6fc;padding:8px 0;font:12px IRANYekanWeb;outline:0}.rmdp-wrapper{z-index:1200}
+
+/* User management filters, detail modal and multi-unit editor */
+.users-filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:-5px 0 15px}
+.users-filters select{min-width:0;width:100%;height:39px;padding:0 10px;border:1px solid #ffffff18;border-radius:12px;background:#30394b;color:#dce5f7;font:11px IRANYekanWeb;outline:none}
+.users-unit-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-height:150px;overflow:auto}
+.users-unit-options label{display:flex;align-items:center;gap:7px;color:#d4deef;font-size:11px}
+.users-unit-options input,.users-active-toggle input{accent-color:#8296e8}
+.users-active-toggle{display:flex;align-items:center;gap:8px;color:#d4deef;font-size:12px;margin:12px 0}
+.users-detail{display:grid;gap:11px;color:#d4deef;font-size:12px;line-height:1.9}
+.users-detail>p{margin:0;padding:8px 10px;border-radius:10px;background:#ffffff08}
+.users-detail-name{display:flex;align-items:center;gap:12px;padding:7px 0 13px;border-bottom:1px solid #ffffff15}
+.users-detail-name .user-avatar{flex:0 0 48px;width:48px;height:48px}
+.users-detail-name>div:last-child{display:grid;gap:3px;min-width:0}
+.users-detail-name strong{font-size:15px}
+.users-detail-name small{font-size:11px;color:#aebbd0;direction:ltr;text-align:right}
+.users-financial{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border:1px solid #ffffff15;border-radius:13px;background:#ffffff07}
+.users-financial strong{grid-column:1/-1;color:#eaf0fb;font-size:12px}
+.users-financial span{font-size:10px;color:#b9c7dc}
+.users-danger{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;padding:11px;border:1px solid #e58a8a55;border-radius:12px;background:#9c343422;color:#ffb7b7;font:12px IRANYekanWeb;cursor:pointer}
+.users-danger:disabled{opacity:.6}
+@media(max-width:430px){.users-filters select{font-size:10px}.users-unit-options{grid-template-columns:1fr 1fr}.users-financial{gap:6px;padding:10px}}
