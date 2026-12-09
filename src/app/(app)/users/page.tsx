@@ -41,7 +41,7 @@ export default function UsersPage() {
     setLoading(true);
     fetch("/api/users")
       .then((res) => res.json())
-      .then((data) => {
+      .then((data: { users?: UserItem[] }) => {
         setUsers(data.users || []);
         setLoading(false);
       })
