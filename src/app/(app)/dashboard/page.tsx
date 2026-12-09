@@ -221,21 +221,6 @@ function BoardSlide({
 export default function DashboardPage() {
   const [activeSlide, setActiveSlide] = useState(0);
   const [dialog, setDialog] = useState<DialogState>(null);
-  const [canManageUsers, setCanManageUsers] = useState(false);
-  useEffect(() => {
-    fetch("/api/auth/me", { cache: "no-store" })
-      .then((response) => response.ok ? response.json() : null)
-      .then((data: unknown) => {
-        const roles = (data as { user?: { roles?: string[] } } | null)?.user?.roles ?? [];
-        setCanManageUsers(roles.some((role) => [
-          "system_admin", "chairman", "board_chairman", "board_member",
-          "financial_manager", "executive_manager",
-          "مدیر سامانه", "رئیس هیئت‌مدیره", "رئیس هیات‌مدیره",
-          "عضو هیئت‌مدیره", "عضو هیات‌مدیره", "مدیر مالی", "مدیر اجرایی",
-        ].includes(role)));
-      })
-      .catch(() => setCanManageUsers(false));
-  }, []);
   const touchStartX = useRef<number | null>(null);
 
   const slideCount = 4;
@@ -380,7 +365,7 @@ export default function DashboardPage() {
         className="categories is-manager"
         aria-label="دسترسی سریع"
       >
-        {shortcuts.filter(({ label }) => label !== "کاربران" || canManageUsers).map(({ label, icon: Icon, description }) => (
+        {shortcuts.map(({ label, icon: Icon, description }) => (
           <button
             key={label}
             type="button"
