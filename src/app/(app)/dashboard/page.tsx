@@ -1,322 +1,493 @@
+
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import {
-  Home,
-  User,
   Wallet,
+  CalendarDays,
   MessageSquare,
+  ClipboardList,
   Users,
-  FileText,
-  Calendar,
-  Settings,
-  LogOut,
-  Sun,
-  Moon,
+  BookOpen,
+  Inbox,
+  Send,
+  PenSquare,
+  ChevronLeft,
+  ChevronRight,
+  Building2,
+  X,
 } from "lucide-react";
 
-interface UserData {
-  id: string;
-  fullName: string;
-  phone: string;
-  roles: string[];
-  activeUnitId: string | null;
-  units: Array<{ id: string; unitNumber: string }>;
+type DialogState =
+  | { kind: "messages" }
+  | { kind: "info"; title: string; description: string }
+  | null;
+
+const shortcuts = [
+  {
+    label: "کاربران",
+    icon: Users,
+    description: "مدیریت اطلاعات و دسترسی کاربران ساختمان",
+  },
+  {
+    label: "امور مالی",
+    icon: Wallet,
+    description: "صندوق شارژ ماهیانه و صندوق مالکانه",
+  },
+  {
+    label: "تقویم",
+    icon: CalendarDays,
+    description: "تقویم شمسی و رویدادهای ساختمان",
+  },
+  {
+    label: "پیام کاربران",
+    icon: MessageSquare,
+    description: "مدیریت پیام‌های کاربران",
+  },
+  {
+    label: "درخواست‌ها",
+    icon: ClipboardList,
+    description: "ثبت و پیگیری درخواست‌های ساختمان",
+  },
+  {
+    label: "مقررات",
+    icon: BookOpen,
+    description: "مشاهده مقررات و مصوبات ساختمان",
+  },
+];
+
+function FinanceSlide({
+  title,
+  subtitle,
+  rows,
+}: {
+  title: string;
+  subtitle: string;
+  rows: { label: string; detail: string; color: string }[];
+}) {
+  return (
+    <article className="slide financial">
+      <div className="slide-head">
+        <div>
+          <div className="slide-title">{title}</div>
+          <div className="total">{subtitle}</div>
+        </div>
+        <Wallet size={23} strokeWidth={1.7} />
+      </div>
+
+      <div className="slide-body">
+        <div className="donut-wrap">
+          <svg
+            className="donut"
+            viewBox="0 0 120 120"
+            role="img"
+            aria-label="نمودار وضعیت صندوق"
+          >
+            <circle
+              cx="60"
+              cy="60"
+              r="47"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="13"
+              opacity=".13"
+            />
+            <text
+              x="60"
+              y="65"
+              textAnchor="middle"
+              fill="currentColor"
+              fontSize="19"
+              fontWeight="700"
+            >
+              —
+            </text>
+          </svg>
+        </div>
+
+        <div className="legend">
+          {rows.map((row) => (
+            <div key={row.label}>
+              <div className="fin-label">
+                <span
+                  className="legend-dot"
+                  style={{ background: row.color, display: "inline-block", marginLeft: 5 }}
+                />
+                {row.label}
+              </div>
+              <div className="fin-percent">—</div>
+              <div className="fin-detail">{row.detail}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </article>
+  );
 }
 
-const NAV_ITEMS: Record<string, Array<{ icon: any; label: string; href: string }>> = {
-  resident: [
-    { icon: Home, label: "خانه", href: "/dashboard" },
-    { icon: Wallet, label: "شارژ من", href: "/payments" },
-    { icon: MessageSquare, label: "تابلو", href: "/board" },
-    { icon: MessageSquare, label: "پیام‌ها", href: "/messages" },
-    { icon: User, label: "حساب من", href: "/profile" },
-  ],
-  owner: [
-    { icon: Home, label: "خانه", href: "/dashboard" },
-    { icon: Wallet, label: "شارژ مالکانه", href: "/owner-payments" },
-    { icon: FileText, label: "واحدها", href: "/units" },
-    { icon: MessageSquare, label: "تابلو", href: "/board" },
-    { icon: MessageSquare, label: "پیام‌ها", href: "/messages" },
-  ],
-  finance: [
-    { icon: Home, label: "داشبورد", href: "/dashboard" },
-    { icon: FileText, label: "تأیید واریزی", href: "/finance/approve" },
-    { icon: Wallet, label: "هزینه‌ها", href: "/finance/expenses" },
-    { icon: FileText, label: "گزارش‌ها", href: "/finance/reports" },
-    { icon: MessageSquare, label: "پیام‌ها", href: "/messages" },
-  ],
-  chair: [
-    { icon: Home, label: "داشبورد", href: "/dashboard" },
-    { icon: Users, label: "مدیریت کاربران", href: "/users" },
-    { icon: FileText, label: "مدیریت واحدها", href: "/units" },
-    { icon: Settings, label: "تنظیمات", href: "/settings" },
-    { icon: FileText, label: "گزارش‌ها", href: "/reports" },
-  ],
-  executive: [
-    { icon: Home, label: "داشبورد", href: "/dashboard" },
-    { icon: Wallet, label: "ثبت هزینه", href: "/expenses/create" },
-    { icon: FileText, label: "پیگیری هزینه", href: "/expenses/track" },
-    { icon: Calendar, label: "تقویم", href: "/calendar" },
-    { icon: MessageSquare, label: "پیام‌ها", href: "/messages" },
-  ],
-  janitor: [
-    { icon: MessageSquare, label: "تابلو", href: "/board" },
-    { icon: MessageSquare, label: "پیام‌ها", href: "/messages" },
-  ],
-};
-
-export default function DashboardPage() {
-  const router = useRouter();
-  const [user, setUser] = useState<UserData | null>(null);
-  const [activeRole, setActiveRole] = useState("resident");
-  const [loading, setLoading] = useState(true);
-  const [darkMode, setDarkMode] = useState(true);
-
-  // تشخیص تم ذخیره‌شده
-  useEffect(() => {
-    const savedTheme = localStorage.getItem("nika-theme");
-    if (savedTheme === "light") {
-      setDarkMode(false);
-      document.documentElement.setAttribute("data-theme", "light");
-    } else {
-      setDarkMode(true);
-      document.documentElement.removeAttribute("data-theme");
-    }
-  }, []);
-
-  const toggleTheme = () => {
-    const newMode = !darkMode;
-    setDarkMode(newMode);
-    if (newMode) {
-      document.documentElement.removeAttribute("data-theme");
-      localStorage.setItem("nika-theme", "dark");
-    } else {
-      document.documentElement.setAttribute("data-theme", "light");
-      localStorage.setItem("nika-theme", "light");
-    }
-  };
-
-  useEffect(() => {
-    fetch("/api/auth/me")
-      .then(async (res) => (res.ok ? (await res.json()) as { user?: UserData } : null))
-      .then((data) => {
-        if (!data?.user) {
-          router.push("/login");
-          return;
-        }
-        setUser(data.user);
-        if (data.user.roles.includes("chairman")) setActiveRole("chair");
-        else if (data.user.roles.includes("financial_manager")) setActiveRole("finance");
-        else if (data.user.roles.includes("executive_manager")) setActiveRole("executive");
-        else if (data.user.roles.includes("owner")) setActiveRole("owner");
-        else setActiveRole("resident");
-        setLoading(false);
-      })
-      .catch(() => router.push("/login"));
-  }, [router]);
-
-  const handleLogout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/login");
-    router.refresh();
-  };
-
-  if (loading || !user) {
-    return (
-      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "100vh", color: "#a9b4c8" }}>
-        در حال بارگذاری...
-      </div>
-    );
-  }
-
-  const navItems = NAV_ITEMS[activeRole] || NAV_ITEMS.resident;
+function CalendarSlide() {
+  const weekdays = ["ش", "ی", "د", "س", "چ", "پ", "ج"];
+  const days = Array.from({ length: 30 }, (_, index) => index + 1);
 
   return (
-    <main className="phone">
-      {/* هدر با دکمه تم و خروج */}
-      <header className="header">
-        <div className="avatar">{user.fullName.charAt(0)}</div>
-        <div className="headcopy">
-          <strong>{user.fullName}</strong>
-          <small>
-            {user.roles.join(" / ")} {user.activeUnitId ? `· واحد ${user.activeUnitId}` : ""}
-          </small>
+    <article className="slide calendar">
+      <div className="slide-head">
+        <div>
+          <div className="slide-title">تقویم ماهانه ساختمان</div>
+          <div className="total">تقویم شمسی و رویدادهای ساختمان</div>
         </div>
-        <div className="tools">
-          {/* دکمه تغییر تم */}
-          <button className="tool" onClick={toggleTheme} title={darkMode ? "حالت روشن" : "حالت تاریک"}>
-            {darkMode ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
-          {/* دکمه خروج */}
-          <button
-            className="tool"
-            onClick={handleLogout}
-            title="خروج از حساب"
-            style={{ color: "#f0a0ad" }}
-          >
-            <LogOut size={18} />
-          </button>
-        </div>
-      </header>
-
-      {/* اسلایدر */}
-      <section className="panel carousel">
-        <div className="track" id="track">
-          <article className="slide">
-            <div className="slide-title">شارژ ماهیانه</div>
-            <div className="sub">وضعیت پرداخت · آذر ۱۴۰۵</div>
-            <div className="slide-body">
-              <svg className="donut" viewBox="0 0 160 160">
-                <circle cx="80" cy="80" r="56" fill="none" stroke="#dce7e1" strokeWidth="24" />
-                <circle cx="80" cy="80" r="56" fill="none" stroke="#83b99a" strokeWidth="24" strokeDasharray="31 352" strokeDashoffset="0" transform="rotate(-90 80 80)" />
-                <circle cx="80" cy="80" r="56" fill="none" stroke="#16845b" strokeWidth="24" strokeDasharray="253 352" strokeDashoffset="-31" transform="rotate(-90 80 80)" />
-                <text x="80" y="77" textAnchor="middle" fill="currentColor" fontSize="17" fontWeight="bold">۸۱٪</text>
-                <text x="80" y="94" textAnchor="middle" fill="currentColor" fontSize="9">وصول</text>
-              </svg>
-              <div className="legend">
-                <div><span className="dot" style={{ background: "#16845b" }}></span>وصول‌شده<b>۲۵٬۹۶۰٬۰۰۰ تومان</b></div>
-                <div><span className="dot" style={{ background: "#83b99a" }}></span>در انتظار تأیید<b>۳٬۰۰۰٬۰۰۰ تومان</b></div>
-                <div><span className="dot" style={{ background: "#dce7e1" }}></span>پرداخت ثبت‌نشده<b>۳٬۰۴۰٬۰۰۰ تومان</b></div>
-              </div>
-            </div>
-          </article>
-          <article className="slide">
-            <div className="slide-title">توزیع هزینه‌های صندوق جاری</div>
-            <div className="sub">مجموع هزینه‌های قطعی · آذر ۱۴۰۵</div>
-            <div className="slide-body">
-              <svg className="donut" viewBox="0 0 160 160">
-                <circle cx="80" cy="80" r="56" fill="none" stroke="#3b82f6" strokeWidth="24" strokeDasharray="105 352" />
-                <circle cx="80" cy="80" r="56" fill="none" stroke="#16a34a" strokeWidth="24" strokeDasharray="75 352" strokeDashoffset="-105" />
-                <circle cx="80" cy="80" r="56" fill="none" stroke="#eab308" strokeWidth="24" strokeDasharray="65 352" strokeDashoffset="-180" />
-                <circle cx="80" cy="80" r="56" fill="none" stroke="#f97316" strokeWidth="24" strokeDasharray="107 352" strokeDashoffset="-245" />
-              </svg>
-              <div className="legend">
-                <div>قبوض آب و برق<b>۳۵٪</b></div>
-                <div>حقوق و دستمزد<b>۲۴٪</b></div>
-                <div>نظافت و نگهداری<b>۱۹٪</b></div>
-                <div>تعمیرات و تأسیسات<b>۲۲٪</b></div>
-              </div>
-            </div>
-          </article>
-          <article className="slide">
-            <div className="slide-title">تقویم ماهانه ساختمان</div>
-            <div className="sub">آذر ۱۴۰۵</div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(7,1fr)", gap: 6, marginTop: 16, textAlign: "center", fontSize: 10, color: "var(--muted)" }}>
-              <span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span>
-              <span>۱</span><span>۲</span><span>۳</span><span>۴</span><span>۵</span><span>۶</span><span style={{ color: "#e77b83" }}>۷</span>
-              <span>۸</span><span>۹</span><span>۱۰</span><span>۱۱</span><span>۱۲</span><span>۱۳</span><span style={{ color: "#e77b83" }}>۱۴</span>
-              <span>۱۵</span><span>۱۶</span><span>۱۷</span><span style={{ background: "#55c99a", color: "#152336", borderRadius: "50%", padding: 5 }}>۱۸</span><span>۱۹</span><span>۲۰</span><span>۲۱</span>
-            </div>
-          </article>
-          <article className="slide">
-            <div className="slide-title">تابلوی ساختمان</div>
-            <div className="board-card">
-              <div className="board-art">⌂</div>
-              <div className="board-copy">
-                <small>مدیریت · ۲ آذر ۱۴۰۵</small>
-                <strong>اطلاعیه سرویس دوره‌ای آسانسور</strong>
-                <p>ساکنان گرامی، سرویس دوره‌ای آسانسور روز چهارشنبه انجام می‌شود.</p>
-              </div>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      {/* میانبرهای داینامیک */}
-      <section className="categories">
-        {activeRole === "chair" && (
-          <>
-            <button className="category" onClick={() => router.push("/users")}>
-              <Users size={24} className="caticon" />
-              مدیریت کاربران
-            </button>
-            <button className="category" onClick={() => router.push("/units")}>
-              <FileText size={24} className="caticon" />
-              مدیریت واحدها
-            </button>
-            <button className="category" onClick={() => router.push("/settings")}>
-              <Settings size={24} className="caticon" />
-              تنظیمات شارژ
-            </button>
-          </>
-        )}
-        {activeRole === "finance" && (
-          <>
-            <button className="category" onClick={() => router.push("/finance/approve")}>
-              <FileText size={24} className="caticon" />
-              تأیید واریزی
-            </button>
-            <button className="category" onClick={() => router.push("/finance/expenses")}>
-              <Wallet size={24} className="caticon" />
-              ثبت هزینه
-            </button>
-            <button className="category" onClick={() => router.push("/finance/reports")}>
-              <FileText size={24} className="caticon" />
-              گزارش‌ها
-            </button>
-          </>
-        )}
-        {(activeRole === "resident" || activeRole === "owner") && (
-          <>
-            <button className="category"><FileText size={24} className="caticon" />مقررات</button>
-            <button className="category"><Calendar size={24} className="caticon" />تقویم</button>
-            <button className="category"><MessageSquare size={24} className="caticon" />درخواست‌ها</button>
-          </>
-        )}
-        {activeRole === "executive" && (
-          <>
-            <button className="category"><Wallet size={24} className="caticon" />ثبت هزینه</button>
-            <button className="category"><FileText size={24} className="caticon" />پیگیری هزینه</button>
-            <button className="category"><Calendar size={24} className="caticon" />تقویم</button>
-          </>
-        )}
-      </section>
-
-      {/* چرخه پیام‌ها */}
-      <div className="notice-head">
-        <h2>♧ پیام کاربران</h2>
-        <button>نمایش همه ←</button>
+        <CalendarDays size={23} strokeWidth={1.7} />
       </div>
-      <section className="notice">
-        <div className="viewport" id="viewport">
-          <div className="msg active">
-            <div className="meta"><span>واحد ۱۰۱ · ساکن</span><span>امروز، ۱۰:۲۵</span></div>
-            <strong>پیشنهاد برای فضای سبز</strong>
-            <p>اگر موافق باشید برای ورودی ساختمان چند گلدان مقاوم به سرما تهیه کنیم.</p>
+
+      <div className="slide-body">
+        <div className="page-calendar" aria-label="تقویم ماهانه">
+          {weekdays.map((day) => (
+            <span key={day} className="dow">
+              {day}
+            </span>
+          ))}
+
+          {days.map((day) => (
+            <span key={day} className="day-cell">
+              {day.toLocaleString("fa-IR")}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="tap-note">
+        رویدادهای ساختمان در تقویم نمایش داده می‌شوند.
+      </div>
+    </article>
+  );
+}
+
+function BoardSlide({
+  onOpen,
+}: {
+  onOpen: () => void;
+}) {
+  return (
+    <article className="slide board">
+      <div className="slide-head">
+        <div>
+          <div className="slide-title">تابلوی ساختمان</div>
+          <div className="total">اطلاعیه‌ها و اخبار مجتمع</div>
+        </div>
+        <Building2 size={23} strokeWidth={1.7} />
+      </div>
+
+      <div className="slide-body">
+        <div className="board-card">
+          <div className="board-photo">
+            <Building2
+              size={48}
+              color="#dce8ff"
+              strokeWidth={1.2}
+            />
           </div>
-          <div className="msg next">
-            <div className="meta"><span>واحد ۲۰۸ · مالک</span><span>دیروز، ۱۸:۴۰</span></div>
-            <strong>تشکر از مدیریت</strong>
-            <p>از پیگیری و رسیدگی سریع به مشکل روشنایی پارکینگ سپاسگزارم.</p>
-          </div>
-          <div className="msg hidden">
-            <div className="meta"><span>واحد ۱۱۵ · ساکن</span><span>۲ روز قبل</span></div>
-            <strong>یادآوری نظافت</strong>
-            <p>لطفاً در صورت امکان برنامه نظافت راه‌پله‌ها اطلاع‌رسانی شود.</p>
-          </div>
-          <div className="msg hidden">
-            <div className="meta"><span>واحد ۳۰۲ · مالک/ساکن</span><span>۳ روز قبل</span></div>
-            <strong>جلسه ساختمان</strong>
-            <p>پیشنهاد می‌کنم زمان جلسه بعدی در تقویم ساختمان ثبت شود.</p>
+
+          <div className="board-content">
+            <div className="board-meta">
+              <span>تابلوی عمومی</span>
+              <span className="source">ساختمان نیکا</span>
+            </div>
+
+            <div className="board-title">
+              پیام‌ها و اطلاعیه‌های ساختمان
+            </div>
+
+            <div className="board-text">
+              اطلاعیه‌های عمومی ساختمان در این قسمت نمایش داده می‌شوند.
+            </div>
+
+            <div className="board-bottom">
+              <span>مشاهده اطلاعیه‌های ثبت‌شده</span>
+              <button
+                type="button"
+                className="board-all"
+                onClick={onOpen}
+              >
+                مشاهده
+              </button>
+            </div>
           </div>
         </div>
-        <div className="notice-foot">
-          <span id="status">پیام ۱ از ۴</span>
-          <button id="pause">توقف پخش</button>
+      </div>
+    </article>
+  );
+}
+
+export default function DashboardPage() {
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [dialog, setDialog] = useState<DialogState>(null);
+  const touchStartX = useRef<number | null>(null);
+
+  const slideCount = 4;
+
+  const moveSlide = (direction: number) => {
+    setActiveSlide(
+      (current) => (current + direction + slideCount) % slideCount
+    );
+  };
+
+  const openInfo = (title: string, description: string) => {
+    setDialog({ kind: "info", title, description });
+  };
+
+  const handleTouchStart = (event: React.TouchEvent<HTMLElement>) => {
+    touchStartX.current = event.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (event: React.TouchEvent<HTMLElement>) => {
+    if (touchStartX.current === null) return;
+
+    const endX = event.changedTouches[0]?.clientX ?? touchStartX.current;
+    const distance = endX - touchStartX.current;
+
+    if (Math.abs(distance) > 45) {
+      moveSlide(distance > 0 ? 1 : -1);
+    }
+
+    touchStartX.current = null;
+  };
+
+  return (
+    <>
+      <section
+        id="carousel"
+        className="panel carousel"
+        aria-label="خلاصه وضعیت ساختمان"
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
+        <div
+          className="track"
+          style={{
+            transform: `translateX(-${activeSlide * 100}%)`,
+          }}
+        >
+          <FinanceSlide
+            title="صندوق جاری"
+            subtitle="وضعیت شارژ ماهیانه"
+            rows={[
+              {
+                label: "وصول‌شده",
+                detail: "مبالغ تأییدشده",
+                color: "#16845b",
+              },
+              {
+                label: "در انتظار تأیید",
+                detail: "پرداخت‌های بررسی‌نشده",
+                color: "#83b99a",
+              },
+              {
+                label: "مانده پرداخت",
+                detail: "وضعیت پرداخت واحدها",
+                color: "#dce7e1",
+              },
+            ]}
+          />
+
+          <FinanceSlide
+            title="صندوق مالکانه"
+            subtitle="وضعیت منابع و هزینه‌ها"
+            rows={[
+              {
+                label: "منابع صندوق",
+                detail: "مبالغ تأمین‌شده",
+                color: "#16845b",
+              },
+              {
+                label: "هزینه‌ها",
+                detail: "هزینه‌های قطعی",
+                color: "#e8a65d",
+              },
+              {
+                label: "مانده صندوق",
+                detail: "موجودی فعلی",
+                color: "#83b99a",
+              },
+            ]}
+          />
+
+          <CalendarSlide />
+
+          <BoardSlide
+            onOpen={() =>
+              openInfo(
+                "تابلوی ساختمان",
+                "اطلاعیه‌های عمومی ساختمان در این بخش نمایش داده می‌شوند."
+              )
+            }
+          />
+        </div>
+
+        <div className="slide-controls">
+          <button
+            type="button"
+            className="slide-arrow"
+            aria-label="اسلاید قبلی"
+            onClick={() => moveSlide(-1)}
+          >
+            <ChevronLeft size={17} />
+          </button>
+
+          <div className="slide-dots">
+            {Array.from({ length: slideCount }, (_, index) => (
+              <button
+                key={index}
+                type="button"
+                className={`slide-dot ${
+                  activeSlide === index ? "active" : ""
+                }`}
+                aria-label={`اسلاید ${index + 1}`}
+                aria-current={
+                  activeSlide === index ? "true" : undefined
+                }
+                onClick={() => setActiveSlide(index)}
+              />
+            ))}
+          </div>
+
+          <button
+            type="button"
+            className="slide-arrow"
+            aria-label="اسلاید بعدی"
+            onClick={() => moveSlide(1)}
+          >
+            <ChevronRight size={17} />
+          </button>
         </div>
       </section>
 
-      {/* نوار پایین داینامیک */}
-      <nav className="bottom">
-        {navItems.map((item, i) => (
-          <button key={i} className="nav" onClick={() => router.push(item.href)}>
-            <item.icon size={20} />
-            <span>{item.label}</span>
+      <section
+        className="categories is-manager"
+        aria-label="دسترسی سریع"
+      >
+        {shortcuts.map(({ label, icon: Icon, description }) => (
+          <button
+            key={label}
+            type="button"
+            className="category"
+            onClick={() => {
+              if (label === "کاربران") {
+                window.location.assign("/users");
+                return;
+              }
+              if (label === "امور مالی") {
+                window.location.assign("/payments");
+                return;
+              }
+              if (label === "پیام کاربران") {
+                setDialog({ kind: "messages" });
+              } else {
+                openInfo(label, description);
+              }
+            }}
+          >
+            <span className="cat-icon">
+              <Icon />
+            </span>
+            <span>{label}</span>
           </button>
         ))}
-      </nav>
-    </main>
+      </section>
+
+      <div id="noticeHead" className="notice-head">
+        <h2>پیام کاربران</h2>
+        <button
+          type="button"
+          onClick={() => setDialog({ kind: "messages" })}
+        >
+          مشاهده پیام‌ها
+        </button>
+      </div>
+
+      <section
+        id="noticeCard"
+        className="notice"
+        aria-label="پیام‌های عمومی"
+      >
+        <div className="page-empty">
+          هنوز پیام عمومی برای نمایش وجود ندارد.
+        </div>
+      </section>
+
+      {dialog && (
+        <div
+          className="modal-backdrop open"
+          onClick={() => setDialog(null)}
+          role="presentation"
+        >
+          <section
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label={
+              dialog.kind === "messages"
+                ? "پیام کاربران"
+                : dialog.title
+            }
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="modal-top">
+              <h3>
+                {dialog.kind === "messages"
+                  ? "پیام کاربران"
+                  : dialog.title}
+              </h3>
+
+              <button
+                type="button"
+                className="close"
+                aria-label="بستن"
+                onClick={() => setDialog(null)}
+              >
+                <X size={17} />
+              </button>
+            </div>
+
+            {dialog.kind === "messages" ? (
+              <div className="message-hub-actions">
+                {[
+                  {
+                    label: "دریافتی",
+                    icon: Inbox,
+                    description: "صندوق پیام‌های دریافتی",
+                  },
+                  {
+                    label: "ارسالی",
+                    icon: Send,
+                    description: "صندوق پیام‌های ارسالی",
+                  },
+                  {
+                    label: "پیام جدید",
+                    icon: PenSquare,
+                    description: "ارسال پیام عمومی یا مدیریتی",
+                  },
+                ].map(({ label, icon: Icon, description }) => (
+                  <button
+                    key={label}
+                    type="button"
+                    className="message-hub-action"
+                    onClick={() => openInfo(label, description)}
+                  >
+                    <span className="message-hub-icon">
+                      <Icon />
+                    </span>
+                    <strong>{label}</strong>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="modal-content">
+                <p>{dialog.description}</p>
+              </div>
+            )}
+          </section>
+        </div>
+      )}
+    </>
   );
 }
