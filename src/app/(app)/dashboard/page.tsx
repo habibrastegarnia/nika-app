@@ -25,11 +25,6 @@ type DialogState =
 
 const shortcuts = [
   {
-    label: "واحدها",
-    icon: Users,
-    description: "مشاهده واحدها و اطلاعات مالکیت و سکونت",
-  },
-  {
     label: "کاربران",
     icon: Users,
     description: "مدیریت اطلاعات و دسترسی کاربران ساختمان",
