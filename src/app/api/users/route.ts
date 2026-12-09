@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { and, eq, isNull, lte, or, gte } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { getSession } from "@/lib/auth/session";
 import { getUserRoles } from "@/lib/db/queries";
 import { getDb } from "@/lib/db";
