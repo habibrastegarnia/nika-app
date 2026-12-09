@@ -5,12 +5,23 @@ import { getUserRoles } from "@/lib/db/queries";
 import { getDb } from "@/lib/db";
 import { users, units, userRoles, unitOwnerships, unitResidencies } from "@/lib/db/schema";
 
+// Normalize Persian/Arabic spelling and spacing so role authorization does not
+// depend on half-spaces, Arabic Yeh/Kaf, or the spelling of "هیئت/هیات".
+const normalizeRole = (value: string) => value
+  .replace(/[يى]/g, "ی")
+  .replace(/ك/g, "ک")
+  .replace(/[أإآ]/g, "ا")
+  .replace(/[ۀة]/g, "ه")
+  .replace(/[\u064B-\u065F\u0670]/g, "")
+  .replace(/[\s\u200c\u200d]+/g, "")
+  .trim();
+
 const MANAGER_ROLES = new Set([
   "system_admin", "chairman", "board_chairman", "board_member",
   "financial_manager", "executive_manager",
-  "مدیر سامانه", "رئیس هیئت‌مدیره", "رئیس هیات‌مدیره",
+  "مدیر سامانه", "رئیس هیئت‌مدیره", "رئیس هیات‌مدیره", "رئیس هیأت مدیره",
   "عضو هیئت‌مدیره", "عضو هیات‌مدیره", "مدیر مالی", "مدیر اجرایی",
-]);
+].map(normalizeRole));
 const ASSIGNABLE_ROLES = new Set(["chairman", "board_member", "financial_manager", "executive_manager", "caretaker"]);
 const today = () => new Date().toISOString().slice(0, 10);
 const active = (start: string, end: string | null) => start <= today() && (!end || end >= today());
@@ -25,7 +36,7 @@ async function authorized() {
   const session = await getSession();
   if (!session) return null;
   const roles = await getUserRoles(session.userId, session.activeUnitId);
-  return roles.some((item) => MANAGER_ROLES.has(item.role)) ? session : null;
+  return roles.some((item) => MANAGER_ROLES.has(normalizeRole(item.role))) ? session : null;
 }
 
 export async function GET() {
