@@ -1471,3 +1471,5 @@ html[data-theme="light"] .weekly-event p{color:#687991}
 .payments-history b{font-size:9px}.payments-history b.approved{color:#83ddb0}.payments-history b.pending{color:#f1cb80}.payments-history b.rejected{color:#f19a9a}.payments-history small{width:100%;color:#f19a9a}
 .payments-empty,.payments-loading{padding:25px;text-align:center;color:#a9b7ce;border:1px solid #ffffff15;border-radius:16px;background:#ffffff06;font-size:12px}
 @media(min-width:500px){.phone:has(.payments-page){width:min(100vw,760px)}body:has(.payments-page) .bottom-nav{width:min(100vw,760px)}}
+
+.payments-debt-months{display:block;color:#e9a2a2;font-size:10px;line-height:1.8}
