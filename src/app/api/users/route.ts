@@ -66,8 +66,8 @@ export async function GET() {
         gender: user.gender,
         isActive: user.isActive,
         isTest: user.isTest,
-        relations: [...relations.values()].sort((a, b) => a.unitNumber.localeCompare(b.unitNumber, "fa", { numeric: true })),
-        roles: [...new Set(userRoleList.map((item) => item.role))],
+        relations: Array.from(relations.values()).sort((a, b) => a.unitNumber.localeCompare(b.unitNumber, "fa", { numeric: true })),
+        roles: Array.from(new Set(userRoleList.map((item) => item.role))),
       };
     });
     return NextResponse.json({
@@ -98,7 +98,7 @@ export async function POST(request: Request) {
     if (existing) return NextResponse.json({ error: "این شماره موبایل قبلاً ثبت شده است" }, { status: 409 });
     const unit = body.unitId ? await db.select().from(units).where(eq(units.id, body.unitId)).get() : null;
     if (body.unitId && !unit) return NextResponse.json({ error: "واحد انتخاب‌شده معتبر نیست" }, { status: 400 });
-    const roles = [...new Set((body.roles ?? []).filter((role) => ASSIGNABLE_ROLES.has(role)))];
+    const roles = Array.from(new Set((body.roles ?? []).filter((role) => ASSIGNABLE_ROLES.has(role))));
     const relation = body.relation ?? "";
     if (unit && !["مالک", "ساکن", "مالک/ساکن"].includes(relation)) {
       return NextResponse.json({ error: "نوع ارتباط با واحد را انتخاب کنید" }, { status: 400 });
