@@ -10,14 +10,14 @@ const active=(s:string,e:string|null)=>s<=today()&&(!e||e>=today());
 const digits=(v:string)=>v.replace(/[۰-۹٠-٩]/g,d=>{const f="۰۱۲۳۴۵۶۷۸۹",a="٠١٢٣٤٥٦٧٨٩",n=f.indexOf(d);return String(n>=0?n:a.indexOf(d));});
 const allowedRoles=new Set(["owner","resident","chairman","board_member","financial_manager","executive_manager","caretaker"]);
 const writers=new Set(["chairman","board_chairman","users.manage","مدیر سامانه","system_admin"]);
-const readers=new Set([...writers,"executive_manager","financial_manager"]);
+const readers=new Set(["chairman","board_chairman","users.manage","مدیر سامانه","system_admin","executive_manager","financial_manager"]);
 async function auth(write=false){const c=await getSessionWithUser();if(!c)return null;const rs=await getUserRoles(c.session.userId,c.session.activeUnitId);const names=rs.map(x=>x.role);const canWrite=names.some(x=>writers.has(x));return names.some(x=>(write?writers:readers).has(x))?{...c,canWrite}:null;}
 async function relationData(id:string,test:boolean,db:ReturnType<typeof getDb>){
  const [o,r,us,rs]=await Promise.all([db.select().from(unitOwnerships).where(and(eq(unitOwnerships.userId,id),eq(unitOwnerships.isTest,test))).all(),db.select().from(unitResidencies).where(and(eq(unitResidencies.userId,id),eq(unitResidencies.isTest,test))).all(),db.select().from(units).all(),db.select().from(userRoles).where(and(eq(userRoles.userId,id),eq(userRoles.isTest,test))).all()]);
  const map=new Map<string,{unitId:string;unitNumber:string;labels:string[];shareRatio?:number}>();
  for(const x of o.filter(x=>active(x.startDate,x.endDate))){const u=us.find(y=>y.id===x.unitId);if(!u)continue;const z=map.get(u.id)||{unitId:u.id,unitNumber:u.unitNumber,labels:[]};z.labels.push("مالک");z.shareRatio=x.shareRatio;map.set(u.id,z);}
  for(const x of r.filter(x=>active(x.startDate,x.endDate))){const u=us.find(y=>y.id===x.unitId);if(!u)continue;const z=map.get(u.id)||{unitId:u.id,unitNumber:u.unitNumber,labels:[]};z.labels.push("ساکن");map.set(u.id,z);}
- return {relations:[...map.values()],roles:[...new Set(rs.filter(x=>active(x.startDate,x.endDate)).map(x=>x.role))]};
+ return {relations:Array.from(map.values()),roles:Array.from(new Set(rs.filter(x=>active(x.startDate,x.endDate)).map(x=>x.role)))};
 }
 export async function GET(_req:Request,ctx:{params:Promise<{id:string}>}){
  try{const a=await auth(false);if(!a)return NextResponse.json({error:"دسترسی مجاز نیست"},{status:403});const {id}=await ctx.params,db=getDb();const u=await db.select().from(users).where(and(eq(users.id,id),eq(users.isTest,a.user.isTest))).get();if(!u)return NextResponse.json({error:"کاربر پیدا نشد"},{status:404});
