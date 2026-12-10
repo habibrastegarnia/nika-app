@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import {
   Wallet,
   CalendarDays,
@@ -424,17 +425,16 @@ export default function DashboardPage() {
           aria-label="دسترسی سریع"
         >
           {dashboardShortcuts.map(({ permissionKey, label, icon: Icon, path }) => (
-            <button
+            <Link
               key={`${permissionKey}-${path}`}
-              type="button"
+              href={path}
               className="category"
-              onClick={() => window.location.assign(path)}
             >
               <span className="cat-icon">
                 <Icon />
               </span>
               <span>{label}</span>
-            </button>
+            </Link>
           ))}
         </section>
       )}
