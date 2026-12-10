@@ -11,6 +11,8 @@ type PendingPayment = {
   unitNumber: string;
   amount: number;
   paymentDate: string;
+  createdAt: string;
+  reviewedAt: string | null;
   forMonth: string;
   trackingCode: string | null;
   receiptImageUrl: string | null;
@@ -22,6 +24,17 @@ type ApiResponse = { payments?: PendingPayment[]; error?: string };
 const money = (value: number) => new Intl.NumberFormat("fa-IR").format(value);
 const fa = (value: string | number) =>
   String(value).replace(/\d/g, (digit) => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)]);
+
+const dateTime = (value: string | null | undefined) => {
+  if (!value) return null;
+  const normalized = value.includes("T") ? value : value.replace(" ", "T") + "Z";
+  const date = new Date(normalized);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+    timeZone: "Asia/Tehran", year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).format(date);
+};
 
 export default function ApprovePaymentsPage() {
   const [items, setItems] = useState<PendingPayment[]>([]);
@@ -155,6 +168,8 @@ export default function ApprovePaymentsPage() {
               <div className="finance-approve-details">
                 <div><small>مبلغ</small><strong>{money(payment.amount)} تومان</strong></div>
                 <div><small>تاریخ واریز</small><strong>{fa(payment.paymentDate)}</strong></div>
+                <div><small>زمان ثبت در سامانه</small><strong>{dateTime(payment.createdAt) ?? "—"}</strong></div>
+                {payment.reviewedAt && <div><small>زمان بررسی</small><strong>{dateTime(payment.reviewedAt)}</strong></div>
                 <div><small>کد رهگیری</small><strong>{payment.trackingCode ? fa(payment.trackingCode) : "ثبت نشده"}</strong></div>
               </div>
 
