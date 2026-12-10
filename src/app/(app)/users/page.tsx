@@ -423,34 +423,22 @@ export default function UsersPage() {
           zIndex: 10,
         }}
       >
-        <button
-          onClick={() => router.push("/dashboard")}
-          style={{ background: "none", border: 0, color: "#a9b4c8", display: "grid", gap: 3, justifyItems: "center", fontSize: 10, cursor: "pointer" }}
-        >
+        <Link href="/dashboard" style={{ background: "none", border: 0, color: "#a9b4c8", display: "grid", gap: 3, justifyItems: "center", fontSize: 10, cursor: "pointer", textDecoration: "none" }}>
           <Home size={20} />
           خانه
-        </button>
-        <button
-          onClick={() => router.push("/users")}
-          style={{ background: "none", border: 0, color: "#82b5f2", display: "grid", gap: 3, justifyItems: "center", fontSize: 10, cursor: "pointer" }}
-        >
+        </Link>
+        <Link href="/users" style={{ background: "none", border: 0, color: "#82b5f2", display: "grid", gap: 3, justifyItems: "center", fontSize: 10, cursor: "pointer", textDecoration: "none" }}>
           <Users size={20} />
           کاربران
-        </button>
-        <button
-          onClick={() => router.push("/messages")}
-          style={{ background: "none", border: 0, color: "#a9b4c8", display: "grid", gap: 3, justifyItems: "center", fontSize: 10, cursor: "pointer" }}
-        >
+        </Link>
+        <Link href="/messages" style={{ background: "none", border: 0, color: "#a9b4c8", display: "grid", gap: 3, justifyItems: "center", fontSize: 10, cursor: "pointer", textDecoration: "none" }}>
           <MessageSquare size={20} />
           پیام‌ها
-        </button>
-        <button
-          onClick={() => router.push("/profile")}
-          style={{ background: "none", border: 0, color: "#a9b4c8", display: "grid", gap: 3, justifyItems: "center", fontSize: 10, cursor: "pointer" }}
-        >
+        </Link>
+        <Link href="/profile" style={{ background: "none", border: 0, color: "#a9b4c8", display: "grid", gap: 3, justifyItems: "center", fontSize: 10, cursor: "pointer", textDecoration: "none" }}>
           <Wallet size={20} />
           مالی
-        </button>
+        </Link>
       </nav>
     </main>
   );
