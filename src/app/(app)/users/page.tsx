@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   ArrowRight,
   Plus,
@@ -86,8 +87,7 @@ export default function UsersPage() {
     <main className="phone" style={{ padding: "16px 16px 100px", minHeight: "100vh" }}>
       {/* هدر با دکمه بازگشت */}
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 20 }}>
-        <button
-          onClick={() => router.push("/dashboard")}
+        <Link href="/dashboard"
           style={{
             background: "#30394b",
             border: "1px solid #ffffff18",
@@ -101,7 +101,7 @@ export default function UsersPage() {
           }}
         >
           <ArrowRight size={18} />
-        </button>
+        </Link>
         <div style={{ flex: 1 }}>
           <h1 style={{ fontSize: 20, margin: 0, fontWeight: 700 }}>مدیریت کاربران</h1>
           <p style={{ fontSize: 12, color: "#a9b4c8", margin: "3px 0 0" }}>
