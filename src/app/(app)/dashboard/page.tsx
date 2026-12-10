@@ -362,6 +362,9 @@ export default function DashboardPage() {
     setPublicIndex(0);
   };
 
+  const visiblePublicPosts = publicPosts.slice(0, 3);
+  const publicCount = Math.max(1, visiblePublicPosts.length);
+
   const moveSlide = (direction: number) => {
     setActiveSlide(
       (current) => (current + direction + slideCount) % slideCount
@@ -510,8 +513,8 @@ export default function DashboardPage() {
           <div className="page-empty">هنوز پیام عمومی برای نمایش وجود ندارد.</div>
         ) : (
           <div className="public-cycle">
-            {publicPosts.slice(0, 3).map((post, index) => {
-              const position = (index - publicIndex + 3) % 3;
+            {visiblePublicPosts.map((post, index) => {
+              const position = (index - publicIndex + publicCount) % publicCount;
               return (
                 <article key={post.id} className={`public-cycle-item ${position === 0 ? "active" : position === 1 ? "next" : "prev"}`}>
                   <div className="public-cycle-author">{post.authorName} <span>واحد {post.unitNumber}</span></div>
@@ -520,9 +523,9 @@ export default function DashboardPage() {
               );
             })}
             <div className="public-cycle-controls">
-              <button type="button" onClick={() => setPublicIndex(i => (i + 2) % 3)}>قبلی</button>
-              <span>{publicIndex + 1} / {Math.min(publicPosts.length, 3)}</span>
-              <button type="button" onClick={() => setPublicIndex(i => (i + 1) % 3)}>بعدی</button>
+              <button type="button" onClick={() => setPublicIndex(i => (i + publicCount - 1) % publicCount)}>قبلی</button>
+              <span>{publicIndex + 1} / {visiblePublicPosts.length}</span>
+              <button type="button" onClick={() => setPublicIndex(i => (i + 1) % publicCount)}>بعدی</button>
             </div>
           </div>
         )}
