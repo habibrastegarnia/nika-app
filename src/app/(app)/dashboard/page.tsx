@@ -242,7 +242,7 @@ export default function DashboardPage() {
   const [publicIndex, setPublicIndex] = useState(0);
   const [publicDraft, setPublicDraft] = useState("");
   const [noticeError, setNoticeError] = useState("");
-  const touchStartX = useRef<number | null>(null);
+  const pointerStart = useRef<{ x: number; y: number } | null>(null);
 
   const slideCount = 4;
 
@@ -383,21 +383,25 @@ export default function DashboardPage() {
     setDialog({ kind: "info", title, description });
   };
 
-  const handleTouchStart = (event: React.TouchEvent<HTMLElement>) => {
-    touchStartX.current = event.touches[0]?.clientX ?? null;
+  const handlePointerDown = (event: React.PointerEvent<HTMLElement>) => {
+    const target = event.target as HTMLElement;
+    if (target.closest("button, a, textarea, input, select")) return;
+    pointerStart.current = { x: event.clientX, y: event.clientY };
   };
 
-  const handleTouchEnd = (event: React.TouchEvent<HTMLElement>) => {
-    if (touchStartX.current === null) return;
+  const handlePointerUp = (event: React.PointerEvent<HTMLElement>) => {
+    if (!pointerStart.current) return;
 
-    const endX = event.changedTouches[0]?.clientX ?? touchStartX.current;
-    const distance = endX - touchStartX.current;
-
-    if (Math.abs(distance) > 45) {
-      moveSlide(distance > 0 ? 1 : -1);
+    const deltaX = event.clientX - pointerStart.current.x;
+    const deltaY = event.clientY - pointerStart.current.y;
+    if (Math.abs(deltaX) > 45 && Math.abs(deltaX) > Math.abs(deltaY) * 1.2) {
+      moveSlide(deltaX < 0 ? 1 : -1);
     }
+    pointerStart.current = null;
+  };
 
-    touchStartX.current = null;
+  const handlePointerCancel = () => {
+    pointerStart.current = null;
   };
 
   return (
@@ -406,8 +410,9 @@ export default function DashboardPage() {
         id="carousel"
         className="panel carousel"
         aria-label="خلاصه وضعیت ساختمان"
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
       >
         <div
           className="track"
