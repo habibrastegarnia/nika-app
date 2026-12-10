@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { ArrowRight, ShieldCheck, X, Save } from "lucide-react";
 
 type UserItem = { id: string; fullName: string; phone: string; units?: { id: string; unitNumber: string }[] };
@@ -19,7 +19,6 @@ const options = [
 ] as const;
 
 export default function PermissionsManager() {
-  const router = useRouter();
   const [users, setUsers] = useState<UserItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -64,7 +63,7 @@ export default function PermissionsManager() {
   return (
     <section dir="rtl" style={{ padding: "18px 14px 110px", color: "#edf2ff" }}>
       <header style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 20 }}>
-        <button type="button" onClick={() => router.push("/dashboard")} aria-label="بازگشت به داشبورد" style={iconButton}><ArrowRight size={19} /></button>
+        <Link href="/dashboard" aria-label="بازگشت به داشبورد" style={iconButton}><ArrowRight size={19} /></Link>
         <div><h1 style={{ margin: 0, fontSize: 21 }}>مدیریت اختیارات</h1><p style={{ margin: "5px 0 0", color: "#aab5ca", fontSize: 12 }}>انتخاب کاربر و تعیین دسترسی‌های سامانه</p></div>
       </header>
       {error && <p role="alert" style={{ padding: 11, borderRadius: 12, color: "#ffc0c8", background: "rgba(210,65,84,.13)", fontSize: 13 }}>{error}</p>}
