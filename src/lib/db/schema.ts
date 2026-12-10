@@ -158,6 +158,15 @@ export const posts = sqliteTable("posts", {
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
 });
 
+// ===== پیام‌های عمومی کاربران =====
+export const publicPosts = sqliteTable("public_posts", {
+  id: text("id").primaryKey(),
+  authorId: text("author_id").notNull().references(() => users.id),
+  content: text("content").notNull(),
+  isDeleted: integer("is_deleted", { mode: "boolean" }).notNull().default(false),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});
+
 // ===== ۱۳. کامنت‌ها =====
 export const comments = sqliteTable("comments", {
   isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
