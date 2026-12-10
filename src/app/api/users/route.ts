@@ -22,10 +22,10 @@ async function access(write=false){
  const allowed=primaryAdmin||names.some(x=>(write?writeRoles:readRoles).has(x));
  return allowed?{...ctx,canWrite}:null;
 }
-async function relationsFor(userId:string,isTest:boolean,db:ReturnType<typeof getDb>){
+async function relationsFor(userId:string,db:ReturnType<typeof getDb>){
  const [own,res,allUnits]=await Promise.all([
-  db.select().from(unitOwnerships).where(and(eq(unitOwnerships.userId,userId),eq(unitOwnerships.isTest,isTest))).all(),
-  db.select().from(unitResidencies).where(and(eq(unitResidencies.userId,userId),eq(unitResidencies.isTest,isTest))).all(),
+  db.select().from(unitOwnerships).where(eq(unitOwnerships.userId,userId)).all(),
+  db.select().from(unitResidencies).where(eq(unitResidencies.userId,userId)).all(),
   db.select().from(units).all()
  ]);
  const map=new Map<string,{unitId:string;unitNumber:string;labels:string[];shareRatio?:number}>();
@@ -36,14 +36,14 @@ async function relationsFor(userId:string,isTest:boolean,db:ReturnType<typeof ge
 export async function GET(){
  try{
   const ctx=await access(false);if(!ctx)return NextResponse.json({error:"دسترسی به مدیریت کاربران مجاز نیست"},{status:403});
-  const db=getDb(),test=ctx.user.isTest;
+  const db=getDb();
   const [allUsers,allUnits,allRoles]=await Promise.all([
-   db.select().from(users).where(eq(users.isTest,test)).orderBy(users.fullName).all(),
+   db.select().from(users).orderBy(users.fullName).all(),
    db.select().from(units).all(),
-   db.select().from(userRoles).where(eq(userRoles.isTest,test)).all()
+   db.select().from(userRoles).all()
   ]);
   const result=await Promise.all(allUsers.map(async u=>{
-   const relations=await relationsFor(u.id,test,db);
+   const relations=await relationsFor(u.id,db);
    return {id:u.id,fullName:u.fullName,phone:u.phone,gender:u.gender,isActive:u.isActive,isTest:u.isTest,createdAt:u.createdAt,relations,units:relations.map(r=>({id:r.unitId,unitNumber:r.unitNumber})),roles:Array.from(new Set(allRoles.filter(r=>r.userId===u.id&&active(r.startDate,r.endDate)).map(r=>r.role)))};
   }));
   return NextResponse.json({users:result,units:allUnits.sort((a,b)=>a.unitNumber.localeCompare(b.unitNumber,"fa",{numeric:true})).map(({id,unitNumber})=>({id,unitNumber})),canManage:ctx.canWrite});
