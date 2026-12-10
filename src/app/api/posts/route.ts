@@ -1,4 +1,3 @@
-import { randomUUID } from "crypto";
 import { desc, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
@@ -34,7 +33,7 @@ export async function POST(request: Request) {
     const content = typeof body.content === "string" ? body.content.trim() : "";
     if (!content || content.length > 3000) return NextResponse.json({ error: "متن اطلاعیه الزامی و حداکثر ۳۰۰۰ نویسه است" }, { status: 400 });
     const db = getDb();
-    const id = randomUUID();
+    const id = crypto.randomUUID();
     await db.insert(posts).values({ id, authorId: session.userId, content }).run();
     const author = await db.select({ authorName: users.fullName }).from(users).where(eq(users.id, session.userId)).get();
     return NextResponse.json({ post: { id, authorId: session.userId, authorName: author?.authorName ?? "", content, createdAt: new Date().toISOString() } }, { status: 201 });
