@@ -77,10 +77,11 @@ export async function GET(request: Request) {
         return { ...user, unitNumber: userUnits[0]?.unitNumber ?? "—", role, recipientType: typeLabel, roleNames };
       }));
 
-    const results = canSearchByUnit
-      ? eligible
-      : eligible.filter((user) => user.roleNames.includes("chairman") || user.roleNames.includes("executive_manager"))
-        .map(({ roleNames: _roleNames, ...user }) => user);
+    const results = eligible.filter((user) =>
+      canSearchByUnit ||
+      user.roleNames.includes("chairman") ||
+      user.roleNames.includes("executive_manager")
+    );
 
     return NextResponse.json({
       users: results.map(({ roleNames: _roleNames, ...user }) => user),
