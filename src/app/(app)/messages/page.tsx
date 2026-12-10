@@ -18,6 +18,7 @@ export default function MessagesPage() {
   const [loading, setLoading] = useState(true);
   const [modal, setModal] = useState(false);
   const [recipients, setRecipients] = useState<Recipient[]>([]);
+  const [canSearchByUnit, setCanSearchByUnit] = useState(false);
   const [recipientId, setRecipientId] = useState("");
   const [content, setContent] = useState("");
   const [unitNumber, setUnitNumber] = useState("");
@@ -43,7 +44,7 @@ export default function MessagesPage() {
     try {
       const response = await fetch("/api/messages/recipients", { cache: "no-store" });
       const data = await response.json();
-      if (response.ok) setRecipients(data.users ?? []);
+      if (response.ok) { setRecipients(data.users ?? []); setCanSearchByUnit(Boolean(data.canSearchByUnit)); }
       else setError(data.error ?? "دریافت گیرندگان ناموفق بود");
     } catch { setError("دریافت گیرندگان ناموفق بود"); }
   };
@@ -98,7 +99,7 @@ export default function MessagesPage() {
       {modal && <div className="modal-backdrop open" onClick={() => setModal(false)}><section className="modal message-compose" role="dialog" aria-modal="true" onClick={event => event.stopPropagation()}>
         <div className="modal-top"><h3>ارسال پیام جدید</h3><button className="close" onClick={() => setModal(false)}><X size={17} /></button></div>
         <label>گیرنده</label>
-        <div className="message-recipient-search"><input value={unitNumber} onChange={event => setUnitNumber(event.target.value)} placeholder="شماره واحد (جست‌وجوی مدیران)" /><button onClick={searchUnit} type="button"><Search size={16} /> جست‌وجو</button></div>
+        {canSearchByUnit && <div className="message-recipient-search"><input value={unitNumber} onChange={event => setUnitNumber(event.target.value)} placeholder="شماره واحد" /><button onClick={searchUnit} type="button"><Search size={16} /> جست‌وجو</button></div>}
         <select value={recipientId} onChange={event => setRecipientId(event.target.value)}><option value="">انتخاب گیرنده</option>{recipients.map(user => <option key={user.id} value={user.id}>{user.fullName} — واحد {user.unitNumber}</option>)}</select>
         <label>متن پیام</label><textarea rows={5} value={content} onChange={event => setContent(event.target.value)} placeholder="متن پیام را بنویسید..." />
         {error && <p className="messages-error">{error}</p>}
