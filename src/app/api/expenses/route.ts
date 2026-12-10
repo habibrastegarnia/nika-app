@@ -1,0 +1,25 @@
+import {desc,eq} from "drizzle-orm";
+import {NextResponse} from "next/server";
+import {getSession} from "@/lib/auth/session";
+import {checkPermission} from "@/lib/auth/permissions";
+import {getDb} from "@/lib/db";
+import {expenses,users} from "@/lib/db/schema";
+export async function GET(){try{
+ const s=await getSession();if(!s)return NextResponse.json({error:"وارد نشده‌اید"},{status:401});
+ const [view,register]=await Promise.all([checkPermission(s.userId,"view_reports"),checkPermission(s.userId,"register_expense")]);if(!view&&!register)return NextResponse.json({error:"دسترسی ندارید"},{status:403});
+ const db=getDb();const u=await db.select({isTest:users.isTest}).from(users).where(eq(users.id,s.userId)).get();if(!u)return NextResponse.json({error:"کاربر معتبر نیست"},{status:401});
+ const rows=await db.select().from(expenses).where(eq(expenses.isTest,u.isTest)).orderBy(desc(expenses.createdAt)).all();return NextResponse.json({expenses:rows});
+ }catch(e){console.error("Expenses GET:",e);return NextResponse.json({error:"خطا در دریافت هزینه‌ها"},{status:500});}}
+export async function POST(request:Request){try{
+ const s=await getSession();if(!s)return NextResponse.json({error:"وارد نشده‌اید"},{status:401});if(!(await checkPermission(s.userId,"register_expense")))return NextResponse.json({error:"دسترسی ندارید"},{status:403});
+ const b=await request.json() as {fund?:unknown;category?:unknown;title?:unknown;description?:unknown;amount?:unknown;attachmentUrl?:unknown};
+ const cats=["آب","برق","گاز","نظافت","تعمیرات","آسانسور","باغبانی","امنیت","متفرقه"];
+ if(b.fund!=="current"&&b.fund!=="owner")return NextResponse.json({error:"صندوق معتبر نیست"},{status:400});
+ if(typeof b.category!=="string"||!cats.includes(b.category))return NextResponse.json({error:"دسته‌بندی معتبر نیست"},{status:400});
+ if(typeof b.title!=="string"||!b.title.trim()||b.title.length>160)return NextResponse.json({error:"عنوان معتبر نیست"},{status:400});
+ const amount=Number(b.amount);if(!Number.isSafeInteger(amount)||amount<=0)return NextResponse.json({error:"مبلغ باید عدد صحیح و بیشتر از صفر باشد"},{status:400});
+ const attachment=b.attachmentUrl??null;if(attachment!==null&&(typeof attachment!=="string"||!/^data:image\/(jpeg|png|webp);base64,/.test(attachment)||attachment.length>700000))return NextResponse.json({error:"تصویر نامعتبر یا بیش از حد مجاز است"},{status:400});
+ const db=getDb();const u=await db.select({isTest:users.isTest}).from(users).where(eq(users.id,s.userId)).get();if(!u)return NextResponse.json({error:"کاربر معتبر نیست"},{status:401});
+ const id=crypto.randomUUID();await db.insert(expenses).values({id,createdBy:s.userId,fund:b.fund,category:b.category,title:b.title.trim(),description:typeof b.description==="string"?b.description.trim().slice(0,3000):null,amount,attachmentUrl:attachment as string|null,status:"draft",isTest:u.isTest}).run();
+ return NextResponse.json({success:true,id,status:"draft"},{status:201});
+ }catch(e){console.error("Expenses POST:",e);return NextResponse.json({error:"خطا در ثبت هزینه"},{status:500});}}

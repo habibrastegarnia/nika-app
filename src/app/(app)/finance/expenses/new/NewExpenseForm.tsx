@@ -1,0 +1,23 @@
+"use client";
+import {useEffect,useState,type FormEvent} from "react";
+import {useRouter} from "next/navigation";
+type Balances={current:number;owner:number};
+const categories=["آب","برق","گاز","نظافت","تعمیرات","آسانسور","باغبانی","امنیت","متفرقه"];
+export default function NewExpenseForm(){
+ const router=useRouter();const [fund,setFund]=useState<"current"|"owner">("current");const [balances,setBalances]=useState<Balances|null>(null);
+ const [title,setTitle]=useState("");const [category,setCategory]=useState(categories[0]);const [description,setDescription]=useState("");const [amount,setAmount]=useState("");const [image,setImage]=useState("");const [busy,setBusy]=useState(false);const [error,setError]=useState("");
+ useEffect(()=>{fetch("/api/funds/balance",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error();return r.json();}).then((d:Balances)=>setBalances(d)).catch(()=>setBalances(null));},[]);
+ function imageChange(file?:File){setImage("");if(!file)return;if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>500*1024){setError("تصویر باید JPG، PNG یا WebP و حداکثر ۵۰۰ کیلوبایت باشد.");return;}const reader=new FileReader();reader.onload=()=>setImage(String(reader.result||""));reader.readAsDataURL(file);}
+ async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();setError("");const n=Number(amount.replace(/[۰-۹٠-٩]/g,d=>{const a="۰۱۲۳۴۵۶۷۸۹",b="٠١٢٣٤٥٦٧٨٩",i=a.indexOf(d);return String(i>=0?i:b.indexOf(d));}).replaceAll(",",""));if(!title.trim()||!Number.isSafeInteger(n)||n<=0){setError("عنوان و مبلغ معتبر را وارد کنید.");return;}setBusy(true);try{const r=await fetch("/api/expenses",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fund,category,title:title.trim(),description:description.trim(),amount:n,attachmentUrl:image||null})});const d=await r.json();if(!r.ok)throw new Error(d.error||"ثبت هزینه انجام نشد");router.push("/finance/expenses");router.refresh();}catch(e){setError(e instanceof Error?e.message:"خطا در ثبت هزینه");}finally{setBusy(false);}}
+ return <main dir="rtl" className="mx-auto w-full max-w-2xl space-y-5 p-4 text-slate-100"><header><h1 className="text-2xl font-bold">ثبت هزینه جدید</h1><p className="mt-1 text-sm text-slate-400">وضعیت اولیه هزینه پیش‌نویس خواهد بود.</p></header>
+ <form onSubmit={submit} className="space-y-4 rounded-2xl border border-white/10 bg-white/5 p-4">
+ <label className="block space-y-2"><span>صندوق</span><select value={fund} onChange={e=>setFund(e.target.value as "current"|"owner")} className="w-full rounded-xl border border-white/10 bg-slate-900 p-3"><option value="current">صندوق جاری</option><option value="owner">صندوق مالکانه</option></select></label>
+ <div className="rounded-xl border border-emerald-400/20 bg-emerald-400/10 p-3 text-sm">موجودی {fund==="current"?"صندوق جاری":"صندوق مالکانه"}: {balances?((balances[fund]??0).toLocaleString("fa-IR")+" تومان"):"در حال دریافت..."}</div>
+ <label className="block space-y-2"><span>دسته‌بندی</span><select value={category} onChange={e=>setCategory(e.target.value)} className="w-full rounded-xl border border-white/10 bg-slate-900 p-3">{categories.map(x=><option key={x}>{x}</option>)}</select></label>
+ <label className="block space-y-2"><span>عنوان</span><input value={title} onChange={e=>setTitle(e.target.value)} required maxLength={160} className="w-full rounded-xl border border-white/10 bg-slate-900 p-3"/></label>
+ <label className="block space-y-2"><span>شرح</span><textarea value={description} onChange={e=>setDescription(e.target.value)} rows={4} maxLength={3000} className="w-full rounded-xl border border-white/10 bg-slate-900 p-3"/></label>
+ <label className="block space-y-2"><span>مبلغ (تومان)</span><input value={amount} onChange={e=>setAmount(e.target.value)} inputMode="numeric" required className="w-full rounded-xl border border-white/10 bg-slate-900 p-3"/></label>
+ <label className="block space-y-2"><span>تصویر (اختیاری، حداکثر ۵۰۰ کیلوبایت)</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>imageChange(e.target.files?.[0])} className="block w-full text-sm"/></label>{image&&<p className="text-xs text-emerald-300">تصویر آماده ثبت است.</p>}
+ {error&&<p role="alert" className="text-sm text-rose-300">{error}</p>}<div className="flex gap-2"><button disabled={busy} className="rounded-xl bg-emerald-600 px-5 py-3 font-semibold disabled:opacity-50">{busy?"در حال ثبت...":"ثبت هزینه"}</button><button type="button" onClick={()=>router.back()} className="rounded-xl border border-white/15 px-5 py-3">انصراف</button></div>
+ </form></main>;
+}
