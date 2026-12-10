@@ -6,7 +6,14 @@ import Link from "next/link";
 import { ArrowRight, Wallet, ImagePlus } from "lucide-react";
 
 type Balances = { current: number; owner: number };
-const categories = ["آب", "برق", "گاز", "نظافت", "تعمیرات", "آسانسور", "باغبانی", "امنیت", "متفرقه"];
+const categories = [
+  { key: "utilities", label: "قبوض جاری (آب، برق، گاز)" },
+  { key: "salaries", label: "حقوق و دستمزد (مدیر، سرایدار)" },
+  { key: "maintenance", label: "سرویس و نگهداری تأسیسات (آسانسور)" },
+  { key: "repairs", label: "تعمیرات" },
+  { key: "cleaning", label: "نظافت ساختمان" },
+  { key: "other", label: "سایر" },
+];
 const money = (value: number) => new Intl.NumberFormat("fa-IR").format(value);
 
 export default function NewExpenseForm() {
@@ -14,7 +21,7 @@ export default function NewExpenseForm() {
   const [fund, setFund] = useState<"current" | "owner">("current");
   const [balances, setBalances] = useState<Balances | null>(null);
   const [title, setTitle] = useState("");
-  const [category, setCategory] = useState(categories[0]);
+  const [category, setCategory] = useState(categories[0].key);
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
   const [image, setImage] = useState("");
@@ -57,7 +64,14 @@ export default function NewExpenseForm() {
       const response = await fetch("/api/expenses", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ fund, category, title: title.trim(), description: description.trim(), amount: value, attachmentUrl: image || null }),
+        body: JSON.stringify({
+          fund,
+          category: fund === "current" ? category : undefined,
+          title: title.trim(),
+          description: description.trim(),
+          amount: value,
+          attachmentUrl: image || null,
+        }),
       });
       const data = await response.json() as { error?: string };
       if (!response.ok) throw new Error(data.error || "ثبت هزینه انجام نشد");
@@ -89,11 +103,16 @@ export default function NewExpenseForm() {
           <strong>{balances ? money(balances[fund] ?? 0) + " تومان" : "در حال دریافت…"}</strong>
         </div>
 
-        <label className="new-expense-field"><span>دسته‌بندی</span>
-          <select value={category} onChange={e => setCategory(e.target.value)}>{categories.map(item => <option key={item}>{item}</option>)}</select>
-        </label>
+        {fund === "current" && (
+          <label className="new-expense-field"><span>دسته‌بندی هزینه</span>
+            <select value={category} onChange={e => setCategory(e.target.value)}>
+              {categories.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}
+            </select>
+          </label>
+        )}
+
         <label className="new-expense-field"><span>عنوان هزینه</span>
-          <input value={title} onChange={e => setTitle(e.target.value)} required maxLength={160} placeholder="مثلاً تعمیر پمپ آب"/>
+          <input value={title} onChange={e => setTitle(e.target.value)} required maxLength={160} placeholder="عنوان هزینه را وارد کنید"/>
         </label>
         <label className="new-expense-field"><span>شرح هزینه</span>
           <textarea value={description} onChange={e => setDescription(e.target.value)} rows={4} maxLength={3000} placeholder="توضیحات تکمیلی (اختیاری)"/>
