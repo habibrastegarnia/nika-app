@@ -1733,3 +1733,10 @@ html[data-theme="light"] #carousel .finance-debt{border-color:#e1e6ef}
  #carousel .owner-stage-value{font-size:7px}
  #carousel .owner-stage-label{font-size:7px}
 }
+
+#carousel>.track>.slide.financial{min-height:340px}
+#carousel .owner-expense-details{display:grid;gap:4px;max-height:76px;overflow:auto;text-align:right}
+#carousel .owner-expense-details>div{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:8px}
+#carousel .owner-expense-details span{min-width:0;overflow-wrap:anywhere}
+#carousel .owner-expense-details strong{flex:0 0 auto;white-space:nowrap;color:#e5edf9}
+html[data-theme="light"] #carousel .owner-expense-details strong{color:#34435d}
