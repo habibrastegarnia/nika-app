@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useOptimistic, useState, useTransition } from "react";
+import Link from "next/link";
 import { ArrowRight, Check, Clock3, Image as ImageIcon, X } from "lucide-react";
 
 type PendingPayment = {
@@ -24,8 +24,12 @@ const fa = (value: string | number) =>
   String(value).replace(/\d/g, (digit) => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)]);
 
 export default function ApprovePaymentsPage() {
-  const router = useRouter();
   const [items, setItems] = useState<PendingPayment[]>([]);
+  const [optimisticItems, removeOptimistically] = useOptimistic(
+    items,
+    (current, paymentId: string) => current.filter((item) => item.id !== paymentId)
+  );
+  const [, startTransition] = useTransition();
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState("");
   const [error, setError] = useState("");
@@ -57,66 +61,72 @@ export default function ApprovePaymentsPage() {
     return () => { active = false; };
   }, []);
 
-  const approve = async (payment: PendingPayment) => {
+  const approve = (payment: PendingPayment) => {
     if (busyId) return;
-    setBusyId(payment.id);
-    setError("");
-    setNotice("");
-    try {
-      const response = await fetch(
-        `/api/payments/${encodeURIComponent(payment.id)}/approve`,
-        { method: "POST" }
-      );
-      const data = await response.json() as { error?: string };
-      if (!response.ok) throw new Error(data.error || "تأیید واریزی انجام نشد");
-      setNotice("واریزی با موفقیت تأیید شد.");
-      await load();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "خطا در تأیید واریزی");
-    } finally {
-      setBusyId("");
-    }
+    startTransition(async () => {
+      removeOptimistically(payment.id);
+      setBusyId(payment.id);
+      setError("");
+      setNotice("");
+      try {
+        const response = await fetch(
+          `/api/payments/${encodeURIComponent(payment.id)}/approve`,
+          { method: "POST" }
+        );
+        const data = await response.json() as { error?: string };
+        if (!response.ok) throw new Error(data.error || "تأیید واریزی انجام نشد");
+        setNotice("واریزی با موفقیت تأیید شد.");
+        await load();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "خطا در تأیید واریزی");
+      } finally {
+        setBusyId("");
+      }
+    });
   };
 
-  const reject = async () => {
+  const reject = () => {
     if (!rejecting || busyId || !reason.trim()) return;
     const payment = rejecting;
-    setBusyId(payment.id);
-    setError("");
-    setNotice("");
-    try {
-      const response = await fetch(
-        `/api/payments/${encodeURIComponent(payment.id)}/reject`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ rejectionReason: reason.trim() }),
-        }
-      );
-      const data = await response.json() as { error?: string };
-      if (!response.ok) throw new Error(data.error || "رد واریزی انجام نشد");
-      setRejecting(null);
-      setReason("");
-      setNotice("واریزی رد شد.");
-      await load();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "خطا در رد واریزی");
-    } finally {
-      setBusyId("");
-    }
+    startTransition(async () => {
+      removeOptimistically(payment.id);
+      setBusyId(payment.id);
+      setError("");
+      setNotice("");
+      try {
+        const response = await fetch(
+          `/api/payments/${encodeURIComponent(payment.id)}/reject`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ rejectionReason: reason.trim() }),
+          }
+        );
+        const data = await response.json() as { error?: string };
+        if (!response.ok) throw new Error(data.error || "رد واریزی انجام نشد");
+        setRejecting(null);
+        setReason("");
+        setNotice("واریزی رد شد.");
+        await load();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "خطا در رد واریزی");
+      } finally {
+        setBusyId("");
+      }
+    });
   };
 
   return (
     <section className="finance-approve-page" dir="rtl">
       <header className="finance-approve-heading">
-        <button type="button" onClick={() => router.push("/dashboard")} aria-label="بازگشت به داشبورد">
+        <Link href="/dashboard" aria-label="بازگشت به داشبورد">
           <ArrowRight size={19} />
-        </button>
+        </Link>
         <div>
           <h1>تأیید واریزی‌ها</h1>
           <p>بررسی و تأیید پرداخت‌های ثبت‌شده توسط کاربران</p>
         </div>
-        <span className="finance-approve-count">{fa(items.length)} مورد</span>
+        <span className="finance-approve-count">{fa(optimisticItems.length)} مورد</span>
       </header>
 
       {error && <p className="finance-approve-alert error" role="alert">{error}</p>}
@@ -124,7 +134,7 @@ export default function ApprovePaymentsPage() {
 
       {loading ? (
         <div className="finance-approve-empty"><Clock3 size={22} /> در حال دریافت واریزی‌ها…</div>
-      ) : items.length === 0 ? (
+      ) : optimisticItems.length === 0 ? (
         <div className="finance-approve-empty">
           <Check size={25} />
           <strong>واریزی در انتظار تأیید وجود ندارد.</strong>
@@ -132,7 +142,7 @@ export default function ApprovePaymentsPage() {
         </div>
       ) : (
         <div className="finance-approve-list">
-          {items.map((payment) => (
+          {optimisticItems.map((payment) => (
             <article className="finance-approve-card" key={payment.id}>
               <div className="finance-approve-card-head">
                 <div>
