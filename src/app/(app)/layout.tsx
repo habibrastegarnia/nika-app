@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LogOut, User, Wallet, MessageSquare, Home } from "lucide-react";
@@ -154,10 +155,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       {children}
 
       <nav className="bottom-nav">
-        <button className="nav-item active">
+        <Link href="/dashboard" className="nav-item active">
           <Home size={21} />
           <span>خانه</span>
-        </button>
+        </Link>
         <button className="nav-item">
           <User size={21} />
           <span>حساب من</span>
