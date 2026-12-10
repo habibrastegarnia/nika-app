@@ -146,7 +146,14 @@ function FinanceSlide({
             })}
           </div>
           <div className="owner-stage-detail">
-            {selected === null ? "برای مشاهده جزئیات، هر ستون را لمس کنید." : ownerStages[selected].detail}
+            {selected === null ? "برای مشاهده جزئیات، هر ستون را لمس کنید." :
+              selected === 2 && data?.expenseDetails?.length ? (
+                <div className="owner-expense-details">
+                  {data.expenseDetails.map((expense: any, index: number) => (
+                    <div key={`${expense.title}-${index}`}><span>{expense.title}</span><strong>{money(Number(expense.amount ?? 0))}</strong></div>
+                  ))}
+                </div>
+              ) : ownerStages[selected].detail}
           </div>
           <div className="owner-current-balance">
             <span>موجودی فعلی (بدون انتقالی سال قبل)</span>
