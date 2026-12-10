@@ -20,11 +20,11 @@ type Expense = {
 };
 
 const categoryLabels: Record<string, string> = {
-  utilities: "قبوض جاری (آب، برق، گاز)",
-  salaries: "حقوق و دستمزد (مدیر، سرایدار)",
-  maintenance: "سرویس و نگهداری تأسیسات",
-  repairs: "تعمیرات",
-  cleaning: "نظافت ساختمان",
+  utilities: "قبوض جاری",
+  salaries: "حقوق و دستمزد",
+  cleaning: "نظافت و نگهداری",
+  maintenance: "تعمیرات و تأسیسات",
+  repairs: "تعمیرات و تأسیسات",
   other: "سایر",
 };
 const statusLabels: Record<string, string> = {
