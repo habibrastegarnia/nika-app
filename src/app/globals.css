@@ -1637,3 +1637,50 @@ html[data-theme="light"] .weekly-event p{color:#687991}
 .public-message-compose{margin-bottom:16px;padding:12px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:#202b3d}
 .public-message-item{margin-bottom:10px}
 @media(min-width:500px){.messages-page{padding-inline:20px}}
+
+
+/* Dashboard visual refresh: align the live dashboard with the approved compact HTML reference. */
+#carousel{
+  border-radius:20px;
+  background:linear-gradient(145deg,rgba(48,57,75,.98),rgba(38,50,71,.98));
+  box-shadow:0 10px 25px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.035);
+  touch-action:pan-y;
+}
+#carousel>.track>.slide{
+  min-height:218px;
+  padding:13px 15px 11px;
+}
+#carousel .slide-head{align-items:center}
+#carousel .slide-title{font-size:16px;letter-spacing:0}
+#carousel .slide-head .total{font-size:10px;margin-top:3px;color:#a9b4c8}
+#carousel .slide-body{margin-top:10px;gap:11px}
+#carousel .slide.financial .donut-wrap{width:40%;max-width:126px}
+#carousel .slide.financial .legend{gap:9px}
+#carousel .slide.financial .fin-label{font-size:11px}
+#carousel .slide.financial .fin-percent{font-size:19px;line-height:1.35}
+#carousel .slide.financial .fin-detail{font-size:9px;white-space:normal;line-height:1.55}
+#carousel .slide.calendar .page-calendar{gap:5px;margin-top:9px}
+#carousel .slide.calendar .page-calendar .dow{font-size:10px;color:#a9b4c8}
+#carousel .slide.calendar .page-calendar .day-cell{height:25px;border-radius:8px;background:#263247;color:#e4eaf5;font-size:10px}
+#carousel .slide.board .board-card{height:auto;min-height:120px}
+#carousel .slide.board .board-photo{width:31%;min-height:120px}
+#carousel .slide.board .board-content{padding:10px 11px}
+#carousel .slide.board .board-title{font-size:13px;margin:7px 0 5px}
+#carousel .slide.board .board-text{font-size:10px;line-height:1.8}
+#carousel .slide-controls{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:13px;margin:9px 0 14px;padding:0 0 1px;direction:ltr}
+#carousel .slide-arrow{width:27px;height:27px;flex:0 0 27px;border-radius:50%;border:1px solid rgba(190,205,235,.2);background:rgba(31,44,66,.78);color:#e4ebfa;display:grid;place-items:center;cursor:pointer}
+#carousel .slide-arrow:focus-visible,#carousel .slide-dot:focus-visible{outline:2px solid #82b5f2;outline-offset:3px}
+#carousel .slide-dots{display:flex;align-items:center;justify-content:center;gap:7px;min-height:20px}
+#carousel .slide-dot{width:7px;height:7px;min-width:7px;border-radius:9px;border:0;background:#62708d;padding:0;cursor:pointer;transition:width .2s ease,background .2s ease}
+#carousel .slide-dot.active{width:19px;background:#69adf7}
+#carousel .board-compose textarea{font-size:10px}
+@media(max-width:390px){
+  #carousel>.track>.slide{min-height:222px;padding:11px 11px 9px}
+  #carousel .slide.financial .donut-wrap{width:36%;max-width:112px}
+  #carousel .slide.financial .fin-percent{font-size:17px}
+  #carousel .slide.financial .fin-detail{font-size:8px}
+  #carousel .slide-controls{margin-bottom:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  #carousel>.track,#carousel .slide-dot{transition:none}
+}
