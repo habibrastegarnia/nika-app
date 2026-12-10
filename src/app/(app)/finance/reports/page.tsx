@@ -3,7 +3,7 @@ import { and, eq, sum } from "drizzle-orm";
 import { getSession } from "@/lib/auth/session";
 import { checkPermission } from "@/lib/auth/permissions";
 import { getDb } from "@/lib/db";
-import { expenses, ownerPayments, payments, users } from "@/lib/db/schema";
+import { expenses, ownerPayments, payments } from "@/lib/db/schema";
 
 export const dynamic = "force-dynamic";
 
@@ -23,21 +23,17 @@ export default async function FinanceReportsPage() {
   if (!(await checkPermission(s.userId, "view_reports"))) redirect("/dashboard");
 
   const db = getDb();
-  const u = await db.select({ isTest: users.isTest }).from(users).where(eq(users.id, s.userId)).get();
-  if (!u) redirect("/login");
-  const t = u.isTest;
-
   const [ci, oi, ce, oe, allIncomeC, allIncomeO, allExpense, categoryRows] = await Promise.all([
-    db.select({ v: sum(payments.amount) }).from(payments).where(and(eq(payments.isTest, t), eq(payments.fund, "current"), eq(payments.status, "approved"))).get(),
-    db.select({ v: sum(ownerPayments.amount) }).from(ownerPayments).where(and(eq(ownerPayments.isTest, t), eq(ownerPayments.status, "approved"))).get(),
-    db.select({ v: sum(expenses.amount) }).from(expenses).where(and(eq(expenses.isTest, t), eq(expenses.fund, "current"), eq(expenses.status, "finalized"))).get(),
-    db.select({ v: sum(expenses.amount) }).from(expenses).where(and(eq(expenses.isTest, t), eq(expenses.fund, "owner"), eq(expenses.status, "finalized"))).get(),
-    db.select({ v: sum(payments.amount) }).from(payments).where(and(eq(payments.isTest, t), eq(payments.status, "approved"))).get(),
-    db.select({ v: sum(ownerPayments.amount) }).from(ownerPayments).where(and(eq(ownerPayments.isTest, t), eq(ownerPayments.status, "approved"))).get(),
-    db.select({ v: sum(expenses.amount) }).from(expenses).where(and(eq(expenses.isTest, t), eq(expenses.status, "finalized"))).get(),
+    db.select({ v: sum(payments.amount) }).from(payments).where(and(eq(payments.fund, "current"), eq(payments.status, "approved"))).get(),
+    db.select({ v: sum(ownerPayments.amount) }).from(ownerPayments).where(eq(ownerPayments.status, "approved")).get(),
+    db.select({ v: sum(expenses.amount) }).from(expenses).where(and(eq(expenses.fund, "current"), eq(expenses.status, "finalized"))).get(),
+    db.select({ v: sum(expenses.amount) }).from(expenses).where(and(eq(expenses.fund, "owner"), eq(expenses.status, "finalized"))).get(),
+    db.select({ v: sum(payments.amount) }).from(payments).where(eq(payments.status, "approved")).get(),
+    db.select({ v: sum(ownerPayments.amount) }).from(ownerPayments).where(eq(ownerPayments.status, "approved")).get(),
+    db.select({ v: sum(expenses.amount) }).from(expenses).where(eq(expenses.status, "finalized")).get(),
     db.select({ category: expenses.category, total: sum(expenses.amount) })
       .from(expenses)
-      .where(and(eq(expenses.isTest, t), eq(expenses.fund, "current"), eq(expenses.status, "finalized")))
+      .where(and(eq(expenses.fund, "current"), eq(expenses.status, "finalized")))
       .groupBy(expenses.category)
       .all(),
   ]);
