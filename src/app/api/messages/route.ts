@@ -1,4 +1,3 @@
-import { randomUUID } from "crypto";
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
@@ -17,7 +16,7 @@ export async function POST(request: Request) {
     const db = getDb();
     const recipient = await db.select({ id: users.id, isActive: users.isActive }).from(users).where(eq(users.id, recipientId)).get();
     if (!recipient || !recipient.isActive) return NextResponse.json({ error: "گیرنده معتبر نیست" }, { status: 404 });
-    const id = randomUUID();
+    const id = crypto.randomUUID();
     await db.insert(messages).values({ id, senderId: session.userId, recipientId, content }).run();
     return NextResponse.json({ success: true, id }, { status: 201 });
   } catch (error) {
