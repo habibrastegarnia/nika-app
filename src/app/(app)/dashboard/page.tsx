@@ -345,7 +345,7 @@ export default function DashboardPage() {
     if (!postDraft.trim()) return;
     setNoticeError("");
     const response = await fetch("/api/posts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content: postDraft }) });
-    const data = await response.json();
+    const data = await response.json() as { error?: string; post?: { content?: string } };
     if (!response.ok) { setNoticeError(data.error ?? "ثبت اطلاعیه ناموفق بود"); return; }
     setLatestPost(data.post?.content ?? postDraft);
     setPostDraft("");
@@ -355,7 +355,7 @@ export default function DashboardPage() {
     if (!publicDraft.trim()) return;
     setNoticeError("");
     const response = await fetch("/api/public-posts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content: publicDraft }) });
-    const data = await response.json();
+    const data = await response.json() as { error?: string; publicPost: { id: string; authorName: string; unitNumber: string; content: string } };
     if (!response.ok) { setNoticeError(data.error ?? "ثبت پیام ناموفق بود"); return; }
     setPublicPosts(current => [data.publicPost, ...current]);
     setPublicDraft("");
