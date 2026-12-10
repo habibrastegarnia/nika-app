@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
 import { checkPermission } from "@/lib/auth/permissions";
@@ -17,16 +17,6 @@ export async function GET() {
     }
 
     const db = getDb();
-    const currentUser = await db
-      .select({ isTest: users.isTest })
-      .from(users)
-      .where(eq(users.id, session.userId))
-      .get();
-
-    if (!currentUser) {
-      return NextResponse.json({ error: "کاربر معتبر نیست" }, { status: 401 });
-    }
-
     const rows = await db
       .select({
         id: payments.id,
@@ -45,13 +35,7 @@ export async function GET() {
       .from(payments)
       .innerJoin(users, eq(payments.userId, users.id))
       .innerJoin(units, eq(payments.unitId, units.id))
-      .where(
-        and(
-          eq(payments.status, "pending"),
-          eq(payments.isTest, currentUser.isTest),
-          eq(users.isTest, currentUser.isTest)
-        )
-      )
+      .where(eq(payments.status, "pending"))
       .orderBy(desc(payments.paymentDate))
       .all();
 
