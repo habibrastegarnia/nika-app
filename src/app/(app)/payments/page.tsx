@@ -8,12 +8,20 @@ import { ArrowRight, CalendarDays, CheckCircle2, Clock3, ImagePlus, XCircle } fr
 
 type Unit = { id: string; unitNumber: string; resident: boolean; owner: boolean };
 type Installment = { unitId: string; id: string; year: number; installmentNumber: number; amount: number; dueDate: string; paidStatus: string };
-type History = { unitId: string; month?: string; installmentNumber?: number; amount: number; status: string; rejectionReason?: string | null };
+type History = { unitId: string; month?: string; installmentNumber?: number; amount: number; status: string; createdAt?: string; reviewedAt?: string | null; rejectionReason?: string | null };
 type Data = { units: Unit[]; activeUnitId: string | null; tabs: {monthly:boolean;owner:boolean}; today:string; currentMonth:string; months:string[]; chargeSettings:{effectiveFrom:string;monthlyCharge:number}[]; installments:Installment[]; monthlyPayments:History[]; ownerPayments:History[] };
 const fa=(v:number|string)=>String(v).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
 const digits=(v:string)=>v.replace(/[۰-۹٠-٩]/g,d=>{const a="۰۱۲۳۴۵۶۷۸۹";const b="٠١٢٣٤٥٦٧٨٩";const i=a.indexOf(d);return String(i>=0?i:b.indexOf(d));});
 const money=(v:number)=>new Intl.NumberFormat("fa-IR").format(v);
 const monthLabel=(v:string)=>["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"][Number(v.slice(5,7))-1]||v;
+
+const dateTime=(value?:string|null)=>{
+ if(!value)return null;
+ const normalized=value.includes("T")?value:value.replace(" ","T")+"Z";
+ const date=new Date(normalized);
+ if(Number.isNaN(date.getTime()))return value;
+ return new Intl.DateTimeFormat("fa-IR-u-ca-persian",{timeZone:"Asia/Tehran",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(date);
+};
 
 export default function PaymentsPage(){
  const router=useRouter(); const [data,setData]=useState<Data|null>(null); const [tab,setTab]=useState<"monthly"|"owner">("monthly");
@@ -49,6 +57,9 @@ export default function PaymentsPage(){
  <label className="payments-field"><span>تصویر رسید <small>اختیاری · JPG/PNG تا ۵۰۰ کیلوبایت</small></span><label className="payments-upload"><ImagePlus size={19}/><span>{receiptName||"انتخاب تصویر رسید"}</span><input type="file" accept="image/jpeg,image/png" onChange={e=>upload(e.target.files?.[0])}/></label></label>
  {error&&<p className="payments-error">{error}</p>}{success&&<p className="payments-success">{success}</p>}
  <button className="payments-button" disabled={saving}>{saving?"در حال ثبت…":"ثبت واریزی"}</button></form>
- <div className="payments-history"><h2>سوابق واریزی {tab==="monthly"?"ماهانه":"مالکانه"}</h2>{(tab==="monthly"?monthly:owner).length===0?<p>هنوز واریزی ثبت نشده است.</p>:(tab==="monthly"?monthly:owner).map((p,i)=><div key={i}><span>{p.month?fa(p.month):"قسط "+fa(p.installmentNumber||"")} · {money(p.amount)} تومان</span><b className={p.status}>{p.status==="approved"?"تأییدشده":p.status==="pending"?"در انتظار تأیید":"ردشده"}</b>{p.rejectionReason&&<small>دلیل رد: {p.rejectionReason}</small>}</div>)}</div>
+ <div className="payments-history"><h2>سوابق واریزی {tab==="monthly"?"ماهانه":"مالکانه"}</h2>{(tab==="monthly"?monthly:owner).length===0?<p>هنوز واریزی ثبت نشده است.</p>:(tab==="monthly"?monthly:owner).map((p,i)=><div key={i}><span>{p.month?fa(p.month):"قسط "+fa(p.installmentNumber||"")} · {money(p.amount)} تومان</span><b className={p.status}>{p.status==="approved"?"تأییدشده":p.status==="pending"?"در انتظار تأیید":"ردشده"}</b>
+ {p.createdAt&&<small>زمان ثبت: {dateTime(p.createdAt)}</small>}
+ {p.reviewedAt&&<small>زمان تأیید/رد: {dateTime(p.reviewedAt)}</small>}
+ {p.rejectionReason&&<small>دلیل رد: {p.rejectionReason}</small>}</div>)}</div>
  </section>;
 }
