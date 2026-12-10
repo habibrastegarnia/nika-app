@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import MoneyInput from "@/components/MoneyInput";
 import { ArrowRight, Wallet, ImagePlus } from "lucide-react";
 
 type Balances = { current: number; owner: number };
@@ -20,7 +21,6 @@ export default function NewExpenseForm() {
   const router = useRouter();
   const [fund, setFund] = useState<"current" | "owner">("current");
   const [balances, setBalances] = useState<Balances | null>(null);
-  const [title, setTitle] = useState("");
   const [category, setCategory] = useState(categories[0].key);
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
@@ -55,8 +55,8 @@ export default function NewExpenseForm() {
       return String(index >= 0 ? index : arabic.indexOf(digit));
     }).replaceAll(",", "");
     const value = Number(normalized);
-    if (!title.trim() || !Number.isSafeInteger(value) || value <= 0) {
-      setError("عنوان و مبلغ معتبر را وارد کنید.");
+    if (!description.trim() || !Number.isSafeInteger(value) || value <= 0) {
+      setError("شرح و مبلغ معتبر را وارد کنید.");
       return;
     }
     setBusy(true);
@@ -67,7 +67,6 @@ export default function NewExpenseForm() {
         body: JSON.stringify({
           fund,
           category: fund === "current" ? category : undefined,
-          title: title.trim(),
           description: description.trim(),
           amount: value,
           attachmentUrl: image || null,
@@ -111,14 +110,11 @@ export default function NewExpenseForm() {
           </label>
         )}
 
-        <label className="new-expense-field"><span>عنوان هزینه</span>
-          <input value={title} onChange={e => setTitle(e.target.value)} required maxLength={160} placeholder="عنوان هزینه را وارد کنید"/>
-        </label>
         <label className="new-expense-field"><span>شرح هزینه</span>
-          <textarea value={description} onChange={e => setDescription(e.target.value)} rows={4} maxLength={3000} placeholder="توضیحات تکمیلی (اختیاری)"/>
+          <textarea value={description} onChange={e => setDescription(e.target.value)} rows={4} maxLength={3000} required placeholder="شرح هزینه را وارد کنید"/>
         </label>
         <label className="new-expense-field"><span>مبلغ (تومان)</span>
-          <input value={amount} onChange={e => setAmount(e.target.value)} inputMode="numeric" required placeholder="مبلغ را وارد کنید"/>
+          <MoneyInput value={amount} onChange={setAmount} required placeholder="مبلغ را وارد کنید"/>
         </label>
         <label className="new-expense-field"><span>تصویر فاکتور (اختیاری)</span>
           <span className="new-expense-upload"><ImagePlus size={17}/> انتخاب تصویر <small>JPG، PNG یا WebP · حداکثر ۵۰۰ کیلوبایت</small><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => imageChange(e.target.files?.[0])}/></span>
