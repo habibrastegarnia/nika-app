@@ -16,6 +16,14 @@ type Expense = {
   createdByName: string | null;
 };
 
+const categoryLabels: Record<string, string> = {
+  utilities: "قبوض جاری (آب، برق، گاز)",
+  salaries: "حقوق و دستمزد (مدیر، سرایدار)",
+  maintenance: "سرویس و نگهداری تأسیسات",
+  repairs: "تعمیرات",
+  cleaning: "نظافت ساختمان",
+  other: "سایر",
+};
 const statusLabels: Record<string, string> = {
   draft: "پیش‌نویس",
   pending_finance: "در انتظار تأیید مالی",
@@ -34,7 +42,8 @@ export default function ExpensesListClient({ expenses }: { expenses: Expense[] }
   const approved = expenses.filter(x => x.status === "finalized").length;
   const filtered = useMemo(() => expenses.filter(x => {
     const term = search.trim().toLocaleLowerCase();
-    const matches = !term || [x.title, x.category, x.createdByName ?? "", x.fund === "owner" ? "مالکانه" : "جاری", statusLabels[x.status] ?? x.status].some(v => v.toLocaleLowerCase().includes(term));
+    const category = x.fund === "owner" ? "" : categoryLabels[x.category] ?? x.category;
+    const matches = !term || [x.title, category, x.createdByName ?? "", x.fund === "owner" ? "مالکانه" : "جاری", statusLabels[x.status] ?? x.status].some(v => v.toLocaleLowerCase().includes(term));
     return matches && (filter === "all" || (filter === "pending" ? x.status === "pending_finance" || x.status === "pending_chair" : x.status === "finalized"));
   }), [expenses, search, filter]);
 
@@ -45,28 +54,13 @@ export default function ExpensesListClient({ expenses }: { expenses: Expense[] }
         <div className="expenses-heading-copy"><h1>هزینه‌های ساختمان</h1><p>مدیریت و پیگیری هزینه‌های ثبت‌شده</p></div>
         <button type="button" onClick={() => router.refresh()} aria-label="تازه‌سازی" title="تازه‌سازی"><RefreshCw size={18}/></button>
       </header>
-
       <div className="expenses-stats">
-        <button type="button" className={filter === "all" ? "selected" : ""} onClick={() => setFilter("all")}>
-          <span><ReceiptText size={16}/> کل هزینه‌ها</span><strong>{fa(expenses.length)}</strong>
-        </button>
-        <button type="button" className={filter === "pending" ? "selected" : ""} onClick={() => setFilter("pending")}>
-          <span><Clock3 size={16}/> در انتظار تأیید</span><strong>{fa(pending)}</strong>
-        </button>
-        <button type="button" className={filter === "approved" ? "selected" : ""} onClick={() => setFilter("approved")}>
-          <span><CheckCircle2 size={16}/> تأییدشده</span><strong>{fa(approved)}</strong>
-        </button>
+        <button type="button" className={filter === "all" ? "selected" : ""} onClick={() => setFilter("all")}><span><ReceiptText size={16}/> کل هزینه‌ها</span><strong>{fa(expenses.length)}</strong></button>
+        <button type="button" className={filter === "pending" ? "selected" : ""} onClick={() => setFilter("pending")}><span><Clock3 size={16}/> در انتظار تأیید</span><strong>{fa(pending)}</strong></button>
+        <button type="button" className={filter === "approved" ? "selected" : ""} onClick={() => setFilter("approved")}><span><CheckCircle2 size={16}/> تأییدشده</span><strong>{fa(approved)}</strong></button>
       </div>
-
-      <button type="button" className="expenses-primary" onClick={() => router.push("/finance/expenses/new")}>
-        <Plus size={19}/> ثبت هزینه جدید
-      </button>
-
-      <div className="expenses-search">
-        <Search size={17}/>
-        <input value={search} onChange={e => setSearch(e.target.value)} placeholder="جستجوی عنوان، دسته‌بندی یا ثبت‌کننده…"/>
-      </div>
-
+      <button type="button" className="expenses-primary" onClick={() => router.push("/finance/expenses/new")}><Plus size={19}/> ثبت هزینه جدید</button>
+      <div className="expenses-search"><Search size={17}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="جستجوی عنوان، دسته‌بندی یا ثبت‌کننده…"/></div>
       {filtered.length === 0 ? (
         <div className="expenses-empty"><ReceiptText size={25}/><strong>{expenses.length ? "هزینه‌ای با این مشخصات پیدا نشد." : "هنوز هزینه‌ای ثبت نشده است."}</strong><span>هزینه‌های ثبت‌شده در این بخش نمایش داده می‌شوند.</span></div>
       ) : (
@@ -76,7 +70,11 @@ export default function ExpensesListClient({ expenses }: { expenses: Expense[] }
               <div className="expense-capsule-fund"><strong>{item.fund === "owner" ? "مالکانه" : "جاری"}</strong><span>صندوق</span></div>
               <div className="expense-capsule-main">
                 <div className="expense-capsule-title"><strong>{item.title}</strong><span className={"expense-status " + (item.status === "finalized" ? "approved" : item.status === "rejected" ? "rejected" : "pending")}>{statusLabels[item.status] ?? item.status}</span></div>
-                <div className="expense-capsule-meta"><span>{item.category}</span><span>{item.createdByName ? "ثبت‌کننده: " + item.createdByName : "هزینه ساختمان"}</span><span>{new Date(item.createdAt).toLocaleDateString("fa-IR")}</span></div>
+                <div className="expense-capsule-meta">
+                  {item.fund === "current" && <span>{categoryLabels[item.category] ?? item.category}</span>}
+                  <span>{item.createdByName ? "ثبت‌کننده: " + item.createdByName : "هزینه ساختمان"}</span>
+                  <span>{new Date(item.createdAt).toLocaleDateString("fa-IR")}</span>
+                </div>
                 <strong className="expense-amount">{money(item.amount)} <small>تومان</small></strong>
               </div>
             </article>
