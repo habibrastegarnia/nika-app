@@ -191,7 +191,6 @@ export const notifications = sqliteTable("notifications", {
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
 });
 
-
 // ===== ۱۶. رویدادهای حسابرسی (فقط‌افزودنی) =====
 export const auditEvents = sqliteTable("audit_events", {
   id: text("id").primaryKey(),
@@ -203,4 +202,13 @@ export const auditEvents = sqliteTable("audit_events", {
   metadata: text("metadata"),
   isTest: integer("is_test", { mode: "boolean" }).notNull().default(false),
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});
+
+// ===== ۱۷. اختیارات کاربران =====
+export const permissions = sqliteTable("permissions", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => users.id),
+  permissionKey: text("permission_key").notNull(),
+  grantedBy: text("granted_by").references(() => users.id),
+  grantedAt: text("granted_at").notNull().default(sql`CURRENT_TIMESTAMP`),
 });
