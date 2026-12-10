@@ -163,10 +163,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <User size={21} />
           <span>حساب من</span>
         </button>
-        <button className="nav-item" onClick={() => router.push("/payments")}>
+        <Link href="/payments" className="nav-item">
           <Wallet size={21} />
           <span>مالی</span>
-        </button>
+        </Link>
         <button className="nav-item">
           <MessageSquare size={21} />
           <span>پیام‌ها</span>
