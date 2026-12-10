@@ -134,10 +134,10 @@ export async function GET() {
     }
     const unitNumbers = new Map(allUnits.map((unit) => [unit.id, unit.unitNumber]));
     const debtInfo = (debts: Map<string, number>) => {
-      const unitIds = [...debts.keys()];
+      const unitIds = Array.from(debts.keys());
       return {
         count: unitIds.length,
-        total: [...debts.values()].reduce((sum, amount) => sum + amount, 0),
+        total: Array.from(debts.values()).reduce((sum, amount) => sum + amount, 0),
         units: unitIds.map((id) => unitNumbers.get(id) ?? id).sort((a, b) => a.localeCompare(b, "fa")),
       };
     };
