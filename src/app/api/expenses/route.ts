@@ -5,7 +5,7 @@ import { checkPermission } from "@/lib/auth/permissions";
 import { getDb } from "@/lib/db";
 import { expenses, users } from "@/lib/db/schema";
 
-const currentExpenseCategories = ["utilities", "salaries", "maintenance", "repairs", "cleaning", "other"] as const;
+const currentExpenseCategories = ["utilities", "salaries", "maintenance", "cleaning", "other"] as const;
 
 export async function GET() {
   try {
@@ -46,10 +46,11 @@ export async function POST(request: Request) {
     }
 
     // صندوق مالکانه دسته‌بندی ندارد؛ مقدار داخلی none فقط برای ستون اجباری دیتابیس است.
+    const requestedCategory = b.category === "repairs" ? "maintenance" : b.category;
     const category = b.fund === "owner"
       ? "none"
-      : typeof b.category === "string" && currentExpenseCategories.includes(b.category as typeof currentExpenseCategories[number])
-        ? b.category
+      : typeof requestedCategory === "string" && currentExpenseCategories.includes(requestedCategory as typeof currentExpenseCategories[number])
+        ? requestedCategory
         : null;
 
     if (!category) {
@@ -80,7 +81,7 @@ export async function POST(request: Request) {
       createdBy: s.userId,
       fund: b.fund,
       category,
-      title: b.fund === "owner" ? "هزینه صندوق مالکانه" : ({ utilities: "قبوض جاری", salaries: "حقوق و دستمزد", maintenance: "سرویس و نگهداری تأسیسات", repairs: "تعمیرات", cleaning: "نظافت ساختمان", other: "سایر" } as Record<string, string>)[category] ?? "هزینه ساختمان",
+      title: b.fund === "owner" ? "هزینه صندوق مالکانه" : ({ utilities: "قبوض جاری", salaries: "حقوق و دستمزد", maintenance: "تعمیرات و تأسیسات", cleaning: "نظافت و نگهداری", other: "سایر" } as Record<string, string>)[category] ?? "هزینه ساختمان",
       description,
       amount,
       createdAt: new Date().toISOString(),
