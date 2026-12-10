@@ -15,6 +15,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Building2,
+  ShieldCheck,
   X,
 } from "lucide-react";
 
@@ -220,10 +221,30 @@ function BoardSlide({
 
 export default function DashboardPage() {
   const [activeSlide, setActiveSlide] = useState(0);
+  const [isChairPermissionManager, setIsChairPermissionManager] = useState(false);
   const [dialog, setDialog] = useState<DialogState>(null);
   const touchStartX = useRef<number | null>(null);
 
   const slideCount = 4;
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([fetch("/api/auth/me", { cache: "no-store" }), fetch("/api/permissions/me", { cache: "no-store" })])
+      .then(async ([userResponse, permissionResponse]) => {
+        if (!userResponse.ok || !permissionResponse.ok) return;
+        const userData = await userResponse.json();
+        const permissionData = await permissionResponse.json();
+        const roles = userData.user?.roles ?? [];
+        const isChair = roles.some((role: string) => ["chair", "chairman", "board_chairman"].includes(role));
+        if (!cancelled) setIsChairPermissionManager(isChair && (permissionData.permissions ?? []).includes("manage_users"));
+      })
+      .catch(() => { if (!cancelled) setIsChairPermissionManager(false); });
+    return () => { cancelled = true; };
+  }, []);
+
+  const dashboardShortcuts = isChairPermissionManager
+    ? [...shortcuts, { label: "مدیریت اختیارات", icon: ShieldCheck, description: "مدیریت دسترسی و اختیارات کاربران" }]
+    : shortcuts;
 
   const moveSlide = (direction: number) => {
     setActiveSlide(
@@ -365,7 +386,7 @@ export default function DashboardPage() {
         className="categories is-manager"
         aria-label="دسترسی سریع"
       >
-        {shortcuts.map(({ label, icon: Icon, description }) => (
+        {dashboardShortcuts.map(({ label, icon: Icon, description }) => (
           <button
             key={label}
             type="button"
@@ -377,6 +398,10 @@ export default function DashboardPage() {
               }
               if (label === "امور مالی") {
                 window.location.assign("/payments");
+                return;
+              }
+              if (label === "مدیریت اختیارات") {
+                window.location.assign("/settings/permissions");
                 return;
               }
               if (label === "پیام کاربران") {
