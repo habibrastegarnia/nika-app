@@ -25,6 +25,8 @@ import {
   X,
 } from "lucide-react";
 
+const formatMoney = (value: number) => value.toLocaleString("fa-IR") + " تومان";
+
 type DialogState =
   | { kind: "messages" }
   | { kind: "info"; title: string; description: string }
@@ -54,10 +56,12 @@ function FinanceSlide({
   title,
   subtitle,
   rows,
+  balance,
 }: {
   title: string;
   subtitle: string;
   rows: { label: string; detail: string; color: string }[];
+  balance: number | null;
 }) {
   return (
     <article className="slide financial">
@@ -94,7 +98,7 @@ function FinanceSlide({
               fontSize="19"
               fontWeight="700"
             >
-              —
+              {balance === null ? "…" : balance.toLocaleString("fa-IR")}
             </text>
           </svg>
         </div>
@@ -109,7 +113,7 @@ function FinanceSlide({
                 />
                 {row.label}
               </div>
-              <div className="fin-percent">—</div>
+              <div className="fin-percent">{balance === null ? "در حال دریافت…" : formatMoney(balance)}</div>
               <div className="fin-detail">{row.detail}</div>
             </div>
           ))}
@@ -215,6 +219,7 @@ function BoardSlide({
 export default function DashboardPage() {
   const [activeSlide, setActiveSlide] = useState(0);
   const [permissionKeys, setPermissionKeys] = useState<string[]>([]);
+  const [fundBalances, setFundBalances] = useState<{ current: number; owner: number } | null>(null);
   const [isChair, setIsChair] = useState(false);
   const [dialog, setDialog] = useState<DialogState>(null);
   const touchStartX = useRef<number | null>(null);
@@ -265,7 +270,21 @@ export default function DashboardPage() {
       }
     };
 
+    const loadFundBalances = async () => {
+      try {
+        const response = await fetch("/api/funds/balance", { cache: "no-store" });
+        if (!response.ok) return;
+        const data = await response.json() as { current?: unknown; owner?: unknown };
+        if (!cancelled && typeof data.current === "number" && typeof data.owner === "number") {
+          setFundBalances({ current: data.current, owner: data.owner });
+        }
+      } catch {
+        if (!cancelled) setFundBalances(null);
+      }
+    };
+
     void loadDashboardAccess();
+    void loadFundBalances();
     return () => { cancelled = true; };
   }, []);
 
@@ -327,44 +346,26 @@ export default function DashboardPage() {
         >
           <FinanceSlide
             title="صندوق جاری"
-            subtitle="وضعیت شارژ ماهیانه"
+            subtitle="موجودی خالص صندوق جاری"
+            balance={fundBalances?.current ?? null}
             rows={[
               {
-                label: "وصول‌شده",
-                detail: "مبالغ تأییدشده",
+                label: "موجودی فعلی",
+                detail: "واریزی‌های تأییدشده منهای هزینه‌های نهایی‌شده",
                 color: "#16845b",
-              },
-              {
-                label: "در انتظار تأیید",
-                detail: "پرداخت‌های بررسی‌نشده",
-                color: "#83b99a",
-              },
-              {
-                label: "مانده پرداخت",
-                detail: "وضعیت پرداخت واحدها",
-                color: "#dce7e1",
               },
             ]}
           />
 
           <FinanceSlide
             title="صندوق مالکانه"
-            subtitle="وضعیت منابع و هزینه‌ها"
+            subtitle="موجودی خالص صندوق مالکانه"
+            balance={fundBalances?.owner ?? null}
             rows={[
               {
-                label: "منابع صندوق",
-                detail: "مبالغ تأمین‌شده",
+                label: "موجودی فعلی",
+                detail: "واریزی‌های تأییدشده منهای هزینه‌های نهایی‌شده",
                 color: "#16845b",
-              },
-              {
-                label: "هزینه‌ها",
-                detail: "هزینه‌های قطعی",
-                color: "#e8a65d",
-              },
-              {
-                label: "مانده صندوق",
-                detail: "موجودی فعلی",
-                color: "#83b99a",
               },
             ]}
           />
