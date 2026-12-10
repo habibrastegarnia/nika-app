@@ -162,8 +162,18 @@ function CalendarSlide() {
 
 function BoardSlide({
   onOpen,
+  content,
+  canPost,
+  draft,
+  setDraft,
+  onSubmit,
 }: {
   onOpen: () => void;
+  content: string;
+  canPost: boolean;
+  draft: string;
+  setDraft: (value: string) => void;
+  onSubmit: () => void;
 }) {
   return (
     <article className="slide board">
@@ -191,13 +201,17 @@ function BoardSlide({
               <span className="source">ساختمان نیکا</span>
             </div>
 
-            <div className="board-title">
-              پیام‌ها و اطلاعیه‌های ساختمان
-            </div>
+            <div className="board-title">آخرین اطلاعیه ساختمان</div>
 
             <div className="board-text">
-              اطلاعیه‌های عمومی ساختمان در این قسمت نمایش داده می‌شوند.
+              {content || "هنوز اطلاعیه‌ای در تابلوی ساختمان ثبت نشده است."}
             </div>
+            {canPost && (
+              <div className="board-compose">
+                <textarea value={draft} onChange={(event) => setDraft(event.target.value)} rows={2} placeholder="متن اطلاعیه جدید..." />
+                <button type="button" onClick={onSubmit} disabled={!draft.trim()}>ثبت اطلاعیه</button>
+              </div>
+            )}
 
             <div className="board-bottom">
               <span>مشاهده اطلاعیه‌های ثبت‌شده</span>
@@ -222,6 +236,12 @@ export default function DashboardPage() {
   const [fundBalances, setFundBalances] = useState<{ current: number; owner: number } | null>(null);
   const [isChair, setIsChair] = useState(false);
   const [dialog, setDialog] = useState<DialogState>(null);
+  const [latestPost, setLatestPost] = useState("");
+  const [postDraft, setPostDraft] = useState("");
+  const [publicPosts, setPublicPosts] = useState<{ id: string; authorName: string; unitNumber: string; content: string }[]>([]);
+  const [publicIndex, setPublicIndex] = useState(0);
+  const [publicDraft, setPublicDraft] = useState("");
+  const [noticeError, setNoticeError] = useState("");
   const touchStartX = useRef<number | null>(null);
 
   const slideCount = 4;
@@ -283,8 +303,25 @@ export default function DashboardPage() {
       }
     };
 
+    const loadPosts = async () => {
+      try {
+        const [boardResponse, publicResponse] = await Promise.all([
+          fetch("/api/posts", { cache: "no-store" }),
+          fetch("/api/public-posts", { cache: "no-store" }),
+        ]);
+        if (boardResponse.ok) {
+          const data = await boardResponse.json() as { posts?: { content?: string }[] };
+          if (!cancelled) setLatestPost(data.posts?.[0]?.content ?? "");
+        }
+        if (publicResponse.ok) {
+          const data = await publicResponse.json() as { publicPosts?: { id: string; authorName: string; unitNumber: string; content: string }[] };
+          if (!cancelled) setPublicPosts(data.publicPosts ?? []);
+        }
+      } catch { /* dashboard remains usable when feeds are unavailable */ }
+    };
     void loadDashboardAccess();
     void loadFundBalances();
+    void loadPosts();
     return () => { cancelled = true; };
   }, []);
 
@@ -301,6 +338,29 @@ export default function DashboardPage() {
           }]
         : []
     );
+
+  const canPostNotice = permissionKeys.includes("manage_units") || permissionKeys.includes("register_expense");
+
+  const submitBoardPost = async () => {
+    if (!postDraft.trim()) return;
+    setNoticeError("");
+    const response = await fetch("/api/posts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content: postDraft }) });
+    const data = await response.json();
+    if (!response.ok) { setNoticeError(data.error ?? "ثبت اطلاعیه ناموفق بود"); return; }
+    setLatestPost(data.post?.content ?? postDraft);
+    setPostDraft("");
+  };
+
+  const submitPublicPost = async () => {
+    if (!publicDraft.trim()) return;
+    setNoticeError("");
+    const response = await fetch("/api/public-posts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content: publicDraft }) });
+    const data = await response.json();
+    if (!response.ok) { setNoticeError(data.error ?? "ثبت پیام ناموفق بود"); return; }
+    setPublicPosts(current => [data.publicPost, ...current]);
+    setPublicDraft("");
+    setPublicIndex(0);
+  };
 
   const moveSlide = (direction: number) => {
     setActiveSlide(
@@ -373,12 +433,12 @@ export default function DashboardPage() {
           <CalendarSlide />
 
           <BoardSlide
-            onOpen={() =>
-              openInfo(
-                "تابلوی ساختمان",
-                "اطلاعیه‌های عمومی ساختمان در این بخش نمایش داده می‌شوند."
-              )
-            }
+            onOpen={() => openInfo("تابلوی ساختمان", latestPost || "هنوز اطلاعیه‌ای ثبت نشده است.")}
+            content={latestPost}
+            canPost={canPostNotice}
+            draft={postDraft}
+            setDraft={setPostDraft}
+            onSubmit={submitBoardPost}
           />
         </div>
 
@@ -441,24 +501,38 @@ export default function DashboardPage() {
       )}
 
       <div id="noticeHead" className="notice-head">
-        <h2>پیام کاربران</h2>
-        <button
-          type="button"
-          onClick={() => setDialog({ kind: "messages" })}
-        >
-          مشاهده پیام‌ها
-        </button>
+        <h2>پیام‌های عمومی کاربران</h2>
+        <Link href="/messages/public">نمایش همه</Link>
       </div>
 
-      <section
-        id="noticeCard"
-        className="notice"
-        aria-label="پیام‌های عمومی"
-      >
-        <div className="page-empty">
-          هنوز پیام عمومی برای نمایش وجود ندارد.
+      <section id="noticeCard" className="notice public-feed" aria-label="پیام‌های عمومی کاربران">
+        {publicPosts.length === 0 ? (
+          <div className="page-empty">هنوز پیام عمومی برای نمایش وجود ندارد.</div>
+        ) : (
+          <div className="public-cycle">
+            {publicPosts.slice(0, 3).map((post, index) => {
+              const position = (index - publicIndex + 3) % 3;
+              return (
+                <article key={post.id} className={`public-cycle-item ${position === 0 ? "active" : position === 1 ? "next" : "prev"}`}>
+                  <div className="public-cycle-author">{post.authorName} <span>واحد {post.unitNumber}</span></div>
+                  <p>{post.content}</p>
+                </article>
+              );
+            })}
+            <div className="public-cycle-controls">
+              <button type="button" onClick={() => setPublicIndex(i => (i + 2) % 3)}>قبلی</button>
+              <span>{publicIndex + 1} / {Math.min(publicPosts.length, 3)}</span>
+              <button type="button" onClick={() => setPublicIndex(i => (i + 1) % 3)}>بعدی</button>
+            </div>
+          </div>
+        )}
+        <div className="public-compose">
+          <textarea rows={2} value={publicDraft} onChange={event => setPublicDraft(event.target.value)} placeholder="پیام عمومی خود را بنویسید..." />
+          <button type="button" onClick={submitPublicPost} disabled={!publicDraft.trim()}>ثبت پیام</button>
         </div>
+        {noticeError && <p className="messages-error">{noticeError}</p>}
       </section>
+
 
       {dialog && (
         <div
