@@ -13,6 +13,8 @@ type Expense = {
   fund: string;
   status: string;
   createdAt: string;
+  financeApprovedAt: string | null;
+  chairApprovedAt: string | null;
   createdByName: string | null;
 };
 
@@ -33,6 +35,17 @@ const statusLabels: Record<string, string> = {
 };
 const money = (value: number) => new Intl.NumberFormat("fa-IR").format(value);
 const fa = (value: number) => String(value).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
+
+const dateTime = (value: string | null | undefined) => {
+  if (!value) return null;
+  const normalized = value.includes("T") ? value : value.replace(" ", "T") + "Z";
+  const date = new Date(normalized);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+    timeZone: "Asia/Tehran", year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).format(date);
+};
 
 export default function ExpensesListClient({ expenses }: { expenses: Expense[] }) {
   const router = useRouter();
@@ -73,7 +86,9 @@ export default function ExpensesListClient({ expenses }: { expenses: Expense[] }
                 <div className="expense-capsule-meta">
                   {item.fund === "current" && <span>{categoryLabels[item.category] ?? item.category}</span>}
                   <span>{item.createdByName ? "ثبت‌کننده: " + item.createdByName : "هزینه ساختمان"}</span>
-                  <span>{new Date(item.createdAt).toLocaleDateString("fa-IR")}</span>
+                  <span>زمان ثبت: {dateTime(item.createdAt)}</span>
+                  {item.financeApprovedAt && <span>تأیید مالی: {dateTime(item.financeApprovedAt)}</span>}
+                  {item.chairApprovedAt && <span>تأیید نهایی: {dateTime(item.chairApprovedAt)}</span>}
                 </div>
                 <strong className="expense-amount">{money(item.amount)} <small>تومان</small></strong>
               </div>
