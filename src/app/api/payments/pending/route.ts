@@ -35,6 +35,8 @@ export async function GET() {
         unitNumber: units.unitNumber,
         amount: payments.amount,
         paymentDate: payments.paymentDate,
+        createdAt: payments.createdAt,
+        reviewedAt: payments.reviewedAt,
         forMonth: payments.forMonth,
         trackingCode: payments.trackingCode,
         receiptImageUrl: payments.receiptImageUrl,
