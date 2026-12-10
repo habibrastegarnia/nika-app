@@ -21,6 +21,7 @@ export default async function ExpensesPage() {
     .select({
       id: expenses.id,
       title: expenses.title,
+      description: expenses.description,
       category: expenses.category,
       amount: expenses.amount,
       fund: expenses.fund,
