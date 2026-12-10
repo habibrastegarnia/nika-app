@@ -14,7 +14,7 @@ export default function PublicMessagesPage() {
   const load = async () => {
     try {
       const response = await fetch("/api/public-posts", { cache: "no-store" });
-      const data = await response.json();
+      const data = await response.json() as { error?: string; publicPosts?: PublicPost[] };
       if (response.ok) setPosts(data.publicPosts ?? []);
       else setError(data.error ?? "دریافت پیام‌ها ناموفق بود");
     } catch { setError("خطا در دریافت پیام‌ها"); }
@@ -26,7 +26,7 @@ export default function PublicMessagesPage() {
     setSending(true); setError("");
     try {
       const response = await fetch("/api/public-posts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content }) });
-      const data = await response.json();
+      const data = await response.json() as { error?: string };
       if (!response.ok) { setError(data.error ?? "ثبت پیام ناموفق بود"); return; }
       setContent("");
       await load();
