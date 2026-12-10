@@ -167,10 +167,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <Wallet size={21} />
           <span>مالی</span>
         </Link>
-        <button className="nav-item">
+        <Link href="/messages" className="nav-item">
           <MessageSquare size={21} />
           <span>پیام‌ها</span>
-        </button>
+        </Link>
       </nav>
     </main>
   );
