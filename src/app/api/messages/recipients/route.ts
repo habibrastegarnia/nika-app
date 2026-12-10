@@ -33,7 +33,7 @@ export async function GET(request: Request) {
       const userUnits = await getUserUnits(user.id);
       return { ...user, unitNumber: userUnits[0]?.unitNumber ?? "—" };
     }));
-    return NextResponse.json({ users: results });
+    return NextResponse.json({ users: results, canSearchByUnit: manager });
   } catch (error) {
     console.error("Message recipients GET", error);
     return NextResponse.json({ error: "دریافت فهرست گیرندگان ناموفق بود" }, { status: 500 });
