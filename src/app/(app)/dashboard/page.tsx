@@ -15,7 +15,12 @@ import {
   ChevronLeft,
   ChevronRight,
   Building2,
-  ShieldCheck,
+  FileText,
+  CheckCircle,
+  Settings,
+  Database,
+  Wrench,
+  Shield,
   X,
 } from "lucide-react";
 
@@ -24,37 +29,24 @@ type DialogState =
   | { kind: "info"; title: string; description: string }
   | null;
 
-const shortcuts = [
-  {
-    label: "کاربران",
-    icon: Users,
-    description: "مدیریت اطلاعات و دسترسی کاربران ساختمان",
-  },
-  {
-    label: "امور مالی",
-    icon: Wallet,
-    description: "صندوق شارژ ماهیانه و صندوق مالکانه",
-  },
-  {
-    label: "تقویم",
-    icon: CalendarDays,
-    description: "تقویم شمسی و رویدادهای ساختمان",
-  },
-  {
-    label: "پیام کاربران",
-    icon: MessageSquare,
-    description: "مدیریت پیام‌های کاربران",
-  },
-  {
-    label: "درخواست‌ها",
-    icon: ClipboardList,
-    description: "ثبت و پیگیری درخواست‌های ساختمان",
-  },
-  {
-    label: "مقررات",
-    icon: BookOpen,
-    description: "مشاهده مقررات و مصوبات ساختمان",
-  },
+type DashboardShortcut = {
+  permissionKey: string;
+  label: string;
+  icon: typeof FileText;
+  path: string;
+  description: string;
+};
+
+const shortcuts: DashboardShortcut[] = [
+  { permissionKey: "approve_payments", label: "تأیید واریزی", icon: FileText, path: "/finance/approve", description: "بررسی و تأیید واریزی‌های کاربران" },
+  { permissionKey: "register_expense", label: "ثبت هزینه", icon: Wallet, path: "/finance/expenses", description: "ثبت هزینه‌های ساختمان" },
+  { permissionKey: "view_reports", label: "گزارش‌ها", icon: FileText, path: "/finance/reports", description: "مشاهده گزارش‌های مالی و مدیریتی" },
+  { permissionKey: "manage_users", label: "مدیریت کاربران", icon: Users, path: "/users", description: "مدیریت اطلاعات کاربران ساختمان" },
+  { permissionKey: "manage_units", label: "مدیریت واحدها", icon: FileText, path: "/units", description: "مدیریت واحدهای ساختمان" },
+  { permissionKey: "charge_settings", label: "تنظیمات شارژ", icon: Settings, path: "/settings/charge", description: "تنظیمات شارژ ساختمان" },
+  { permissionKey: "approve_expense_chair", label: "تأیید نهایی هزینه", icon: CheckCircle, path: "/finance/approve-final", description: "تأیید نهایی هزینه‌های ثبت‌شده" },
+  { permissionKey: "backup", label: "پشتیبان‌گیری", icon: Database, path: "/backup", description: "مدیریت نسخه‌های پشتیبان" },
+  { permissionKey: "manage_maintenance", label: "مدیریت تعمیرات", icon: Wrench, path: "/maintenance", description: "مدیریت امور تعمیر و نگهداری" },
 ];
 
 function FinanceSlide({
@@ -221,7 +213,8 @@ function BoardSlide({
 
 export default function DashboardPage() {
   const [activeSlide, setActiveSlide] = useState(0);
-  const [isChairPermissionManager, setIsChairPermissionManager] = useState(false);
+  const [permissionKeys, setPermissionKeys] = useState<string[]>([]);
+  const [isChair, setIsChair] = useState(false);
   const [dialog, setDialog] = useState<DialogState>(null);
   const touchStartX = useRef<number | null>(null);
 
@@ -229,22 +222,54 @@ export default function DashboardPage() {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([fetch("/api/auth/me", { cache: "no-store" }), fetch("/api/permissions/me", { cache: "no-store" })])
-      .then(async ([userResponse, permissionResponse]) => {
-        if (!userResponse.ok || !permissionResponse.ok) return;
+
+    const loadDashboardAccess = async () => {
+      try {
+        const userResponse = await fetch("/api/auth/me", { cache: "no-store" });
+        if (!userResponse.ok) return;
         const userData = await userResponse.json();
+        const roles: string[] = userData.user?.roles ?? [];
+
+        const permissionResponse = await fetch("/api/permissions/me", { cache: "no-store" });
+        if (!permissionResponse.ok) return;
         const permissionData = await permissionResponse.json();
-        const roles = userData.user?.roles ?? [];
-        const isChair = roles.some((role: string) => ["chair", "chairman", "board_chairman"].includes(role));
-        if (!cancelled) setIsChairPermissionManager(isChair && (permissionData.permissions ?? []).includes("manage_users"));
-      })
-      .catch(() => { if (!cancelled) setIsChairPermissionManager(false); });
+        const keys: string[] = Array.isArray(permissionData.permissions)
+          ? permissionData.permissions.filter((key: unknown): key is string => typeof key === "string")
+          : [];
+
+        const chair = roles.some((role) =>
+          ["chair", "chairman", "board_chairman"].includes(role)
+        );
+
+        if (!cancelled) {
+          setPermissionKeys(keys);
+          setIsChair(chair);
+        }
+      } catch {
+        if (!cancelled) {
+          setPermissionKeys([]);
+          setIsChair(false);
+        }
+      }
+    };
+
+    void loadDashboardAccess();
     return () => { cancelled = true; };
   }, []);
 
-  const dashboardShortcuts = isChairPermissionManager
-    ? [...shortcuts, { label: "مدیریت اختیارات", icon: ShieldCheck, description: "مدیریت دسترسی و اختیارات کاربران" }]
-    : shortcuts;
+  const dashboardShortcuts = shortcuts
+    .filter((shortcut) => permissionKeys.includes(shortcut.permissionKey))
+    .concat(
+      isChair && permissionKeys.includes("manage_users")
+        ? [{
+            permissionKey: "manage_users",
+            label: "مدیریت اختیارات",
+            icon: Shield,
+            path: "/settings/permissions",
+            description: "مدیریت دسترسی و اختیارات کاربران",
+          }]
+        : []
+    );
 
   const moveSlide = (direction: number) => {
     setActiveSlide(
@@ -382,42 +407,26 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      <section
-        className="categories is-manager"
-        aria-label="دسترسی سریع"
-      >
-        {dashboardShortcuts.map(({ label, icon: Icon, description }) => (
-          <button
-            key={label}
-            type="button"
-            className="category"
-            onClick={() => {
-              if (label === "کاربران") {
-                window.location.assign("/users");
-                return;
-              }
-              if (label === "امور مالی") {
-                window.location.assign("/payments");
-                return;
-              }
-              if (label === "مدیریت اختیارات") {
-                window.location.assign("/settings/permissions");
-                return;
-              }
-              if (label === "پیام کاربران") {
-                setDialog({ kind: "messages" });
-              } else {
-                openInfo(label, description);
-              }
-            }}
-          >
-            <span className="cat-icon">
-              <Icon />
-            </span>
-            <span>{label}</span>
-          </button>
-        ))}
-      </section>
+      {dashboardShortcuts.length > 0 && (
+        <section
+          className="categories is-manager"
+          aria-label="دسترسی سریع"
+        >
+          {dashboardShortcuts.map(({ permissionKey, label, icon: Icon, path }) => (
+            <button
+              key={`${permissionKey}-${path}`}
+              type="button"
+              className="category"
+              onClick={() => window.location.assign(path)}
+            >
+              <span className="cat-icon">
+                <Icon />
+              </span>
+              <span>{label}</span>
+            </button>
+          ))}
+        </section>
+      )}
 
       <div id="noticeHead" className="notice-head">
         <h2>پیام کاربران</h2>
