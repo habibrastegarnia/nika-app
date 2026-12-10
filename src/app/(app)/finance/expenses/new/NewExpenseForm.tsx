@@ -8,11 +8,10 @@ import { ArrowRight, Wallet, ImagePlus } from "lucide-react";
 
 type Balances = { current: number; owner: number };
 const categories = [
-  { key: "utilities", label: "قبوض جاری (آب، برق، گاز)" },
-  { key: "salaries", label: "حقوق و دستمزد (مدیر، سرایدار)" },
-  { key: "maintenance", label: "سرویس و نگهداری تأسیسات (آسانسور)" },
-  { key: "repairs", label: "تعمیرات" },
-  { key: "cleaning", label: "نظافت ساختمان" },
+  { key: "utilities", label: "قبوض جاری" },
+  { key: "salaries", label: "حقوق و دستمزد" },
+  { key: "cleaning", label: "نظافت و نگهداری" },
+  { key: "maintenance", label: "تعمیرات و تأسیسات" },
   { key: "other", label: "سایر" },
 ];
 const money = (value: number) => new Intl.NumberFormat("fa-IR").format(value);
