@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useState,type FormEvent} from "react";
 import {useRouter} from "next/navigation";
+import Link from "next/link";
 type Balances={current:number;owner:number};
 const categories=["آب","برق","گاز","نظافت","تعمیرات","آسانسور","باغبانی","امنیت","متفرقه"];
 export default function NewExpenseForm(){
@@ -18,6 +19,6 @@ export default function NewExpenseForm(){
  <label className="block space-y-2"><span>شرح</span><textarea value={description} onChange={e=>setDescription(e.target.value)} rows={4} maxLength={3000} className="w-full rounded-xl border border-white/10 bg-slate-900 p-3"/></label>
  <label className="block space-y-2"><span>مبلغ (تومان)</span><input value={amount} onChange={e=>setAmount(e.target.value)} inputMode="numeric" required className="w-full rounded-xl border border-white/10 bg-slate-900 p-3"/></label>
  <label className="block space-y-2"><span>تصویر (اختیاری، حداکثر ۵۰۰ کیلوبایت)</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>imageChange(e.target.files?.[0])} className="block w-full text-sm"/></label>{image&&<p className="text-xs text-emerald-300">تصویر آماده ثبت است.</p>}
- {error&&<p role="alert" className="text-sm text-rose-300">{error}</p>}<div className="flex gap-2"><button disabled={busy} className="rounded-xl bg-emerald-600 px-5 py-3 font-semibold disabled:opacity-50">{busy?"در حال ثبت...":"ثبت هزینه"}</button><button type="button" onClick={()=>router.back()} className="rounded-xl border border-white/15 px-5 py-3">انصراف</button></div>
+ {error&&<p role="alert" className="text-sm text-rose-300">{error}</p>}<div className="flex gap-2"><button disabled={busy} className="rounded-xl bg-emerald-600 px-5 py-3 font-semibold disabled:opacity-50">{busy?"در حال ثبت...":"ثبت هزینه"}</button><Link href="/finance/expenses" className="rounded-xl border border-white/15 px-5 py-3">انصراف</Link></div>
  </form></main>;
 }
