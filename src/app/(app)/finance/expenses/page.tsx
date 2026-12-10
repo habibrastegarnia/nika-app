@@ -26,6 +26,8 @@ export default async function ExpensesPage() {
       fund: expenses.fund,
       status: expenses.status,
       createdAt: expenses.createdAt,
+      financeApprovedAt: expenses.financeApprovedAt,
+      chairApprovedAt: expenses.chairApprovedAt,
       createdByName: users.fullName,
     })
     .from(expenses)
