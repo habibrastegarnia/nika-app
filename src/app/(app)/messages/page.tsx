@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Inbox, Send, Plus, X, Search, Check } from "lucide-react";
 
 type MessageRow = { id: string; content: string; createdAt: string; isRead?: boolean; senderName?: string; recipientName?: string };
-type Recipient = { id: string; fullName: string; unitNumber: string };
+type Recipient = { id: string; fullName: string; unitNumber: string; recipientType?: string; role?: string };
 
 const dateText = (value: string) => {
   const date = new Date(value);
@@ -22,6 +22,7 @@ export default function MessagesPage() {
   const [recipientId, setRecipientId] = useState("");
   const [content, setContent] = useState("");
   const [unitNumber, setUnitNumber] = useState("");
+  const [recipientType, setRecipientType] = useState<"all" | "owner" | "resident">("all");
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
 
@@ -40,6 +41,9 @@ export default function MessagesPage() {
 
   const openCompose = async () => {
     setError("");
+    setRecipientId("");
+    setUnitNumber("");
+    setRecipientType("all");
     setModal(true);
     try {
       const response = await fetch("/api/messages/recipients", { cache: "no-store" });
@@ -50,11 +54,14 @@ export default function MessagesPage() {
   };
 
   const searchUnit = async () => {
-    if (!unitNumber.trim()) return;
+    if (!unitNumber.trim()) { setError("شماره واحد را وارد کنید"); return; }
+    setError("");
     try {
-      const response = await fetch("/api/messages/recipients?unitNumber=" + encodeURIComponent(unitNumber.trim()), { cache: "no-store" });
+      const query = new URLSearchParams({ unitNumber: unitNumber.trim() });
+      if (recipientType !== "all") query.set("type", recipientType);
+      const response = await fetch("/api/messages/recipients?" + query.toString(), { cache: "no-store" });
       const data = await response.json() as { error?: string; users?: Recipient[] };
-      if (response.ok) setRecipients(data.users ?? []);
+      if (response.ok) { setRecipients(data.users ?? []); setRecipientId(""); }
       else setError(data.error ?? "جست‌وجو ناموفق بود");
     } catch { setError("جست‌وجو ناموفق بود"); }
   };
@@ -99,8 +106,16 @@ export default function MessagesPage() {
       {modal && <div className="modal-backdrop open" onClick={() => setModal(false)}><section className="modal message-compose" role="dialog" aria-modal="true" onClick={event => event.stopPropagation()}>
         <div className="modal-top"><h3>ارسال پیام جدید</h3><button className="close" onClick={() => setModal(false)}><X size={17} /></button></div>
         <label>گیرنده</label>
-        {canSearchByUnit && <div className="message-recipient-search"><input value={unitNumber} onChange={event => setUnitNumber(event.target.value)} placeholder="شماره واحد" /><button onClick={searchUnit} type="button"><Search size={16} /> جست‌وجو</button></div>}
-        <select value={recipientId} onChange={event => setRecipientId(event.target.value)}><option value="">انتخاب گیرنده</option>{recipients.map(user => <option key={user.id} value={user.id}>{user.fullName} — واحد {user.unitNumber}</option>)}</select>
+        {canSearchByUnit && <div className="message-recipient-search">
+          <input value={unitNumber} onChange={event => setUnitNumber(event.target.value)} placeholder="شماره واحد" />
+          <select value={recipientType} onChange={event => setRecipientType(event.target.value as "all" | "owner" | "resident")} aria-label="نوع گیرنده">
+            <option value="all">همه انواع</option>
+            <option value="owner">مالک</option>
+            <option value="resident">ساکن</option>
+          </select>
+          <button onClick={searchUnit} type="button"><Search size={16} /> جست‌وجو</button>
+        </div>}
+        <select value={recipientId} onChange={event => setRecipientId(event.target.value)}><option value="">انتخاب گیرنده</option>{recipients.map(user => <option key={user.id} value={user.id}>{user.fullName} — {user.recipientType ?? (user.role === "chairman" ? "رئیس هیئت‌مدیره" : user.role === "executive_manager" ? "مدیر اجرایی" : user.role === "financial_manager" ? "مدیر مالی" : "کاربر")} — واحد {user.unitNumber}</option>)}</select>
         <label>متن پیام</label><textarea rows={5} value={content} onChange={event => setContent(event.target.value)} placeholder="متن پیام را بنویسید..." />
         {error && <p className="messages-error">{error}</p>}
         <button className="message-send" disabled={sending} onClick={send}>{sending ? "در حال ارسال..." : "ارسال پیام"}</button>
