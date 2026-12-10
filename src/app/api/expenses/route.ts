@@ -17,9 +17,7 @@ export async function GET() {
     ]);
     if (!view && !register) return NextResponse.json({ error: "دسترسی ندارید" }, { status: 403 });
     const db = getDb();
-    const u = await db.select({ isTest: users.isTest }).from(users).where(eq(users.id, s.userId)).get();
-    if (!u) return NextResponse.json({ error: "کاربر معتبر نیست" }, { status: 401 });
-    const rows = await db.select().from(expenses).where(eq(expenses.isTest, u.isTest)).orderBy(desc(expenses.createdAt)).all();
+    const rows = await db.select().from(expenses).orderBy(desc(expenses.createdAt)).all();
     return NextResponse.json({ expenses: rows });
   } catch (e) {
     console.error("Expenses GET:", e);
