@@ -53,71 +53,121 @@ const shortcuts: DashboardShortcut[] = [
 ];
 
 function FinanceSlide({
+  kind,
   title,
-  subtitle,
-  rows,
-  balance,
+  data,
 }: {
+  kind: "current" | "owner";
   title: string;
-  subtitle: string;
-  rows: { label: string; detail: string; color: string }[];
-  balance: number | null;
+  data: any;
 }) {
+  const [selected, setSelected] = useState<number | null>(null);
+  const [showDebtors, setShowDebtors] = useState(false);
+  const money = (value: number) => formatMoney(value);
+  const rows = kind === "current" ? (data?.breakdown ?? []) : [];
+  const totalExpenses = Number(data?.expensesTotal ?? 0);
+  const circumference = 2 * Math.PI * 43;
+  let offset = 0;
+  const segments = rows.map((row: any) => {
+    const length = totalExpenses > 0 ? (Number(row.amount) / totalExpenses) * circumference : 0;
+    const segment = { ...row, length, offset };
+    offset += length;
+    return segment;
+  });
+  const ownerStages = [
+    { label: "انتقالی سال قبل", value: data?.carryover, color: "#6485d8", detail: data?.carryover === null || data?.carryover === undefined ? "مبلغ انتقالی هنوز در سامانه ثبت نشده است." : money(data.carryover) },
+    { label: "واریزی‌ها", value: Number(data?.paymentsTotal ?? 0), color: "#269b75", detail: "مجموع واریزی‌های تأییدشده صندوق مالکانه" },
+    { label: "هزینه‌ها", value: Number(data?.expensesTotal ?? 0), color: "#d99a55", detail: "مجموع هزینه‌های قطعی صندوق مالکانه" },
+    { label: "موجودی فعلی", value: Number(data?.balance ?? 0), color: "#8171c9", detail: "موجودی محاسبه‌شده بدون احتساب انتقالی ثبت‌نشده" },
+  ];
+  const maxValue = Math.max(1, ...ownerStages.map((stage) => Number(stage.value ?? 0)));
+  const debtors: string[] = data?.debt?.units ?? [];
+
   return (
-    <article className="slide financial">
+    <article className={`slide financial finance-${kind}`}>
       <div className="slide-head">
         <div>
           <div className="slide-title">{title}</div>
-          <div className="total">{subtitle}</div>
+          <div className="total">{kind === "current" ? "تفکیک هزینه‌های قطعی صندوق جاری" : "گردش منابع صندوق مالکانه"}</div>
         </div>
         <Wallet size={23} strokeWidth={1.7} />
       </div>
 
-      <div className="slide-body">
-        <div className="donut-wrap">
-          <svg
-            className="donut"
-            viewBox="0 0 120 120"
-            role="img"
-            aria-label="نمودار وضعیت صندوق"
-          >
-            <circle
-              cx="60"
-              cy="60"
-              r="47"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="13"
-              opacity=".13"
-            />
-            <text
-              x="60"
-              y="65"
-              textAnchor="middle"
-              fill="currentColor"
-              fontSize="19"
-              fontWeight="700"
-            >
-              {balance === null ? "…" : balance.toLocaleString("fa-IR")}
-            </text>
-          </svg>
-        </div>
-
-        <div className="legend">
-          {rows.map((row) => (
-            <div key={row.label}>
-              <div className="fin-label">
-                <span
-                  className="legend-dot"
-                  style={{ background: row.color, display: "inline-block", marginLeft: 5 }}
-                />
-                {row.label}
-              </div>
-              <div className="fin-percent">{balance === null ? "در حال دریافت…" : formatMoney(balance)}</div>
-              <div className="fin-detail">{row.detail}</div>
+      {kind === "current" ? (
+        <div className="finance-current-content">
+          <div className="finance-current-top">
+            <div className="donut-wrap finance-donut-wrap">
+              <svg className="donut finance-donut" viewBox="0 0 120 120" role="img" aria-label="سهم دسته‌های هزینه صندوق جاری">
+                <circle cx="60" cy="60" r="43" fill="none" stroke="currentColor" strokeWidth="13" opacity=".12" />
+                {segments.map((segment: any) => (
+                  <circle key={segment.category} cx="60" cy="60" r="43" fill="none" stroke={segment.color} strokeWidth="13"
+                    strokeDasharray={`${segment.length} ${circumference - segment.length}`}
+                    strokeDashoffset={-segment.offset} transform="rotate(-90 60 60)" />
+                ))}
+                <text x="60" y="56" textAnchor="middle" fill="currentColor" fontSize="11">موجودی صندوق</text>
+                <text x="60" y="72" textAnchor="middle" fill="currentColor" fontSize="10" fontWeight="700">
+                  {data ? Number(data.balance ?? 0).toLocaleString("fa-IR") : "…"}
+                </text>
+              </svg>
             </div>
-          ))}
+            <div className="finance-current-balance">
+              <span>موجودی خالص</span>
+              <strong>{data ? money(Number(data.balance ?? 0)) : "در حال دریافت…"}</strong>
+              <small>مجموع هزینه قطعی: {money(totalExpenses)}</small>
+            </div>
+          </div>
+          <div className="finance-legend">
+            {rows.map((row: any) => (
+              <div className="finance-legend-row" key={row.category}>
+                <span className="finance-legend-name"><i style={{ background: row.color }} />{row.label}</span>
+                <strong>{money(Number(row.amount ?? 0))}</strong>
+                <small>{Number(row.percent ?? 0).toLocaleString("fa-IR", { maximumFractionDigits: 1 })}٪</small>
+              </div>
+            ))}
+            {!rows.length && <div className="fin-detail">هنوز هزینه قطعی برای نمایش ثبت نشده است.</div>}
+          </div>
         </div>
+      ) : (
+        <div className="owner-waterfall">
+          <div className="owner-waterfall-chart">
+            {ownerStages.map((stage, index) => {
+              const amount = Number(stage.value ?? 0);
+              const height = stage.value === null || stage.value === undefined ? 14 : Math.max(10, (amount / maxValue) * 112);
+              return (
+                <button type="button" key={stage.label}
+                  className={`owner-stage ${selected === index ? "selected" : ""} ${stage.value == null ? "unknown" : ""}`}
+                  onClick={() => setSelected(selected === index ? null : index)}
+                  aria-pressed={selected === index}>
+                  <span className="owner-stage-value">{stage.value == null ? "ثبت‌نشده" : amount.toLocaleString("fa-IR")}</span>
+                  <span className="owner-stage-bar" style={{ height, background: stage.color }} />
+                  <span className="owner-stage-label">{stage.label}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="owner-stage-detail">
+            {selected === null ? "برای مشاهده جزئیات، هر ستون را لمس کنید." : ownerStages[selected].detail}
+          </div>
+          <div className="owner-current-balance">
+            <span>موجودی فعلی (بدون انتقالی سال قبل)</span>
+            <strong>{data ? money(Number(data.balance ?? 0)) : "در حال دریافت…"}</strong>
+          </div>
+          <div className="owner-transfer-note">مبلغ انتقالی سال قبل در این نمودار جای مشخص دارد؛ فعلاً تا زمان تعیین محل ثبت، مقدار آن وارد محاسبات نشده است.</div>
+        </div>
+      )}
+
+      <div className="finance-debt">
+        <button type="button" className="finance-debt-toggle" onClick={() => setShowDebtors((value) => !value)} aria-expanded={showDebtors}>
+          <Users size={16} />
+          <span>واحدهای بدهکار</span>
+          <strong>{Number(data?.debt?.count ?? 0).toLocaleString("fa-IR")} واحد</strong>
+          <span className="finance-debt-action">{showDebtors ? "بستن" : "نمایش شماره واحدها"}</span>
+        </button>
+        {showDebtors && (
+          <div className="finance-debt-units">
+            {debtors.length ? debtors.map((unit) => <span key={unit}>واحد {unit}</span>) : <small>واحد بدهکاری وجود ندارد.</small>}
+          </div>
+        )}
       </div>
     </article>
   );
@@ -233,7 +283,7 @@ function BoardSlide({
 export default function DashboardPage() {
   const [activeSlide, setActiveSlide] = useState(0);
   const [permissionKeys, setPermissionKeys] = useState<string[]>([]);
-  const [fundBalances, setFundBalances] = useState<{ current: number; owner: number } | null>(null);
+  const [fundReport, setFundReport] = useState<{ current: any; owner: any } | null>(null);
   const [isChair, setIsChair] = useState(false);
   const [dialog, setDialog] = useState<DialogState>(null);
   const [latestPost, setLatestPost] = useState("");
@@ -290,16 +340,16 @@ export default function DashboardPage() {
       }
     };
 
-    const loadFundBalances = async () => {
+    const loadFundReport = async () => {
       try {
-        const response = await fetch("/api/funds/balance", { cache: "no-store" });
+        const response = await fetch("/api/funds/dashboard", { cache: "no-store" });
         if (!response.ok) return;
         const data = await response.json() as { current?: unknown; owner?: unknown };
-        if (!cancelled && typeof data.current === "number" && typeof data.owner === "number") {
-          setFundBalances({ current: data.current, owner: data.owner });
+        if (!cancelled && data.current && data.owner) {
+          setFundReport({ current: data.current, owner: data.owner });
         }
       } catch {
-        if (!cancelled) setFundBalances(null);
+        if (!cancelled) setFundReport(null);
       }
     };
 
@@ -320,7 +370,7 @@ export default function DashboardPage() {
       } catch { /* dashboard remains usable when feeds are unavailable */ }
     };
     void loadDashboardAccess();
-    void loadFundBalances();
+    void loadFundReport();
     void loadPosts();
     return () => { cancelled = true; };
   }, []);
@@ -421,29 +471,15 @@ export default function DashboardPage() {
           }}
         >
           <FinanceSlide
+            kind="current"
             title="صندوق جاری"
-            subtitle="موجودی خالص صندوق جاری"
-            balance={fundBalances?.current ?? null}
-            rows={[
-              {
-                label: "موجودی فعلی",
-                detail: "واریزی‌های تأییدشده منهای هزینه‌های نهایی‌شده",
-                color: "#16845b",
-              },
-            ]}
+            data={fundReport?.current ?? null}
           />
 
           <FinanceSlide
+            kind="owner"
             title="صندوق مالکانه"
-            subtitle="موجودی خالص صندوق مالکانه"
-            balance={fundBalances?.owner ?? null}
-            rows={[
-              {
-                label: "موجودی فعلی",
-                detail: "واریزی‌های تأییدشده منهای هزینه‌های نهایی‌شده",
-                color: "#16845b",
-              },
-            ]}
+            data={fundReport?.owner ?? null}
           />
 
           <CalendarSlide />
