@@ -29,7 +29,7 @@ export default function MessagesPage() {
     setLoading(true);
     try {
       const response = await fetch(tab === "inbox" ? "/api/messages/inbox" : "/api/messages/sent", { cache: "no-store" });
-      const data = await response.json();
+      const data = await response.json() as { error?: string; messages?: MessageRow[] };
       if (response.ok) setRows(data.messages ?? []);
       else setError(data.error ?? "دریافت پیام‌ها ناموفق بود");
     } catch { setError("خطا در ارتباط با سرور"); }
@@ -43,7 +43,7 @@ export default function MessagesPage() {
     setModal(true);
     try {
       const response = await fetch("/api/messages/recipients", { cache: "no-store" });
-      const data = await response.json();
+      const data = await response.json() as { error?: string; users?: Recipient[]; canSearchByUnit?: boolean };
       if (response.ok) { setRecipients(data.users ?? []); setCanSearchByUnit(Boolean(data.canSearchByUnit)); }
       else setError(data.error ?? "دریافت گیرندگان ناموفق بود");
     } catch { setError("دریافت گیرندگان ناموفق بود"); }
@@ -53,7 +53,7 @@ export default function MessagesPage() {
     if (!unitNumber.trim()) return;
     try {
       const response = await fetch("/api/messages/recipients?unitNumber=" + encodeURIComponent(unitNumber.trim()), { cache: "no-store" });
-      const data = await response.json();
+      const data = await response.json() as { error?: string; users?: Recipient[] };
       if (response.ok) setRecipients(data.users ?? []);
       else setError(data.error ?? "جست‌وجو ناموفق بود");
     } catch { setError("جست‌وجو ناموفق بود"); }
@@ -64,7 +64,7 @@ export default function MessagesPage() {
     setSending(true); setError("");
     try {
       const response = await fetch("/api/messages", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ recipientId, content }) });
-      const data = await response.json();
+      const data = await response.json() as { error?: string };
       if (!response.ok) { setError(data.error ?? "ارسال پیام ناموفق بود"); return; }
       setModal(false); setRecipientId(""); setContent(""); setTab("sent");
     } catch { setError("ارسال پیام ناموفق بود"); }
