@@ -365,6 +365,14 @@ export default function DashboardPage() {
   const visiblePublicPosts = publicPosts.slice(0, 3);
   const publicCount = Math.max(1, visiblePublicPosts.length);
 
+  useEffect(() => {
+    if (publicCount < 2) return;
+    const timer = window.setInterval(() => {
+      setPublicIndex((current) => (current + 1) % publicCount);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [publicCount]);
+
   const moveSlide = (direction: number) => {
     setActiveSlide(
       (current) => (current + direction + slideCount) % slideCount
