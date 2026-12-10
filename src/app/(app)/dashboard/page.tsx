@@ -227,14 +227,25 @@ export default function DashboardPage() {
       try {
         const userResponse = await fetch("/api/auth/me", { cache: "no-store" });
         if (!userResponse.ok) return;
-        const userData = await userResponse.json();
-        const roles: string[] = userData.user?.roles ?? [];
+        const userData: {
+          user?: {
+            roles?: unknown;
+          };
+        } = await userResponse.json();
+        const roles = Array.isArray(userData.user?.roles)
+          ? userData.user.roles.filter(
+              (role): role is string => typeof role === "string"
+            )
+          : [];
 
         const permissionResponse = await fetch("/api/permissions/me", { cache: "no-store" });
         if (!permissionResponse.ok) return;
-        const permissionData = await permissionResponse.json();
-        const keys: string[] = Array.isArray(permissionData.permissions)
-          ? permissionData.permissions.filter((key: unknown): key is string => typeof key === "string")
+        const permissionData: { permissions?: unknown } =
+          await permissionResponse.json();
+        const keys = Array.isArray(permissionData.permissions)
+          ? permissionData.permissions.filter(
+              (key): key is string => typeof key === "string"
+            )
           : [];
 
         const chair = roles.some((role) =>
