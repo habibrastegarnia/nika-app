@@ -169,7 +169,7 @@ export default function ApprovePaymentsPage() {
                 <div><small>مبلغ</small><strong>{money(payment.amount)} تومان</strong></div>
                 <div><small>تاریخ واریز</small><strong>{fa(payment.paymentDate)}</strong></div>
                 <div><small>زمان ثبت در سامانه</small><strong>{dateTime(payment.createdAt) ?? "—"}</strong></div>
-                {payment.reviewedAt && <div><small>زمان بررسی</small><strong>{dateTime(payment.reviewedAt)}</strong></div>
+                {payment.reviewedAt && <div><small>زمان بررسی</small><strong>{dateTime(payment.reviewedAt)}</strong></div>}
                 <div><small>کد رهگیری</small><strong>{payment.trackingCode ? fa(payment.trackingCode) : "ثبت نشده"}</strong></div>
               </div>
 
