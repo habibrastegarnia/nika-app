@@ -38,7 +38,6 @@ export async function POST(request: Request) {
     const b = await request.json() as {
       fund?: unknown;
       category?: unknown;
-      title?: unknown;
       description?: unknown;
       amount?: unknown;
       attachmentUrl?: unknown;
@@ -58,8 +57,9 @@ export async function POST(request: Request) {
     if (!category) {
       return NextResponse.json({ error: "دسته‌بندی صندوق جاری معتبر نیست" }, { status: 400 });
     }
-    if (typeof b.title !== "string" || !b.title.trim() || b.title.length > 160) {
-      return NextResponse.json({ error: "عنوان معتبر نیست" }, { status: 400 });
+    const description = typeof b.description === "string" ? b.description.trim().slice(0, 3000) : "";
+    if (!description) {
+      return NextResponse.json({ error: "شرح هزینه را وارد کنید" }, { status: 400 });
     }
 
     const amount = Number(b.amount);
@@ -82,8 +82,8 @@ export async function POST(request: Request) {
       createdBy: s.userId,
       fund: b.fund,
       category,
-      title: b.title.trim(),
-      description: typeof b.description === "string" ? b.description.trim().slice(0, 3000) : null,
+      title: b.fund === "owner" ? "هزینه صندوق مالکانه" : ({ utilities: "قبوض جاری", salaries: "حقوق و دستمزد", maintenance: "سرویس و نگهداری تأسیسات", repairs: "تعمیرات", cleaning: "نظافت ساختمان", other: "سایر" } as Record<string, string>)[category] ?? "هزینه ساختمان",
+      description,
       amount,
       createdAt: new Date().toISOString(),
       attachmentUrl: attachment as string | null,
