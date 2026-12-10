@@ -85,6 +85,7 @@ export async function POST(request: Request) {
       title: b.title.trim(),
       description: typeof b.description === "string" ? b.description.trim().slice(0, 3000) : null,
       amount,
+      createdAt: new Date().toISOString(),
       attachmentUrl: attachment as string | null,
       status: "draft",
       isTest: u.isTest,
