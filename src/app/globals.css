@@ -1752,6 +1752,7 @@ html[data-theme="light"] #carousel .owner-expense-details strong{color:#34435d}
 }
 .public-cycle-item{
   position:absolute;
+  inset:auto;
   top:9px;
   left:12%;
   width:76%;
