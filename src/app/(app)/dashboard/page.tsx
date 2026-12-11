@@ -422,14 +422,6 @@ export default function DashboardPage() {
   const visiblePublicPosts = publicPosts.slice(0, 3);
   const publicCount = Math.max(1, visiblePublicPosts.length);
 
-  useEffect(() => {
-    if (publicCount < 2) return;
-    const timer = window.setInterval(() => {
-      setPublicIndex((current) => (current + 1) % publicCount);
-    }, 5000);
-    return () => window.clearInterval(timer);
-  }, [publicCount]);
-
   const moveSlide = (direction: number) => {
     setActiveSlide(
       (current) => (current + direction + slideCount) % slideCount
@@ -483,13 +475,13 @@ export default function DashboardPage() {
             data={fundReport?.current ?? null}
           />
 
+          <CalendarSlide />
+
           <FinanceSlide
             kind="owner"
             title="صندوق مالکانه"
             data={fundReport?.owner ?? null}
           />
-
-          <CalendarSlide />
 
           <BoardSlide
             onOpen={() => openInfo("تابلوی ساختمان", latestPost || "هنوز اطلاعیه‌ای ثبت نشده است.")}
@@ -572,10 +564,17 @@ export default function DashboardPage() {
             {visiblePublicPosts.map((post, index) => {
               const position = (index - publicIndex + publicCount) % publicCount;
               return (
-                <article key={post.id} className={`public-cycle-item ${position === 0 ? "active" : position === 1 ? "next" : "prev"}`}>
-                  <div className="public-cycle-author">{post.authorName} <span>واحد {post.unitNumber}</span></div>
-                  <p>{post.content}</p>
-                </article>
+                <button
+                  key={post.id}
+                  type="button"
+                  className={`public-cycle-item ${position === 0 ? "active" : position === 1 ? "next" : "prev"}`}
+                  onClick={() => setPublicIndex(index)}
+                  aria-label={`نمایش پیام ${post.authorName}، واحد ${post.unitNumber}`}
+                  aria-current={position === 0 ? "true" : undefined}
+                >
+                  <span className="public-cycle-author">{post.authorName} <span>واحد {post.unitNumber}</span></span>
+                  <span className="public-cycle-message">{post.content}</span>
+                </button>
               );
             })}
             <div className="public-cycle-controls">
